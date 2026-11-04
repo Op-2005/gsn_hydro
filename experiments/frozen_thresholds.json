@@ -1,0 +1,7 @@
+{
+ "seasonal_strength_min": 0.15,
+ "rb_min": 0.5,
+ "hybrid_fraction": 0.4,
+ "consistency_rel": 0.35,
+ "consistency_abs": {"bfi": 0.08}
+}

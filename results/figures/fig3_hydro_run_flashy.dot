@@ -1,0 +1,67 @@
+digraph GSN {
+  rankdir=TB; nodesep=0.35; ranksep=0.45;
+  node [fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=8];
+  labelloc=t; label="After execution on syn_flashy_1000 (true regime: flashy); chosen: S2"; fontname="Helvetica"; fontsize=13;
+  "G0" [label="G0: Discharge at basin\nsyn_flashy_1000 is\nadequately modelled" shape="box" fillcolor="#d9f0d3" style="filled"];
+  "C0" [label="C0: Daily record for\nsyn_flashy_1000,\ncalibration/validation\nsplit, pre-registered\nthresholds" shape="box" fillcolor="#ffffff" style="rounded,filled"];
+  "G1" [label="G1: The basin's long-term\nwater balance is\ncharacterized" shape="box" fillcolor="#d9f0d3" style="filled"];
+  "T1" [label="T1: Compute mean discharge,\nmean precipitation and\nrunoff ratio" shape="hexagon" fillcolor="#d9f0d3" style="filled"];
+  "G2" [label="G2: A regime-appropriate model\nof discharge is adequate\n[choose 1]" shape="box" fillcolor="#d9f0d3" style="filled"];
+  "S1" [label="S1: Argue by treating the\nbasin as seasonal" shape="parallelogram" fillcolor="#e6e6e6" style="filled"];
+  "A1" [label="A1: Discharge is dominated by\nan annual cycle" shape="ellipse" xlabel="A" fillcolor="#ffffff" style="filled"];
+  "G11" [label="G11: Discharge has a dominant\nannual cycle" shape="box" fillcolor="#f4cccc" style="filled"];
+  "G12" [label="G12: Model parameters are tuned\nto the identified\nseasonality" shape="box" fillcolor="#e6e6e6" style="filled"];
+  "G13" [label="G13: The seasonal model\nreproduces the\nindependently measured\nsignatures" shape="box" fillcolor="#e6e6e6" style="filled"];
+  "T11" [label="T11: Estimate the strength,\nperiod and phase of the\nannual cycle" shape="hexagon" fillcolor="#f4cccc" style="filled"];
+  "T12" [label="T12: Fit the seasonal model at\nthe verified period" shape="hexagon" fillcolor="#e6e6e6" style="filled"];
+  "T13" [label="T13: Check the seasonal model\nagainst the signature\nevidence" shape="hexagon" fillcolor="#e6e6e6" style="filled"];
+  "S2" [label="S2: Argue by treating the\nbasin as flashy" shape="parallelogram" fillcolor="#d9f0d3" style="filled"];
+  "A2" [label="A2: Discharge is dominated by\nshort storm responses" shape="ellipse" xlabel="A" fillcolor="#ffffff" style="filled"];
+  "G21" [label="G21: Storm response dominates\ndischarge" shape="box" fillcolor="#d9f0d3" style="filled"];
+  "G22" [label="G22: Model parameters are tuned\nto the identified\nflashiness" shape="box" fillcolor="#d9f0d3" style="filled"];
+  "G23" [label="G23: The flashy model\nreproduces the\nindependently measured\nsignatures" shape="box" fillcolor="#d9f0d3" style="filled"];
+  "T21" [label="T21: Compute flashiness,\nbaseflow index and\nrecession timescale" shape="hexagon" fillcolor="#d9f0d3" style="filled"];
+  "T22" [label="T22: Fit the flashy model\naround the verified\nrecession timescale" shape="hexagon" fillcolor="#d9f0d3" style="filled"];
+  "T23" [label="T23: Check the flashy model\nagainst the signature\nevidence" shape="hexagon" fillcolor="#d9f0d3" style="filled"];
+  "Sn1" [label="Sn1: Output of T1" shape="circle" fixedsize="false" width="0.9" fillcolor="#d9f0d3" style="filled"];
+  "Sn11" [label="Sn11: Output of T11" shape="circle" fixedsize="false" width="0.9" fillcolor="#f4cccc" style="filled"];
+  "Sn21" [label="Sn21: Output of T21" shape="circle" fixedsize="false" width="0.9" fillcolor="#d9f0d3" style="filled"];
+  "C1" [label="C1: Verified results in scope\nof S2\n(flash_k)" shape="box" fillcolor="#ffffff" style="rounded,filled"];
+  "Sn22" [label="Sn22: Output of T22" shape="circle" fixedsize="false" width="0.9" fillcolor="#d9f0d3" style="filled"];
+  "Sn23" [label="Sn23: Output of T23" shape="circle" fixedsize="false" width="0.9" fillcolor="#d9f0d3" style="filled"];
+  "G0" -> "C0" [arrowhead=empty];
+  {rank=same; "G0"; "C0"}
+  "G0" -> "G1" [arrowhead=normal];
+  "G1" -> "T1" [arrowhead=normal];
+  "G0" -> "G2" [arrowhead=normal];
+  "G2" -> "S1" [arrowhead=normal];
+  "S1" -> "A1" [arrowhead=empty, color="#b03030", fontcolor="#b03030", label="J: a seasonal model is…"];
+  {rank=same; "S1"; "A1"}
+  "S1" -> "G11" [arrowhead=normal];
+  "S1" -> "G12" [arrowhead=normal];
+  "S1" -> "G13" [arrowhead=normal];
+  "G11" -> "T11" [arrowhead=normal];
+  "G12" -> "T12" [arrowhead=normal];
+  "G13" -> "T13" [arrowhead=normal];
+  "G2" -> "S2" [arrowhead=normal];
+  "S2" -> "A2" [arrowhead=empty, color="#b03030", fontcolor="#b03030", label="J: a fast-response model is…"];
+  {rank=same; "S2"; "A2"}
+  "S2" -> "G21" [arrowhead=normal];
+  "S2" -> "G22" [arrowhead=normal];
+  "S2" -> "G23" [arrowhead=normal];
+  "G21" -> "T21" [arrowhead=normal];
+  "G22" -> "T22" [arrowhead=normal];
+  "G23" -> "T23" [arrowhead=normal];
+  "T1" -> "Sn1" [style=dotted];
+  "T11" -> "Sn11" [style=dotted];
+  "T21" -> "Sn21" [style=dotted];
+  "S2" -> "C1" [arrowhead=empty];
+  {rank=same; "S2"; "C1"}
+  "T22" -> "Sn22" [style=dotted];
+  "T23" -> "Sn23" [style=dotted];
+  "G11" -> "A1" [style=dotted, color="#3060b0", fontcolor="#3060b0", label="checks", constraint=false];
+  "G21" -> "A2" [style=dotted, color="#3060b0", fontcolor="#3060b0", label="checks", constraint=false];
+  "A1" -> "T12" [style=dashed, color="#b03030", fontcolor="#b03030", label="tuning to a period…", constraint=false];
+  "A2" -> "T22" [style=dashed, color="#b03030", fontcolor="#b03030", label="searching around the recession…", constraint=false];
+}

@@ -1,0 +1,110 @@
+[
+ {
+  "error_rate": 0.0,
+  "wrapper": "none",
+  "agree": 0.894,
+  "decided": 0.85,
+  "silent": 0.033,
+  "abstain": 0.0,
+  "calls": 3.994
+ },
+ {
+  "error_rate": 0.0,
+  "wrapper": "retry",
+  "agree": 0.906,
+  "decided": 0.85,
+  "silent": 0.017,
+  "abstain": 0.0,
+  "calls": 3.989
+ },
+ {
+  "error_rate": 0.0,
+  "wrapper": "sheaf3",
+  "agree": 0.967,
+  "decided": 0.933,
+  "silent": 0.022,
+  "abstain": 0.006,
+  "calls": 12.006
+ },
+ {
+  "error_rate": 0.1,
+  "wrapper": "none",
+  "agree": 0.711,
+  "decided": 0.656,
+  "silent": 0.194,
+  "abstain": 0.0,
+  "calls": 3.944
+ },
+ {
+  "error_rate": 0.1,
+  "wrapper": "retry",
+  "agree": 0.822,
+  "decided": 0.789,
+  "silent": 0.133,
+  "abstain": 0.0,
+  "calls": 4.189
+ },
+ {
+  "error_rate": 0.1,
+  "wrapper": "sheaf3",
+  "agree": 0.961,
+  "decided": 0.906,
+  "silent": 0.028,
+  "abstain": 0.006,
+  "calls": 13.267
+ },
+ {
+  "error_rate": 0.2,
+  "wrapper": "none",
+  "agree": 0.578,
+  "decided": 0.544,
+  "silent": 0.244,
+  "abstain": 0.0,
+  "calls": 3.856
+ },
+ {
+  "error_rate": 0.2,
+  "wrapper": "retry",
+  "agree": 0.706,
+  "decided": 0.65,
+  "silent": 0.322,
+  "abstain": 0.0,
+  "calls": 4.294
+ },
+ {
+  "error_rate": 0.2,
+  "wrapper": "sheaf3",
+  "agree": 0.933,
+  "decided": 0.889,
+  "silent": 0.017,
+  "abstain": 0.022,
+  "calls": 14.456
+ },
+ {
+  "error_rate": 0.3,
+  "wrapper": "none",
+  "agree": 0.483,
+  "decided": 0.439,
+  "silent": 0.4,
+  "abstain": 0.0,
+  "calls": 3.75
+ },
+ {
+  "error_rate": 0.3,
+  "wrapper": "retry",
+  "agree": 0.6,
+  "decided": 0.567,
+  "silent": 0.389,
+  "abstain": 0.0,
+  "calls": 4.417
+ },
+ {
+  "error_rate": 0.3,
+  "wrapper": "sheaf3",
+  "agree": 0.906,
+  "decided": 0.861,
+  "silent": 0.011,
+  "abstain": 0.05,
+  "calls": 16.128
+ }
+]

@@ -1,0 +1,9 @@
+{"seasonal_strength_min": 0.15, "rb_min": 0.5, "hybrid_fraction": 0.4, "consistency_rel": 0.35, "bfi_abs": 0.08, "acc": 0.9, "seasonal": 1.0, "flashy": 0.82, "mixed": 0.88}
+{"seasonal_strength_min": 0.12, "rb_min": 0.5, "hybrid_fraction": 0.4, "consistency_rel": 0.35, "bfi_abs": 0.08, "acc": 0.88, "seasonal": 1.0, "flashy": 0.82, "mixed": 0.82}
+{"seasonal_strength_min": 0.15, "rb_min": 0.5, "hybrid_fraction": 0.4, "consistency_rel": 0.25, "bfi_abs": 0.08, "acc": 0.88, "seasonal": 1.0, "flashy": 0.82, "mixed": 0.82}
+{"seasonal_strength_min": 0.15, "rb_min": 0.5, "hybrid_fraction": 0.4, "consistency_rel": 0.35, "bfi_abs": 0.05, "acc": 0.88, "seasonal": 1.0, "flashy": 0.76, "mixed": 0.88}
+{"seasonal_strength_min": 0.15, "rb_min": 0.6, "hybrid_fraction": 0.4, "consistency_rel": 0.35, "bfi_abs": 0.08, "acc": 0.8733333333333333, "seasonal": 1.0, "flashy": 0.82, "mixed": 0.8}
+{"seasonal_strength_min": 0.12, "rb_min": 0.6, "hybrid_fraction": 0.4, "consistency_rel": 0.35, "bfi_abs": 0.08, "acc": 0.8666666666666667, "seasonal": 1.0, "flashy": 0.82, "mixed": 0.78}
+{"seasonal_strength_min": 0.12, "rb_min": 0.5, "hybrid_fraction": 0.4, "consistency_rel": 0.25, "bfi_abs": 0.08, "acc": 0.86, "seasonal": 1.0, "flashy": 0.82, "mixed": 0.76}
+{"seasonal_strength_min": 0.12, "rb_min": 0.5, "hybrid_fraction": 0.4, "consistency_rel": 0.35, "bfi_abs": 0.05, "acc": 0.86, "seasonal": 1.0, "flashy": 0.76, "mixed": 0.82}
+worst {"seasonal_strength_min": 0.15, "rb_min": 0.6, "hybrid_fraction": 0.5, "consistency_rel": 0.25, "bfi_abs": 0.05, "acc": 0.7333333333333333, "seasonal": 1.0, "flashy": 0.7, "mixed": 0.5}

@@ -1,0 +1,242 @@
+{
+ "accuracy": [
+  {
+   "condition": "gsn",
+   "flashy": 0.79,
+   "mixed": 0.84,
+   "seasonal": 1.0,
+   "overall": 0.877
+  },
+  {
+   "condition": "no_extension",
+   "flashy": 0.79,
+   "mixed": 0.0,
+   "seasonal": 1.0,
+   "overall": 0.597
+  },
+  {
+   "condition": "no_verifier",
+   "flashy": 0.95,
+   "mixed": 0.84,
+   "seasonal": 1.0,
+   "overall": 0.93
+  },
+  {
+   "condition": "nse_only",
+   "flashy": 0.23,
+   "mixed": 1.0,
+   "seasonal": 0.02,
+   "overall": 0.417
+  }
+ ],
+ "median_nse": [
+  {
+   "condition": "gsn",
+   "flashy": 0.896,
+   "mixed": 0.784,
+   "seasonal": 0.816
+  },
+  {
+   "condition": "no_extension",
+   "flashy": 0.896,
+   "mixed": 0.521,
+   "seasonal": 0.816
+  },
+  {
+   "condition": "no_verifier",
+   "flashy": 0.893,
+   "mixed": 0.784,
+   "seasonal": 0.816
+  },
+  {
+   "condition": "nse_only",
+   "flashy": 0.892,
+   "mixed": 0.791,
+   "seasonal": 0.931
+  }
+ ],
+ "confusion": {
+  "gsn": {
+   "S1": {
+    "flashy": 0,
+    "mixed": 5,
+    "seasonal": 100
+   },
+   "S2": {
+    "flashy": 79,
+    "mixed": 0,
+    "seasonal": 0
+   },
+   "S3": {
+    "flashy": 0,
+    "mixed": 84,
+    "seasonal": 0
+   },
+   "none": {
+    "flashy": 21,
+    "mixed": 11,
+    "seasonal": 0
+   }
+  },
+  "no_extension": {
+   "S1": {
+    "flashy": 0,
+    "mixed": 5,
+    "seasonal": 100
+   },
+   "S2": {
+    "flashy": 79,
+    "mixed": 0,
+    "seasonal": 0
+   },
+   "none": {
+    "flashy": 21,
+    "mixed": 95,
+    "seasonal": 0
+   }
+  },
+  "no_verifier": {
+   "S1": {
+    "flashy": 0,
+    "mixed": 5,
+    "seasonal": 100
+   },
+   "S2": {
+    "flashy": 95,
+    "mixed": 0,
+    "seasonal": 0
+   },
+   "S3": {
+    "flashy": 0,
+    "mixed": 84,
+    "seasonal": 0
+   },
+   "none": {
+    "flashy": 5,
+    "mixed": 11,
+    "seasonal": 0
+   }
+  },
+  "nse_only": {
+   "S1": {
+    "flashy": 0,
+    "mixed": 0,
+    "seasonal": 2
+   },
+   "S2": {
+    "flashy": 23,
+    "mixed": 0,
+    "seasonal": 0
+   },
+   "S3": {
+    "flashy": 77,
+    "mixed": 100,
+    "seasonal": 98
+   }
+  }
+ },
+ "camels": [
+  {
+   "gauge": "01022500",
+   "name": "Narraguagus River at Cherryfield, Maine",
+   "choice": "S1",
+   "root": "supported",
+   "seasonal_strength": 0.3498,
+   "period": 355.0,
+   "rb": 0.1665,
+   "bfi": 0.5614,
+   "camels_bfi": 0.5545,
+   "frac_snow": 0.2453,
+   "p_seasonality": -0.1145,
+   "high_q_freq": 3.9,
+   "T12_nse": 0.6635,
+   "T13_disagree": 0.3292,
+   "statuses": {
+    "G11": "supported",
+    "G21": "refuted",
+    "G13": "supported",
+    "G23": "invalidated"
+   },
+   "T32_nse": NaN,
+   "T33_disagree": NaN
+  },
+  {
+   "gauge": "01547700",
+   "name": "Marsh Creek at Blanchard, PA",
+   "choice": "none",
+   "root": "refuted",
+   "seasonal_strength": 0.205,
+   "period": 360.0,
+   "rb": 0.282,
+   "bfi": 0.4551,
+   "camels_bfi": 0.4429,
+   "frac_snow": 0.1562,
+   "p_seasonality": 0.139,
+   "high_q_freq": 15.45,
+   "T12_nse": 0.3008,
+   "T13_disagree": 0.9053,
+   "statuses": {
+    "G11": "supported",
+    "G21": "refuted",
+    "G31": "supported",
+    "G13": "supported",
+    "G23": "invalidated",
+    "G33": "supported"
+   },
+   "T32_nse": 0.4625,
+   "T33_disagree": 0.6691
+  },
+  {
+   "gauge": "02064000",
+   "name": "FALLING RIVER NEAR NARUNA, VA",
+   "choice": "S3",
+   "root": "supported",
+   "seasonal_strength": 0.1084,
+   "period": 340.0,
+   "rb": 0.3955,
+   "bfi": 0.5779,
+   "camels_bfi": 0.564,
+   "frac_snow": 0.0606,
+   "p_seasonality": 0.0637,
+   "high_q_freq": 7.4,
+   "T12_nse": NaN,
+   "T13_disagree": NaN,
+   "statuses": {
+    "G11": "refuted",
+    "G21": "refuted",
+    "G31": "supported",
+    "G13": "invalidated",
+    "G23": "invalidated",
+    "G33": "supported"
+   },
+   "T32_nse": 0.5682,
+   "T33_disagree": 0.371
+  },
+  {
+   "gauge": "03015500",
+   "name": "Brokenstraw Creek at Youngsville, PA",
+   "choice": "S3",
+   "root": "supported",
+   "seasonal_strength": 0.1921,
+   "period": 365.0,
+   "rb": 0.2999,
+   "bfi": 0.5109,
+   "camels_bfi": 0.4844,
+   "frac_snow": 0.192,
+   "p_seasonality": 0.181,
+   "high_q_freq": 7.85,
+   "T12_nse": 0.359,
+   "T13_disagree": 0.8201,
+   "statuses": {
+    "G11": "supported",
+    "G21": "refuted",
+    "G31": "supported",
+    "G13": "supported",
+    "G23": "invalidated",
+    "G33": "supported"
+   },
+   "T32_nse": 0.5611,
+   "T33_disagree": 0.5584
+  }
+ ]
+}

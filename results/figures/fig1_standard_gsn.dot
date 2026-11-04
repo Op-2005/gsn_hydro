@@ -1,0 +1,35 @@
+digraph GSN {
+  rankdir=TB; nodesep=0.35; ranksep=0.45;
+  node [fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=8];
+  labelloc=t; label="Standard GSN (no extensions)"; fontname="Helvetica"; fontsize=13;
+  "G1" [label="G1: The LSTM improves\nstreamflow prediction over\nthe conceptual baseline" shape="box"];
+  "C1" [label="C1: CAMELS-US, 531 basins,\n1999-2008 test period" shape="box" style="rounded"];
+  "C2" [label="C2: Improvement means higher\nmedian NSE on held-out\nyears" shape="box" style="rounded"];
+  "S1" [label="S1: Argue over (a) the size of\nthe gain and (b) threats\nto its validity" shape="parallelogram"];
+  "J1" [label="J1: Both are needed: a gain is\nonly meaningful if it is\nnot an artifact" shape="ellipse" xlabel="J"];
+  "G2" [label="G2: Median test NSE is higher\nthan the baseline's" shape="box"];
+  "G3" [label="G3: The gain is not an\nartifact of the evaluation" shape="box"];
+  "Sn1" [label="Sn1: Per-basin NSE table" shape="circle" fixedsize="false" width="0.9"];
+  "A1" [label="A1: Test years are not used\nfor model selection" shape="ellipse" xlabel="A"];
+  "S2" [label="S2: Argue over each known\nsource of artifact" shape="parallelogram"];
+  "G4" [label="G4: No leakage between\ntraining and test periods" shape="box"];
+  "G5" [label="G5: The baseline was\ncalibrated with comparable\neffort" shape="box" xlabel="◇"];
+  "Sn2" [label="Sn2: Data-split audit" shape="circle" fixedsize="false" width="0.9"];
+  "G1" -> "C1" [arrowhead=empty];
+  {rank=same; "G1"; "C1"}
+  "G1" -> "C2" [arrowhead=empty];
+  {rank=same; "G1"; "C2"}
+  "G1" -> "S1" [arrowhead=normal];
+  "S1" -> "J1" [arrowhead=empty];
+  {rank=same; "S1"; "J1"}
+  "S1" -> "G2" [arrowhead=normal];
+  "S1" -> "G3" [arrowhead=normal];
+  "G2" -> "Sn1" [arrowhead=normal];
+  "G3" -> "A1" [arrowhead=empty];
+  {rank=same; "G3"; "A1"}
+  "G3" -> "S2" [arrowhead=normal];
+  "S2" -> "G4" [arrowhead=normal];
+  "S2" -> "G5" [arrowhead=normal];
+  "G4" -> "Sn2" [arrowhead=normal];
+}

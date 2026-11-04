@@ -1,0 +1,24 @@
+{
+ "abs": {
+  "q_mean": 0.001,
+  "p_mean": 0.001,
+  "runoff_ratio": 0.001,
+  "seasonal_strength": 0.001,
+  "amplitude_rel": 0.0016009304484206144,
+  "period_days": 0.7453559924999298,
+  "rb_index": 0.001,
+  "bfi": 0.03505955819694778,
+  "recession_k": 1.9974616527074591
+ },
+ "rel": {
+  "q_mean": 0.02,
+  "p_mean": 0.02,
+  "runoff_ratio": 0.02,
+  "seasonal_strength": 0.04465166280759115,
+  "amplitude_rel": 0.0230683389495883,
+  "period_days": 0.2357055867374414,
+  "rb_index": 0.02,
+  "bfi": 0.20214540951878898,
+  "recession_k": 0.4490004020527743
+ }
+}

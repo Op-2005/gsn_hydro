@@ -1,0 +1,516 @@
+{
+ "detection_by_mode_k": [
+  {
+   "mode": "bias",
+   "k": 1,
+   "type": 0.333,
+   "plaus": 0.515,
+   "pairwise": 0.422,
+   "sheaf": 0.422,
+   "combined": 0.593
+  },
+  {
+   "mode": "bias",
+   "k": 2,
+   "type": 0.333,
+   "plaus": 0.511,
+   "pairwise": 0.648,
+   "sheaf": 0.637,
+   "combined": 0.744
+  },
+  {
+   "mode": "bias",
+   "k": 3,
+   "type": 0.333,
+   "plaus": 0.548,
+   "pairwise": 0.678,
+   "sheaf": 0.674,
+   "combined": 0.781
+  },
+  {
+   "mode": "bias",
+   "k": 5,
+   "type": 0.333,
+   "plaus": 0.544,
+   "pairwise": 0.67,
+   "sheaf": 0.644,
+   "combined": 0.767
+  },
+  {
+   "mode": "hallucinate",
+   "k": 1,
+   "type": 0.0,
+   "plaus": 0.059,
+   "pairwise": 0.315,
+   "sheaf": 0.315,
+   "combined": 0.337
+  },
+  {
+   "mode": "hallucinate",
+   "k": 2,
+   "type": 0.0,
+   "plaus": 0.13,
+   "pairwise": 0.956,
+   "sheaf": 0.956,
+   "combined": 0.956
+  },
+  {
+   "mode": "hallucinate",
+   "k": 3,
+   "type": 0.0,
+   "plaus": 0.152,
+   "pairwise": 0.948,
+   "sheaf": 0.948,
+   "combined": 0.952
+  },
+  {
+   "mode": "hallucinate",
+   "k": 5,
+   "type": 0.0,
+   "plaus": 0.17,
+   "pairwise": 0.963,
+   "sheaf": 0.959,
+   "combined": 0.967
+  },
+  {
+   "mode": "malformed",
+   "k": 1,
+   "type": 0.922,
+   "plaus": 0.926,
+   "pairwise": 0.922,
+   "sheaf": 0.922,
+   "combined": 0.926
+  },
+  {
+   "mode": "malformed",
+   "k": 2,
+   "type": 0.933,
+   "plaus": 0.944,
+   "pairwise": 0.933,
+   "sheaf": 0.933,
+   "combined": 0.944
+  },
+  {
+   "mode": "malformed",
+   "k": 3,
+   "type": 0.944,
+   "plaus": 0.952,
+   "pairwise": 0.944,
+   "sheaf": 0.944,
+   "combined": 0.952
+  },
+  {
+   "mode": "malformed",
+   "k": 5,
+   "type": 0.944,
+   "plaus": 0.944,
+   "pairwise": 0.944,
+   "sheaf": 0.944,
+   "combined": 0.944
+  },
+  {
+   "mode": "ok",
+   "k": 1,
+   "type": 0.0,
+   "plaus": 0.074,
+   "pairwise": 0.0,
+   "sheaf": 0.0,
+   "combined": 0.074
+  },
+  {
+   "mode": "ok",
+   "k": 2,
+   "type": 0.0,
+   "plaus": 0.085,
+   "pairwise": 0.007,
+   "sheaf": 0.007,
+   "combined": 0.085
+  },
+  {
+   "mode": "ok",
+   "k": 3,
+   "type": 0.0,
+   "plaus": 0.096,
+   "pairwise": 0.015,
+   "sheaf": 0.015,
+   "combined": 0.098
+  },
+  {
+   "mode": "ok",
+   "k": 5,
+   "type": 0.0,
+   "plaus": 0.107,
+   "pairwise": 0.019,
+   "sheaf": 0.026,
+   "combined": 0.113
+  },
+  {
+   "mode": "out_of_range",
+   "k": 1,
+   "type": 1.0,
+   "plaus": 1.0,
+   "pairwise": 1.0,
+   "sheaf": 1.0,
+   "combined": 1.0
+  },
+  {
+   "mode": "out_of_range",
+   "k": 2,
+   "type": 1.0,
+   "plaus": 1.0,
+   "pairwise": 1.0,
+   "sheaf": 1.0,
+   "combined": 1.0
+  },
+  {
+   "mode": "out_of_range",
+   "k": 3,
+   "type": 1.0,
+   "plaus": 1.0,
+   "pairwise": 1.0,
+   "sheaf": 1.0,
+   "combined": 1.0
+  },
+  {
+   "mode": "out_of_range",
+   "k": 5,
+   "type": 1.0,
+   "plaus": 1.0,
+   "pairwise": 1.0,
+   "sheaf": 1.0,
+   "combined": 1.0
+  },
+  {
+   "mode": "truncated",
+   "k": 1,
+   "type": 0.078,
+   "plaus": 0.485,
+   "pairwise": 0.367,
+   "sheaf": 0.367,
+   "combined": 0.485
+  },
+  {
+   "mode": "truncated",
+   "k": 2,
+   "type": 0.044,
+   "plaus": 0.507,
+   "pairwise": 0.907,
+   "sheaf": 0.919,
+   "combined": 0.933
+  },
+  {
+   "mode": "truncated",
+   "k": 3,
+   "type": 0.056,
+   "plaus": 0.493,
+   "pairwise": 0.896,
+   "sheaf": 0.915,
+   "combined": 0.937
+  },
+  {
+   "mode": "truncated",
+   "k": 5,
+   "type": 0.048,
+   "plaus": 0.507,
+   "pairwise": 0.889,
+   "sheaf": 0.889,
+   "combined": 0.926
+  },
+  {
+   "mode": "units",
+   "k": 1,
+   "type": 0.478,
+   "plaus": 0.722,
+   "pairwise": 0.667,
+   "sheaf": 0.667,
+   "combined": 0.722
+  },
+  {
+   "mode": "units",
+   "k": 2,
+   "type": 0.478,
+   "plaus": 0.704,
+   "pairwise": 0.774,
+   "sheaf": 0.774,
+   "combined": 0.789
+  },
+  {
+   "mode": "units",
+   "k": 3,
+   "type": 0.478,
+   "plaus": 0.756,
+   "pairwise": 0.759,
+   "sheaf": 0.759,
+   "combined": 0.807
+  },
+  {
+   "mode": "units",
+   "k": 5,
+   "type": 0.478,
+   "plaus": 0.741,
+   "pairwise": 0.778,
+   "sheaf": 0.778,
+   "combined": 0.819
+  },
+  {
+   "mode": "wrong_basin",
+   "k": 1,
+   "type": 0.0,
+   "plaus": 0.144,
+   "pairwise": 0.27,
+   "sheaf": 0.27,
+   "combined": 0.33
+  },
+  {
+   "mode": "wrong_basin",
+   "k": 2,
+   "type": 0.0,
+   "plaus": 0.185,
+   "pairwise": 0.889,
+   "sheaf": 0.907,
+   "combined": 0.911
+  },
+  {
+   "mode": "wrong_basin",
+   "k": 3,
+   "type": 0.0,
+   "plaus": 0.215,
+   "pairwise": 0.911,
+   "sheaf": 0.93,
+   "combined": 0.944
+  },
+  {
+   "mode": "wrong_basin",
+   "k": 5,
+   "type": 0.0,
+   "plaus": 0.215,
+   "pairwise": 0.874,
+   "sheaf": 0.885,
+   "combined": 0.893
+  }
+ ],
+ "localization_by_k": {
+  "1": 1.0,
+  "2": 0.387,
+  "3": 0.998,
+  "5": 0.997
+ },
+ "by_hole_k3": [
+  {
+   "hole": "analyze_flashiness",
+   "mode": "bias",
+   "type": 0.0,
+   "plaus": 0.278,
+   "pairwise": 0.389,
+   "sheaf": 0.389,
+   "combined": 0.5
+  },
+  {
+   "hole": "analyze_flashiness",
+   "mode": "hallucinate",
+   "type": 0.0,
+   "plaus": 0.144,
+   "pairwise": 0.878,
+   "sheaf": 0.878,
+   "combined": 0.889
+  },
+  {
+   "hole": "analyze_flashiness",
+   "mode": "malformed",
+   "type": 0.944,
+   "plaus": 0.956,
+   "pairwise": 0.944,
+   "sheaf": 0.944,
+   "combined": 0.956
+  },
+  {
+   "hole": "analyze_flashiness",
+   "mode": "ok",
+   "type": 0.0,
+   "plaus": 0.122,
+   "pairwise": 0.006,
+   "sheaf": 0.006,
+   "combined": 0.128
+  },
+  {
+   "hole": "analyze_flashiness",
+   "mode": "out_of_range",
+   "type": 1.0,
+   "plaus": 1.0,
+   "pairwise": 1.0,
+   "sheaf": 1.0,
+   "combined": 1.0
+  },
+  {
+   "hole": "analyze_flashiness",
+   "mode": "truncated",
+   "type": 0.111,
+   "plaus": 0.478,
+   "pairwise": 0.756,
+   "sheaf": 0.778,
+   "combined": 0.844
+  },
+  {
+   "hole": "analyze_flashiness",
+   "mode": "units",
+   "type": 0.0,
+   "plaus": 0.267,
+   "pairwise": 0.278,
+   "sheaf": 0.278,
+   "combined": 0.422
+  },
+  {
+   "hole": "analyze_flashiness",
+   "mode": "wrong_basin",
+   "type": 0.0,
+   "plaus": 0.211,
+   "pairwise": 0.911,
+   "sheaf": 0.911,
+   "combined": 0.944
+  },
+  {
+   "hole": "analyze_seasonality",
+   "mode": "bias",
+   "type": 0.0,
+   "plaus": 0.367,
+   "pairwise": 0.644,
+   "sheaf": 0.633,
+   "combined": 0.844
+  },
+  {
+   "hole": "analyze_seasonality",
+   "mode": "hallucinate",
+   "type": 0.0,
+   "plaus": 0.278,
+   "pairwise": 1.0,
+   "sheaf": 1.0,
+   "combined": 1.0
+  },
+  {
+   "hole": "analyze_seasonality",
+   "mode": "malformed",
+   "type": 0.978,
+   "plaus": 0.989,
+   "pairwise": 0.978,
+   "sheaf": 0.978,
+   "combined": 0.989
+  },
+  {
+   "hole": "analyze_seasonality",
+   "mode": "ok",
+   "type": 0.0,
+   "plaus": 0.167,
+   "pairwise": 0.039,
+   "sheaf": 0.039,
+   "combined": 0.167
+  },
+  {
+   "hole": "analyze_seasonality",
+   "mode": "out_of_range",
+   "type": 1.0,
+   "plaus": 1.0,
+   "pairwise": 1.0,
+   "sheaf": 1.0,
+   "combined": 1.0
+  },
+  {
+   "hole": "analyze_seasonality",
+   "mode": "truncated",
+   "type": 0.056,
+   "plaus": 1.0,
+   "pairwise": 1.0,
+   "sheaf": 1.0,
+   "combined": 1.0
+  },
+  {
+   "hole": "analyze_seasonality",
+   "mode": "units",
+   "type": 0.433,
+   "plaus": 1.0,
+   "pairwise": 1.0,
+   "sheaf": 1.0,
+   "combined": 1.0
+  },
+  {
+   "hole": "analyze_seasonality",
+   "mode": "wrong_basin",
+   "type": 0.0,
+   "plaus": 0.433,
+   "pairwise": 0.967,
+   "sheaf": 0.978,
+   "combined": 0.989
+  },
+  {
+   "hole": "summarize_water_balance",
+   "mode": "bias",
+   "type": 1.0,
+   "plaus": 1.0,
+   "pairwise": 1.0,
+   "sheaf": 1.0,
+   "combined": 1.0
+  },
+  {
+   "hole": "summarize_water_balance",
+   "mode": "hallucinate",
+   "type": 0.0,
+   "plaus": 0.033,
+   "pairwise": 0.967,
+   "sheaf": 0.967,
+   "combined": 0.967
+  },
+  {
+   "hole": "summarize_water_balance",
+   "mode": "malformed",
+   "type": 0.911,
+   "plaus": 0.911,
+   "pairwise": 0.911,
+   "sheaf": 0.911,
+   "combined": 0.911
+  },
+  {
+   "hole": "summarize_water_balance",
+   "mode": "ok",
+   "type": 0.0,
+   "plaus": 0.0,
+   "pairwise": 0.0,
+   "sheaf": 0.0,
+   "combined": 0.0
+  },
+  {
+   "hole": "summarize_water_balance",
+   "mode": "out_of_range",
+   "type": 1.0,
+   "plaus": 1.0,
+   "pairwise": 1.0,
+   "sheaf": 1.0,
+   "combined": 1.0
+  },
+  {
+   "hole": "summarize_water_balance",
+   "mode": "truncated",
+   "type": 0.0,
+   "plaus": 0.0,
+   "pairwise": 0.933,
+   "sheaf": 0.967,
+   "combined": 0.967
+  },
+  {
+   "hole": "summarize_water_balance",
+   "mode": "units",
+   "type": 1.0,
+   "plaus": 1.0,
+   "pairwise": 1.0,
+   "sheaf": 1.0,
+   "combined": 1.0
+  },
+  {
+   "hole": "summarize_water_balance",
+   "mode": "wrong_basin",
+   "type": 0.0,
+   "plaus": 0.0,
+   "pairwise": 0.856,
+   "sheaf": 0.9,
+   "combined": 0.9
+  }
+ ]
+}

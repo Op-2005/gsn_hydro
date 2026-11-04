@@ -1,0 +1,325 @@
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/claude/gsn_hydro/gsn_hydro/hydro/models.py:28: RuntimeWarning: Mean of empty slice
+  return float(1 - np.sum((obs - sim) ** 2) / max(np.sum((obs - obs.mean()) ** 2), 1e-12))
+/usr/local/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+            agree               decided  ... abstain  calls               
+wrapper      none  retry sheaf3    none  ...  sheaf3   none  retry  sheaf3
+error_rate                               ...                              
+0.0         0.894  0.906  0.967   0.850  ...   0.006  3.994  3.989  12.006
+0.1         0.711  0.822  0.961   0.656  ...   0.006  3.944  4.189  13.267
+0.2         0.578  0.706  0.933   0.544  ...   0.022  3.856  4.294  14.456
+0.3         0.483  0.600  0.906   0.439  ...   0.050  3.750  4.417  16.128
+
+[4 rows x 15 columns]

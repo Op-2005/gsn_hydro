@@ -1,0 +1,40 @@
+accuracy
+ regime        flashy  mixed  seasonal  overall
+condition                                     
+gsn             0.79   0.84      1.00    0.877
+no_extension    0.79   0.00      1.00    0.597
+no_verifier     0.95   0.84      1.00    0.930
+nse_only        0.23   1.00      0.02    0.417 
+
+median validation NSE of the chosen model
+ regime        flashy  mixed  seasonal
+condition                            
+gsn            0.896  0.784     0.816
+no_extension   0.896  0.521     0.816
+no_verifier    0.893  0.784     0.816
+nse_only       0.892  0.791     0.931
+
+confusion (gsn): rows = true regime, columns = chosen strategy
+choice     S1  S2  S3  none
+regime                     
+flashy      0  79   0    21
+mixed       5   0  84    11
+seasonal  100   0   0     0
+
+confusion (nse_only): rows = true regime, columns = chosen strategy
+choice    S1  S2   S3
+regime               
+flashy     0  23   77
+mixed      0   0  100
+seasonal   2   0   98
+
+CAMELS
+       gauge                                     name choice       root  seasonal_strength  period     rb    bfi  camels_bfi  frac_snow  p_seasonality  high_q_freq  T12_nse  T13_disagree  T32_nse  T33_disagree
+0  01022500  Narraguagus River at Cherryfield, Maine     S1  supported              0.350   355.0  0.166  0.561       0.554      0.245         -0.115         3.90    0.664         0.329      NaN           NaN
+1  01547700             Marsh Creek at Blanchard, PA   none    refuted              0.205   360.0  0.282  0.455       0.443      0.156          0.139        15.45    0.301         0.905    0.462         0.669
+2  02064000            FALLING RIVER NEAR NARUNA, VA     S3  supported              0.108   340.0  0.396  0.578       0.564      0.061          0.064         7.40      NaN           NaN    0.568         0.371
+3  03015500     Brokenstraw Creek at Youngsville, PA     S3  supported              0.192   365.0  0.300  0.511       0.484      0.192          0.181         7.85    0.359         0.820    0.561         0.558
+01022500 {'G11': 'supported', 'G21': 'refuted', 'G13': 'supported', 'G23': 'invalidated'}
+01547700 {'G11': 'supported', 'G21': 'refuted', 'G31': 'supported', 'G13': 'supported', 'G23': 'invalidated', 'G33': 'supported'}
+02064000 {'G11': 'refuted', 'G21': 'refuted', 'G31': 'supported', 'G13': 'invalidated', 'G23': 'invalidated', 'G33': 'supported'}
+03015500 {'G11': 'supported', 'G21': 'refuted', 'G31': 'supported', 'G13': 'supported', 'G23': 'invalidated', 'G33': 'supported'}

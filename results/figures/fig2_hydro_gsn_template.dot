@@ -1,0 +1,51 @@
+digraph GSN {
+  rankdir=TB; nodesep=0.35; ranksep=0.45;
+  node [fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=8];
+  labelloc=t; label="Extended GSN for the hydrology experiment (before execution)"; fontname="Helvetica"; fontsize=13;
+  "G0" [label="G0: Discharge at basin\nsyn_mixed_1000 is\nadequately modelled" shape="box"];
+  "G1" [label="G1: The basin's long-term\nwater balance is\ncharacterized" shape="box"];
+  "T1" [label="T1: Compute mean discharge,\nmean precipitation and\nrunoff ratio" shape="hexagon"];
+  "G2" [label="G2: A regime-appropriate model\nof discharge is adequate\n[choose 1]" shape="box"];
+  "S1" [label="S1: Argue by treating the\nbasin as seasonal" shape="parallelogram"];
+  "A1" [label="A1: Discharge is dominated by\nan annual cycle" shape="ellipse" xlabel="A"];
+  "G11" [label="G11: Discharge has a dominant\nannual cycle" shape="box"];
+  "G12" [label="G12: Model parameters are tuned\nto the identified\nseasonality" shape="box"];
+  "G13" [label="G13: The seasonal model\nreproduces the\nindependently measured\nsignatures" shape="box"];
+  "T11" [label="T11: Estimate the strength,\nperiod and phase of the\nannual cycle" shape="hexagon"];
+  "T12" [label="T12: Fit the seasonal model at\nthe verified period" shape="hexagon"];
+  "T13" [label="T13: Check the seasonal model\nagainst the signature\nevidence" shape="hexagon"];
+  "S2" [label="S2: Argue by treating the\nbasin as flashy" shape="parallelogram"];
+  "A2" [label="A2: Discharge is dominated by\nshort storm responses" shape="ellipse" xlabel="A"];
+  "G21" [label="G21: Storm response dominates\ndischarge" shape="box"];
+  "G22" [label="G22: Model parameters are tuned\nto the identified\nflashiness" shape="box"];
+  "G23" [label="G23: The flashy model\nreproduces the\nindependently measured\nsignatures" shape="box"];
+  "T21" [label="T21: Compute flashiness,\nbaseflow index and\nrecession timescale" shape="hexagon"];
+  "T22" [label="T22: Fit the flashy model\naround the verified\nrecession timescale" shape="hexagon"];
+  "T23" [label="T23: Check the flashy model\nagainst the signature\nevidence" shape="hexagon"];
+  "G0" -> "G1" [arrowhead=normal];
+  "G1" -> "T1" [arrowhead=normal];
+  "G0" -> "G2" [arrowhead=normal];
+  "G2" -> "S1" [arrowhead=normal];
+  "S1" -> "A1" [arrowhead=empty, color="#b03030", fontcolor="#b03030", label="J: a seasonal model is…"];
+  {rank=same; "S1"; "A1"}
+  "S1" -> "G11" [arrowhead=normal];
+  "S1" -> "G12" [arrowhead=normal];
+  "S1" -> "G13" [arrowhead=normal];
+  "G11" -> "T11" [arrowhead=normal];
+  "G12" -> "T12" [arrowhead=normal];
+  "G13" -> "T13" [arrowhead=normal];
+  "G2" -> "S2" [arrowhead=normal];
+  "S2" -> "A2" [arrowhead=empty, color="#b03030", fontcolor="#b03030", label="J: a fast-response model is…"];
+  {rank=same; "S2"; "A2"}
+  "S2" -> "G21" [arrowhead=normal];
+  "S2" -> "G22" [arrowhead=normal];
+  "S2" -> "G23" [arrowhead=normal];
+  "G21" -> "T21" [arrowhead=normal];
+  "G22" -> "T22" [arrowhead=normal];
+  "G23" -> "T23" [arrowhead=normal];
+  "G11" -> "A1" [style=dotted, color="#3060b0", fontcolor="#3060b0", label="checks", constraint=false];
+  "G21" -> "A2" [style=dotted, color="#3060b0", fontcolor="#3060b0", label="checks", constraint=false];
+  "A1" -> "T12" [style=dashed, color="#b03030", fontcolor="#b03030", label="tuning to a period…", constraint=false];
+  "A2" -> "T22" [style=dashed, color="#b03030", fontcolor="#b03030", label="searching around the recession…", constraint=false];
+}

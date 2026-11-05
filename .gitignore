@@ -1,0 +1,37 @@
+# Python bytecode and tool caches. Everything here regenerates in seconds.
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.ipynb_checkpoints/
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+
+# Packaging
+build/
+dist/
+*.egg-info/
+
+# Environments
+.venv/
+venv/
+env/
+
+# macOS
+.DS_Store
+
+# NOT ignored, deliberately:
+#   results/  — the committed outputs of the runs reported in the write-up.
+#               experiments/PREREGISTRATION.md requires that every reported
+#               number come from a single run of the scripts as committed, so
+#               these artifacts are evidence, not build output.
+#   data/     — CAMELS-US attributes and basin records; input data.
+#   experiments/frozen_*.json — the frozen thresholds and tolerances.
+# Do not add any of the above. If a sweep or ignore rule would catch them,
+# the rule is wrong.

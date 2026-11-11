@@ -124,6 +124,152 @@ agent given only the spec is the cleaner route, per Section 4.4), then
 
 ---
 
+## 2026-11-11 — The rewire: phases 0 through 5, E1, E2, E5
+
+**Commits:** `08329e9`, `5895bcc`, `e871ba8`, `25cdafc`, `4b0e618`, `5c7ee92`
+· **Branch:** `rewire` · **Session type:** build
+
+**Intent.** Read `REWIRE_PLAN.md` in full, then the notes guide and the docs it
+references; explain back the research direction, the architecture's intent and
+invariants, and which results carry forward; then work the plan phase by phase,
+stopping at each checkpoint. Standing rules given at the outset: "never tune on
+test seeds, never trust a reported number the kernel can't recompute, and when a
+result comes back negative, report it rather than redesigning around it." Later,
+mid-session: work autonomously through all phases, delegate meaningful subagents
+with scoped permissions, "constantly reinforce learning objectives", forecast
+blockers, and `/close` at the end with an audit of what blocked.
+
+**Done.**
+- **Phase 0:** tagged `legacy-ee0edba`, branched `rewire`, moved the prototype to
+  `legacy/` with `git mv` (git records all 21 result files as pure renames, 0
+  insertions, 0 deletions). Wrote `RESEARCH_DIRECTION.md`, `ARCHITECTURE.md`,
+  `DECISIONS.md`, `CLAUDE.md`. Filled in the research-direction section left
+  blank on 4 Nov.
+- **Phase 1:** `core/graph.py` and `core/workflow.py`; `kernel/SPEC.md` written
+  *before* the implementations; eight schemas; a second implementation by a
+  subagent given only the spec; 46 labelled arena certificates; 15 invariant
+  tests.
+- **Phase 2:** continuum generator with process-based truth and an explicit
+  ambiguous band; models returning simulated series; the regime case as a
+  certificate scoring **adequacy** rather than a regime label.
+- **Phase 3 step 1:** the trace layer, reproducing the notes-guide worked example.
+- **Phase 4:** bootstrap uncertainty, abstention, value-of-information ordering.
+- **Phase 5 / E1:** the published paper as a certificate, run against its own
+  stored artifacts.
+- **E2 and E5** run and pre-registered. Dossier written. 175 tests pass.
+
+**Worked.**
+- **Writing SPEC.md before either implementation, and having a subagent write the
+  second from the spec alone.** This was the highest-value decision of the
+  session. The two implementations began at **14 disagreements of 46** and every
+  one traced to a convention the spec had left unstated — not to a bug in either.
+  The subagent's objections then corrected the spec three times on substance: C10
+  as first written would have let a claim about twenty basins rest on a test over
+  eight; C0 risked a false rejection by resting on a key the evidence never
+  stated; C12 needed its verdict named. A specification read by two parties is
+  tested in a way a specification read by one is not, and that is now measured
+  rather than asserted.
+- **Verifying the audit instead of trusting it.** The plan said to treat its
+  findings as facts unless evidence said otherwise. Four were checked directly
+  and it paid twice: the rules-only baseline reproduced 0.920/0.953 to three
+  decimals from an independent implementation, and the k=2 localization tie was
+  confirmed both in a constructed case (scores exactly 32.0 and 32.0) and in the
+  committed artifact (0/254 and 0/282 for the anchorless holes).
+- **Pre-registered kill criteria caught two of my own measurement errors.** Both
+  would have produced a publishable-looking table. See *Didn't work*.
+- **Running the diagram builders as the test of the Phase 0 path fixes.** They
+  read `results/legacy/*.json` at build time, so regenerating byte-identical
+  SVGs proved the rewritten paths end to end. A unit test would not have caught
+  the `parents[1]` breakage.
+- **Four parallel subagents with tightly scoped file boundaries.** No collisions,
+  and each reported its own negative results unprompted — the Phase 4 agent
+  flagged that its value policy ties when the decisive check already sorts first,
+  which is exactly what E3 lists as counting against the prediction.
+
+**Didn't work.**
+- **E2's clean condition failed at 100%, which hit its own kill criterion.** The
+  synthetic fixture built 365-day years while the declared period spanned 1,461
+  days including a leap day, so every clean trial came back unverifiable. The
+  fixture's calendar was wrong, not the kernel — the period restriction was
+  refusing to proceed exactly as specified. Lesson: build test calendars from
+  real dates, never from `365 * n`.
+- **I counted `unverifiable` as "caught" in E2's first detector.** That conflated
+  *finding a fault* with *being unable to check one*, which invariant 7 exists to
+  keep apart. With the conflation in place `scope` appeared to add nothing (+0.00
+  everywhere); with "caught" meaning rejected, its contribution is +1.00 on two
+  fault classes. The experiment's headline inverted on a definition.
+- **Three of my arena labels were wrong, not the implementation.** The truncation
+  case was the instructive one: I labelled it `reject` for `recompute_metric`,
+  but the 400-day NSE lands 0.0077 from the full-period value, inside tolerance,
+  so recomputation *accepts*. That is the notes guide's whole point, and I had
+  written the label as though it were not. Relabelled and loudly commented.
+- **My Gc justification silently compared all 183 basins** where the paper's
+  +0.081 and +0.043 are connected-150 figures. It would have been easy to report
+  "nearest-2 and the network are indistinguishable (p=0.19)" as refuting the
+  paper. It refutes nothing — the subset is not identifiable from the stored
+  metrics. Declaring the requirement turned a silent substitution into a visible
+  `unverifiable`, and the all-183 comparison is kept but labelled as *not the
+  paper's claim*.
+- **Two bugs the system caught in its own author's work.** A hand-written
+  certificate with two root goals (caught by well-formedness) and a demand
+  importing an assumption whose checking goal that demand supports (unbounded
+  recursion, now guarded).
+- **I botched the `AnthropicBackend` removal twice.** First the `sed` bounds
+  inverted because "determinism wrapper" matched the module docstring at line 1,
+  so the note was inserted at the top and nothing was deleted; the `-196 lines`
+  in my own output was the tell. Then the `results/` move loop ate the `legacy/`
+  directory it had just created. Both harmless, both from not checking the
+  intermediate.
+- **A subagent correctly refused my C0 as first written.** It would have rejected
+  a per-basin table with an honest declared period, because an unrelated array
+  happened to be registered under the key the checker guessed. I had made the
+  strongest verdict in the kernel rest on a guess.
+
+**Decisions.** (D1–D11 in `docs/DECISIONS.md`.)
+- **Legacy kept runnable rather than deleted**, against the instruction to "delete
+  old artifacts and dead experiments". I asked instead of guessing: four legacy
+  results are the dossier's carry-forward evidence, including the baseline that
+  justifies the rewire, and deleting them would leave the dossier unable to cite
+  its own numbers. User chose the tidy-but-keep option. Only genuinely dead code
+  went: `AnthropicBackend` (62 lines, never called by any experiment) and the
+  stale root README.
+- **Scope checks now count the array rather than trusting the declared span**
+  (C0), after E2 found a fault class invisible to every detector. `evidence.scope`
+  is agent-written, so the rule against trusting reported values applies to it.
+  This is the first place the kernel checks a claim about the *evidence* rather
+  than about the world.
+- **One spec ambiguity left deliberately open** — which context keys count as
+  scope requirements. Both implementations were pushed to the same reading by the
+  same force, so their agreement is weak evidence. Recorded rather than frozen.
+- **E1's unverifiable count reported as the result**, not worked around. Section 9
+  offered a fallback that would have produced more green; the honest finding is
+  that a certificate over stored metrics alone checks less of a paper than hoped,
+  and analysis intermediates are part of what a reproducible argument must ship.
+
+**Drift check.** The session served the stated goal and stayed inside it. Every
+phase checkpoint was reported. Nothing was tuned on test seeds: E2 consumed
+5000–5199 once, after its pre-registration was committed. No committed legacy
+result changed — `git diff` over `results/` across the whole session is renames
+only. Three things were deliberately *not* done: E3's run (the machinery is built
+and unit-tested, but delta and gamma are still documented proposals rather than
+development-seed measurements, and running it without that would violate the
+plan's own rule 3); E4 (unauthorized); E6 (optional). Two gaps in the kernel's
+own coverage are recorded as known issues rather than patched at closing time,
+per the rule against fixing code during `/close`. One honest caveat on the
+headline: E5's coverage curve saturating at five schemas is a property of the E1
+argument's shape, not a general result, and the state file says so.
+
+**Next.** E3 is the last unblocked experiment. Measure delta and gamma on
+development seeds 3000–3299, write them into a pre-registration with kill
+criteria, then run on test seeds 5200–5599 against the full comparison set
+including the rules-only baseline and the hindsight oracle. Before that, two
+cheap arena cases close known gaps: an overstated *table* (C0's unclosed shape)
+and a context binding something scope-like outside period/basins/seeds (the open
+ambiguity). Blocked and waiting on the user: E4 session authorization, CAMELS
+streamflow records, and the paper's analysis intermediates.
+
+---
+
 ## 2026-11-04 — Orientation, and the first state file
 
 **Commits:** none (uncommitted: `docs/`, `.gitignore`) · **Session type:** docs

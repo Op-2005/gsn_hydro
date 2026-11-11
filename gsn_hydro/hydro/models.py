@@ -154,21 +154,37 @@ class Fit:
 
 
 def _lstsq_nonneg(X: np.ndarray, y: np.ndarray, nonneg_cols=()) -> np.ndarray:
-    """Least squares with a crude projection of named columns onto non-negatives.
+    """Least squares with the named columns constrained to be non-negative.
 
-    Reference: the legacy ``_lstsq``. A column driven negative is pinned at
-    zero and the remaining columns are refitted, which is enough here because
-    at most three gain terms are constrained and it keeps the fit linear.
+    The legacy ``_lstsq`` is the reference, and it has a bug this version
+    fixes. It pinned one negative column to zero and then refitted *all* the
+    others, including columns it had already pinned, so a later iteration
+    could drive an earlier pinned column negative again. On development basin
+    3000 that left the flashy model's intercept at -0.54 -- exactly the
+    negative intercept the constraint exists to forbid, since it lets the
+    model mimic evaporative losses and clip low flows to zero.
+
+    Here the pinned set only grows: at each round the most negative
+    constrained coefficient is pinned at zero and the fit is repeated over the
+    columns still free, until no constrained coefficient is negative. At most
+    three columns are constrained, so this terminates quickly and keeps the
+    fit linear.
     """
-    beta, *_ = np.linalg.lstsq(X, y, rcond=None)
-    for c in nonneg_cols:
-        if beta[c] < 0:
-            beta[c] = 0.0
-            others = [j for j in range(X.shape[1]) if j != c]
-            if others:
-                b2, *_ = np.linalg.lstsq(X[:, others], y, rcond=None)
-                beta[others] = b2
-    return beta
+    cols = list(range(X.shape[1]))
+    constrained = [c for c in nonneg_cols if c in cols]
+    pinned: set[int] = set()
+    beta = np.zeros(X.shape[1])
+    while True:
+        free = [c for c in cols if c not in pinned]
+        if not free:
+            return beta
+        b, *_ = np.linalg.lstsq(X[:, free], y, rcond=None)
+        beta = np.zeros(X.shape[1])
+        beta[free] = b
+        bad = [c for c in constrained if c not in pinned and beta[c] < 0]
+        if not bad:
+            return beta
+        pinned.add(min(bad, key=lambda c: beta[c]))
 
 
 def _finish(structure: str, X: np.ndarray, beta: np.ndarray, Q: np.ndarray,

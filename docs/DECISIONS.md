@@ -305,3 +305,80 @@ log's 4 of 10, matching the guide's own figures; with values omitted the clean
 slice was 2 of 10. A printed number no later step cites stays out of W, which is
 why the guide's row count and missing-value check are left out while the BFI
 computation is not.
+
+## D12. Two flashiness checking goals rest on the `type` schema, which SPEC calls weak
+
+**Date:** 2026-11-11 (Phase 2)
+
+`recompute_metric` knows NSE, KGE, log-NSE and median-paired-delta. The
+Richards-Baker flashiness index is not among them, so a `threshold`
+justification naming it returns `unverifiable`. Rather than add a metric to the
+trusted base, Phase 2 supports `J_seasonal_worth` and `J_flashy_worth` with the
+`type` schema and a range on the **reported** `rb_index`.
+
+**Why this is recorded rather than quietly accepted.** SPEC calls `type`
+"necessary and weak" and the legacy exp2 measured that type checks catch *none*
+of the semantically wrong but well-formed outputs that matter. So these two
+justifications are the weakest links in the regime certificate: an agent that
+reports a plausible flashiness number it did not compute passes them. That is
+the exact defect the kernel exists to prevent (invariant 2), surviving here
+because no schema can recompute the quantity.
+
+**What this changes:** two options, both needing a decision. Add a flashiness
+metric to `recompute_metric` — a kernel change, needing an entry here and
+invariant-9 accounting — or recast the index as an NSE-shaped comparison the
+existing schema can check. Until then the regime certificate's flashiness goals
+are not recomputed, and the dossier must not claim otherwise.
+
+The decision guide was followed correctly in not weakening a schema and not
+silently adding one. Recording the gap is the required outcome.
+
+## D13. The hybrid's structural support does not recover the generator's hybrid label, and the margin was not tuned until it did
+
+**Date:** 2026-11-11 (Phase 2)
+
+The plan requires the hybrid to be supported *positively*: both components must
+improve held-out skill beyond either alone by a margin fixed on development
+data. Implemented as two `threshold` justifications, each having the kernel
+recompute the hybrid's own validation NSE from its stored series against a
+context-bound bound (that component's NSE plus 0.05), so the hybrid must beat
+**each** component and no reported value takes part.
+
+Measured on development seeds 3000-3299: the hybrid clears both margins on
+**93% of basins the generator labels seasonal** (83% at margin 0.05). The cause
+is structural, not a bug — the hybrid model nests the seasonal model and the
+generator's fast store always contributes something, so the storm stores
+genuinely do add skill even on snow-driven basins (median gain +0.16).
+
+**Why this is left alone.** The structural-support question ("do both components
+add skill?") and the label-recovery question ("is this basin a hybrid?") have
+different answers, and the top goal scores **adequacy**, not the label. Tuning
+the margin until the label came back would be fitting the rule to the
+generator's construction, which is the legacy defect this phase exists to
+remove. The measurement is recorded and the rule stands as the plan specifies.
+
+**What this changes:** any future experiment scoring the regime case must score
+adequacy and report abstention separately. It must not report label agreement as
+if it were the architecture's claim.
+
+## D14. The legacy non-negativity bug is latent, not active in committed results
+
+**Date:** 2026-11-11 (Phase 2 follow-up)
+
+`gsn_hydro/legacy/hydro/models.py:_lstsq` pins a negative coefficient to zero
+and then refits every other column, including ones already pinned, without
+re-checking them. A later iteration can therefore drive an earlier pinned
+coefficient negative again. The same defect was carried into the new
+`hydro/models.py:_lstsq_nonneg` and is fixed there (the pinned set now grows
+monotonically); on development basin 3000 it had left the flashy intercept at
+-0.54, the exact negative intercept the constraint exists to forbid.
+
+**Checked before drawing any conclusion about the committed record.** Across the
+30 legacy flashy fits on test seeds 1000-1009 for all three archetypes, **0 have
+a negative intercept** and every gain term is positive. The bug is latent on the
+committed runs.
+
+**What this changes:** nothing in `results/legacy/`, and no committed number is
+in question. The legacy copy stays unfixed because legacy is frozen so those
+results remain reproducible. Recorded so that a future session reading the new
+fix does not infer that the old results are suspect — they are not.

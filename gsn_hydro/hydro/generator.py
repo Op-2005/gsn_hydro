@@ -245,16 +245,21 @@ def distance_to_band(fast_fraction: float, snow_fraction: float,
 #: endpoint 1 beyond the legacy "flashy" box, so the continuum spans all three
 #: legacy archetypes and the space between them, with no disjoint boxes.
 #:
-#: Two positions are drawn per basin and correlated only loosely:
+#: Two positions are drawn per basin, independently and uniformly on [0, 1]:
 #:   ``pos_storage``  controls storage and routing: field capacity, the
 #:                    nonlinearity of recharge, the fast release coefficient,
 #:                    the upper-store threshold, percolation, slow recession.
 #:   ``pos_climate``  controls climate: mean temperature, the annual
 #:                    temperature range, rain occurrence and intensity,
 #:                    precipitation seasonality, latitude.
-#: Drawing them separately is what makes the two process numbers vary somewhat
-#: independently, which is what produces basins whose axes disagree -- the
-#: honest source of the ambiguous band.
+#: Drawing them independently is what makes the two process numbers vary
+#: somewhat separately: measured on development seeds 3000-3299, the fast and
+#: snow fractions correlate +0.53, so neither determines the other. That
+#: residual spread is what populates the ambiguous band with real basins
+#: rather than with an arbitrary residual category. Coupling the two positions
+#: was tried on the same development seeds and rejected: it did not raise the
+#: correlation between the two process numbers, because the fast fraction
+#: depends on the climate parameters as well as the storage ones.
 STORAGE_ENDS = {
     "fc": (340.0, 30.0),
     "beta": (3.4, 0.9),

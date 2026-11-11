@@ -259,6 +259,24 @@ per the rule against fixing code during `/close`. One honest caveat on the
 headline: E5's coverage curve saturating at five schemas is a property of the E1
 argument's shape, not a general result, and the state file says so.
 
+**Phase 2 follow-up, after the entry above was written.** The Phase 2 agent's
+report arrived after `/close` and changed three things. Two are real caveats now
+recorded as known issues 10-12 and `DECISIONS.md` D12-D13: two flashiness
+checking goals rest on the weak `type` schema because no kernel schema can
+recompute the Richards-Baker index, and the hybrid's structural support rule
+clears on 93% of development basins the generator labels *seasonal* because the
+hybrid model nests the seasonal one. The agent left the rule alone rather than
+tuning the margin until the label returned, which was the right call — the top
+goal scores adequacy, and tuning would have fitted the rule to the generator's
+construction. It also reported that the legacy `_lstsq` non-negativity bug it
+fixed in the new models is still present in the frozen legacy copy. **I checked
+before believing the implication:** across 30 legacy flashy fits on committed
+test seeds, 0 have a negative intercept, so the bug is latent and no committed
+number is in question (D14). The dossier overstated what the regime certificate
+checks and has been corrected. One incidental corroboration: the regime
+certificate independently exercises only 5 of the 8 schemas, which supports E5's
+saturation finding from a second certificate rather than one.
+
 **Next.** E3 is the last unblocked experiment. Measure delta and gamma on
 development seeds 3000–3299, write them into a pre-registration with kill
 criteria, then run on test seeds 5200–5599 against the full comparison set

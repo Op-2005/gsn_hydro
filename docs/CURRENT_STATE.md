@@ -1,8 +1,8 @@
 # Current state — gsn_hydro
 
-**Stamp:** 2026-11-11, branch `rewire`, commit `5c7ee92` (working tree clean).
-**Verified this session:** `PYTHONPATH=$PWD python3 -m pytest -q tests` → **175
-passed in 9.31s**, run after the cache sweep. E1, E2 and E5 were run end to end
+**Stamp:** 2026-11-11, branch `rewire`, commit `d8900d4` plus the Phase 2 follow-up below.
+**Verified this session:** `PYTHONPATH=$PWD python3 -m pytest -q tests` → **204
+passed in 20.7s**, run after the cache sweep. E1, E2 and E5 were run end to end
 and their artifacts are in `results/`. The trusted kernel is **884 lines**
 against an 836 baseline and a 1254 ceiling.
 Every legacy number is read from `results/legacy/`, not recomputed.
@@ -38,7 +38,7 @@ step 2 (a real agent), which is blocked.
 |---|---|
 | **0. Freeze the legacy, correct the record** | **done** `[F]` |
 | **1. Core, kernel, specification, arena** | **done** `[F]` |
-| **2. Rebuild the regime case on the new core** | **done**; CAMELS step not possible `[F]` |
+| **2. Rebuild the regime case on the new core** | **done**; two caveats, issues 10-11 `[F]` |
 | **3. Trace layer and a real agent** | **step 1 done**; step 2 **blocked** on E4 authorization `[F]` |
 | **4. Decision layer** | **done** `[F]` |
 | **5. The paper case** | **done** `[F]` |
@@ -179,16 +179,42 @@ two anchorless holes score 0/254 and 0/282 at k=2, the anchored hole 0.956/365).
    saturating at five schemas is a property of the E1 argument's shape, not a
    general result. A case with redundant versions or side effects to police is
    what would make the remaining three schemas earn their place.
-6. **Legacy checks trust reported numbers.** `[F]` `legacy/orchestrator.py:83`
+10. **Two flashiness checking goals rest on the `type` schema.** `[F]`
+   `recompute_metric` knows NSE, KGE, log-NSE and median-paired-delta; the
+   Richards-Baker index is not among them, so `J_seasonal_worth` and
+   `J_flashy_worth` in the regime certificate check a *reported* `rb_index`
+   against a range instead of recomputing it. SPEC calls `type` "necessary and
+   weak" and the legacy exp2 measured that type checks catch none of the
+   semantically wrong but well-formed outputs that matter — so these are the
+   weakest links in that certificate, and an agent reporting a plausible
+   flashiness number it never computed would pass them. Needs either a
+   flashiness metric in the kernel (invariant-9 accounting) or the index recast
+   as an NSE-shaped comparison. `DECISIONS.md` D12. **The dossier must not claim
+   the flashiness goals are recomputed.**
+11. **The hybrid's structural support does not recover the generator's hybrid
+   label.** `[F]` The hybrid clears both margins on 93% of development basins
+   the generator labels *seasonal* (83% at margin 0.05), because the hybrid model
+   nests the seasonal one and the generator's fast store always contributes
+   something. Structural support and label recovery are different questions; the
+   top goal scores adequacy, so the rule stands as the plan specifies and the
+   margin was **not** tuned until the label came back. Any experiment on the
+   regime case must score adequacy and report abstention separately, never label
+   agreement. `DECISIONS.md` D13.
+12. **The regime certificate exercises only 5 of the 8 schemas.** `[F]` It uses
+   `type` (7), `threshold` (6), `scope` (5), `recompute_metric` (4) and
+   `side_effects` (1) — no `paired_test`, `equivalence` or `agreement`. This
+   independently corroborates E5's saturation finding from a second certificate:
+   three schemas still have no case that makes them earn their place.
+13. **Legacy checks trust reported numbers.** `[F]` `legacy/orchestrator.py:83`
    accepts a fit on the agent's own `nse_val`, which carries no quantity tag. This
    is the defect the new kernel exists to fix, and it is pinned as an invariant
    test. The legacy code is frozen, so it stays as a record.
-7. **`calibrate.py` has a manual step.** `[F]` The best grid row must be copied
+14. **`calibrate.py` has a manual step.** `[F]` The best grid row must be copied
    into `frozen_thresholds.json` by hand. The frozen file matches the
    pre-registered selection, so nothing is wrong today.
-8. **Test seeds 1000–1099 are spent.** `[F]` New work uses dev 3000–3299, test
+15. **Test seeds 1000–1099 are spent.** `[F]` New work uses dev 3000–3299, test
    5000–5599. E2 has consumed 5000–5199.
-9. **Repo root is `code/`, not the enclosing folder.** `[F]`
+16. **Repo root is `code/`, not the enclosing folder.** `[F]`
 
 ## Blockers
 

@@ -121,5 +121,18 @@ across runs in a way injected faults are not, which would make redundancy help
 less than the legacy experiment suggested. Blocked on authorization to run
 Claude Code sessions, since they count against the user's plan.
 
+### One thing the regime certificate does not check
+
+Two of its flashiness goals rest on the `type` schema, not on recomputation.
+`recompute_metric` knows NSE, KGE, log-NSE and median-paired-delta; the
+Richards-Baker index is not among them, so those two justifications check a
+*reported* number against a range. SPEC calls `type` "necessary and weak" and
+the legacy experiment measured that type checks catch none of the semantically
+wrong but well-formed outputs that matter. **An agent reporting a plausible
+flashiness number it never computed would pass them.** Closing this needs either
+a flashiness metric in the trusted base or the index recast as an NSE-shaped
+comparison; neither was done, and the gap is recorded rather than papered over
+(`docs/DECISIONS.md` D12).
+
 Source: `results/E2_faults/`, `results/E5_routine/`, `tests/test_trace.py`.
 Pre-registered in `experiments/E2_faults/PREREG.md`.

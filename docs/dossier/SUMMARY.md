@@ -98,6 +98,16 @@ trusted base, and they belong to a person.
   pre-registration anticipated. Its demonstrated value is calibration, fusion and
   localization. E6 would test whether non-identity restriction maps change that,
   and it is optional and unrun.
+- The rebuilt regime case **scores adequacy, not a regime label**, and its
+  structural rule does not recover the generator's labels: the hybrid clears
+  both improvement margins on 93% of development basins the generator calls
+  seasonal, because the hybrid model nests the seasonal one. Structural support
+  and label recovery are different questions. The margin was not tuned until the
+  label came back, which would have been fitting the rule to the generator's own
+  construction.
+- Two of the regime certificate's flashiness goals are checked by the weak
+  `type` schema rather than recomputed, because no kernel schema can recompute
+  the Richards-Baker index. They are its weakest links.
 - The original Experiment 1's headline is **retired**: a rules-only baseline of
   three frozen thresholds scores 0.920 on test seeds against the full
   architecture's 0.877. The thresholds explained that result, not the structure.

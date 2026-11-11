@@ -13,7 +13,7 @@ from gsn_hydro.legacy.hydro.workers import HOLES
 from gsn_hydro.legacy.orchestrator import Thresholds, basin_context
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "data" / "camels_test"
+DATA = ROOT / "data" / "camels_us"
 RESULTS = ROOT / "results" / "legacy"
 RESULTS.mkdir(exist_ok=True)
 

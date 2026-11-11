@@ -11,7 +11,7 @@ from gsn_hydro.legacy.hydro.data import camels_attributes, load_camels_basin
 from gsn_hydro.legacy.sheaf import CellularSheaf
 from gsn_hydro.legacy.types import DATA_SUMMARY
 
-DATA = Path(__file__).resolve().parents[1] / "data" / "camels_test"
+DATA = Path(__file__).resolve().parents[1] / "data" / "camels_us"
 
 
 def test_standard_mode_rejects_strategy_to_solution():

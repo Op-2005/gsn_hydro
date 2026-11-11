@@ -26,12 +26,30 @@ env/
 # macOS
 .DS_Store
 
+# Large input data and run artifacts. Too large to commit (data/ ~100M,
+# neural_hydro_runs/ ~710M, mostly model checkpoints). These are INPUTS and
+# EVIDENCE, not build output: they cannot be regenerated here, so do not
+# delete them. They are referenced by path and sha256 from the certificates
+# that use them (REWIRE_PLAN.md Phase 5 step 1: "Do not copy large prediction
+# files into this repo; reference them by path and hash").
+#
+# Provenance is recorded in data/README.md and neural_hydro_runs/README.md,
+# both of which ARE committed, along with the manifest of file hashes.
+data/**
+neural_hydro_runs/**
+
 # NOT ignored, deliberately:
 #   results/  — the committed outputs of the runs reported in the write-up.
 #               experiments/PREREGISTRATION.md requires that every reported
 #               number come from a single run of the scripts as committed, so
 #               these artifacts are evidence, not build output.
-#   data/     — CAMELS-US attributes and basin records; input data.
-#   experiments/frozen_*.json — the frozen thresholds and tolerances.
+#   data/README.md, neural_hydro_runs/README.md and their manifests — the
+#               provenance records for the ignored data; small, and the only
+#               way a reader knows what the certificates point at.
+#   experiments/legacy/frozen_*.json — the frozen thresholds and tolerances.
 # Do not add any of the above. If a sweep or ignore rule would catch them,
 # the rule is wrong.
+!data/README.md
+!data/MANIFEST.sha256
+!neural_hydro_runs/README.md
+!neural_hydro_runs/MANIFEST.sha256

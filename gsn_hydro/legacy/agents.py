@@ -194,68 +194,12 @@ def _restore_refinements(t: RecordType, rec: dict) -> None:
         rec["q_mean"] = rec["runoff_ratio"] * rec["p_mean"]
 
 
-class AnthropicBackend(Backend):
-    """Ask a model to write the body of the hole as Python, then run it.
+# AnthropicBackend (JIT hole-body generation via a model API) was removed
+# on 2026-11-11. It was written for the first report's "real model calls"
+# extension and never called by any experiment. E4 uses Claude Code
+# sessions instead (REWIRE_PLAN.md Phase 3), so the API path is dead.
+# Recoverable from git tag legacy-ee0edba if ever needed.
 
-    Generated code is cached by a hash of the signature and prompt, so a hole is
-    compiled once and then runs without model calls: the JIT pattern.
-    """
-
-    def __init__(self, model: str = "claude-sonnet-4-5", client=None, max_attempts: int = 3):
-        self.model, self.client, self.max_attempts = model, client, max_attempts
-        self.cache: dict[str, str] = {}
-        self.calls = 0
-
-    def _client(self):
-        if self.client is None:
-            import anthropic                      # optional dependency
-            self.client = anthropic.Anthropic()
-        return self.client
-
-    def prompt_for(self, f: AIFunction, feedback: str = "") -> str:
-        schema = {k: {"type": s.dtype.__name__, "unit": s.unit, "range": [s.lo, s.hi]}
-                  for k, s in f.output.fields.items()}
-        return (
-            "Write the body of this Python function. numpy is available as np.\n"
-            f"{f.signature_text()}\n    \"\"\"{f.prompt}\"\"\"\n\n"
-            f"Return a dict with exactly these fields: {json.dumps(schema)}\n"
-            "Reply with one ```python code block containing the full function.\n"
-            + (f"\nYour previous attempt failed: {feedback}\n" if feedback else ""))
-
-    def compile(self, f: AIFunction, feedback: str = "") -> Callable:
-        key = hashlib.sha256((f.signature_text() + f.prompt).encode()).hexdigest()
-        if key not in self.cache or feedback:
-            self.calls += 1
-            msg = self._client().messages.create(
-                model=self.model, max_tokens=2000,
-                messages=[{"role": "user", "content": self.prompt_for(f, feedback)}])
-            text = "".join(getattr(b, "text", "") for b in msg.content)
-            self.cache[key] = _extract_code(text)
-        ns = {"np": np, "math": math}
-        exec(compile(self.cache[key], f"<ai_function {f.name}>", "exec"), ns)  # noqa: S102
-        return ns[f.name]
-
-    def fill(self, f, kw):
-        feedback = ""
-        for _ in range(self.max_attempts):
-            fn = self.compile(f, feedback)
-            try:
-                rec = fn(**kw)
-            except Exception as exc:
-                feedback = f"raised {type(exc).__name__}: {exc}"
-                continue
-            errs = f.output.validate(rec)
-            if not errs:
-                return rec
-            feedback = "; ".join(m for _, m in errs)
-        return rec if "rec" in locals() else {}
-
-
-def _extract_code(text: str) -> str:
-    if "```" in text:
-        block = text.split("```python", 1)[-1] if "```python" in text else text.split("```", 2)[1]
-        return block.split("```", 1)[0].strip()
-    return text.strip()
 
 
 # ------------------------------------------------------- determinism wrapper

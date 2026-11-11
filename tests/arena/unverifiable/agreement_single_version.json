@@ -1,0 +1,73 @@
+{
+ "_case": "agreement_single_version",
+ "_expect": "unverifiable",
+ "_schema": "agreement",
+ "_reason": "one version and no anchor: there is nothing to compare it with",
+ "top": "G1",
+ "goals": {
+  "G1": {
+   "id": "G1",
+   "statement": "the model is adequate for the basin",
+   "choice_k": null
+  }
+ },
+ "contexts": {
+  "C1": {
+   "id": "C1",
+   "bindings": {
+    "alpha_agreement": 0.001
+   }
+  }
+ },
+ "assumptions": {},
+ "demands": {
+  "D1": {
+   "id": "D1",
+   "statement": "compute the quantity",
+   "imports": [],
+   "produces": [
+    "e1"
+   ]
+  }
+ },
+ "evidence": {
+  "e1": {
+   "id": "e1",
+   "path": null,
+   "sha256": null,
+   "scope": {},
+   "record": {
+    "q_mean": 2.1,
+    "bfi": 0.61
+   }
+  }
+ },
+ "justifications": {
+  "J1": {
+   "id": "J1",
+   "demand": "D1",
+   "goal": "G1",
+   "schema": "agreement",
+   "params": {
+    "tags": {
+     "q_mean": "q_mean",
+     "bfi": "bfi"
+    },
+    "tolerance": {
+     "q_mean": 0.08,
+     "bfi": 0.03
+    }
+   },
+   "evidence": [
+    "e1"
+   ]
+  }
+ },
+ "supported_by": [],
+ "context_of": [
+  [
+   "C1",
+   "G1"
+  ]
+ ]
+}

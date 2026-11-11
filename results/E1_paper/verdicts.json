@@ -1,0 +1,83 @@
+{
+ "J_ga_scope": {
+  "goal": "Ga",
+  "schema": "scope",
+  "status": "accept",
+  "reason": "evidence covers seeds",
+  "recomputed": {}
+ },
+ "J_ga_selfQ": {
+  "goal": "Ga",
+  "schema": "paired_test",
+  "status": "accept",
+  "reason": "median difference +0.1243 in direction 'greater', p=5.1e-29",
+  "recomputed": {
+   "statistic": 396.0,
+   "p_value": 5.140233956368743e-29,
+   "median_difference": 0.1243115196983604,
+   "n_pairs": 183,
+   "alpha": 0.05,
+   "test": "wilcoxon"
+  }
+ },
+ "J_ga_upQ": {
+  "goal": "Ga",
+  "schema": "paired_test",
+  "status": "accept",
+  "reason": "median difference +0.0400 in direction 'greater', p=4.1e-09",
+  "recomputed": {
+   "statistic": 4198.0,
+   "p_value": 4.07815056387209e-09,
+   "median_difference": 0.04001948985949788,
+   "n_pairs": 183,
+   "alpha": 0.05,
+   "test": "wilcoxon"
+  }
+ },
+ "J_gb_scope": {
+  "goal": "Gb",
+  "schema": "scope",
+  "status": "unverifiable",
+  "reason": "E_L_selfQ_knn2_s11: scope does not state 'n_paired_comparisons', so it cannot be confirmed; E_L_selfQ_upQ_s11: scope does not state 'n_paired_comparisons', so it cannot be confirmed",
+  "recomputed": {}
+ },
+ "J_gc_paired_all183": {
+  "goal": "Gc",
+  "schema": "paired_test",
+  "status": "reject",
+  "reason": "p=0.19 > 0.05: no significant difference to support the claim",
+  "recomputed": {
+   "statistic": 7484.0,
+   "p_value": 0.19304550402720078,
+   "median_difference": -0.0028551220893859863,
+   "n_pairs": 183,
+   "alpha": 0.05,
+   "test": "wilcoxon"
+  }
+ },
+ "J_gc_scope": {
+  "goal": "Gc",
+  "schema": "scope",
+  "status": "unverifiable",
+  "reason": "E_L_selfQ_knn2_s11: scope does not state 'basin_subset', so it cannot be confirmed; E_L_selfQ_upQ_s11: scope does not state 'basin_subset', so it cannot be confirmed",
+  "recomputed": {}
+ },
+ "J_gd_lowflow": {
+  "goal": "Gd",
+  "schema": "recompute_metric",
+  "status": "unverifiable",
+  "reason": "no evidence reports 'nse' to compare against",
+  "recomputed": {
+   "NSE": 0.8083327412605286,
+   "n_basins": 183,
+   "aggregate": "median"
+  }
+ },
+ "J_seeds": {
+  "goal": "G_seeds",
+  "schema": "scope",
+  "status": "accept",
+  "reason": "evidence covers seeds",
+  "recomputed": {}
+ }
+}

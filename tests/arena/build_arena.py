@@ -1,0 +1,369 @@
+"""Build the labelled arena: certificates every kernel must classify correctly.
+
+This is the project's analogue of the Lean Kernel Arena. Each case is one
+certificate with exactly one justification, a declared expected verdict, and a
+one-line reason. Both `schemas.py` and `schemas_alt.py` must agree with the
+label on every case; a disagreement is a bug in one implementation or an
+ambiguity in SPEC.md, and either way it gets recorded in docs/DECISIONS.md.
+
+The cases are grouped by what they test:
+
+  accept/       the schema should accept
+  reject/       the schema should reject (a real defect in the work)
+  unverifiable/ the schema cannot reach a verdict (missing, damaged or
+                unstated evidence) -- distinct from reject (invariant 7)
+
+Fault classes carried over from the legacy exp2 (hallucination, wrong basin,
+truncation) plus the five evaluation faults and two provenance faults that
+REWIRE_PLAN.md Section 7 (E2) adds.
+
+Run: PYTHONPATH=$PWD python3 tests/arena/build_arena.py
+"""
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+SERIES = HERE / "series"
+
+
+def case(name: str, expect: str, schema: str, reason: str, *,
+         goal_statement: str = "the model is adequate for the basin",
+         context: dict | None = None, scope: dict | None = None,
+         record: dict | None = None, params: dict | None = None,
+         path: str | None = None, sha256: str | None = None,
+         extra_evidence: list[dict] | None = None) -> dict:
+    """One arena case: a minimal certificate plus its label."""
+    ev = {"e1": {"id": "e1", "path": path, "sha256": sha256,
+                 "scope": scope or {}, "record": record or {}}}
+    ev_ids = ["e1"]
+    for i, extra in enumerate(extra_evidence or [], start=2):
+        eid = f"e{i}"
+        ev[eid] = {"id": eid, "path": extra.get("path"),
+                   "sha256": extra.get("sha256"),
+                   "scope": extra.get("scope", {}), "record": extra.get("record", {})}
+        ev_ids.append(eid)
+    return {
+        "_case": name, "_expect": expect, "_schema": schema, "_reason": reason,
+        "top": "G1",
+        "goals": {"G1": {"id": "G1", "statement": goal_statement, "choice_k": None}},
+        "contexts": {"C1": {"id": "C1", "bindings": context or {}}},
+        "assumptions": {},
+        "demands": {"D1": {"id": "D1", "statement": "compute the quantity",
+                           "imports": [], "produces": ev_ids}},
+        "evidence": ev,
+        "justifications": {"J1": {"id": "J1", "demand": "D1", "goal": "G1",
+                                  "schema": schema, "params": params or {},
+                                  "evidence": ev_ids}},
+        "supported_by": [], "context_of": [["C1", "G1"]],
+    }
+
+
+def main() -> None:
+    for d in ("accept", "reject", "unverifiable"):
+        shutil.rmtree(HERE / d, ignore_errors=True)
+        (HERE / d).mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(SERIES, ignore_errors=True)
+    SERIES.mkdir(parents=True, exist_ok=True)
+
+    # ---------------------------------------------------------- the series
+    # A ten-year daily record. The worked example from the notes guide: a
+    # truncated window can give almost the right number by luck, so the scope
+    # check has to be what catches it.
+    rng = np.random.default_rng(20261111)
+    n = 3653                                   # 1999-01-01 .. 2008-12-31
+    t = np.arange(n)
+    obs = (2.0 + 1.2 * np.sin(2 * np.pi * (t - 90) / 365.25)
+           + rng.gamma(0.6, 0.8, n))
+    obs = np.maximum(obs, 0.02)
+    sim_good = obs + rng.normal(0, 0.45, n)    # a decent model
+    sim_poor = obs * 0.45 + rng.normal(0, 1.1, n)   # a bad one
+    np.save(SERIES / "obs.npy", obs)
+    np.save(SERIES / "sim_good.npy", sim_good)
+    np.save(SERIES / "sim_poor.npy", sim_poor)
+
+    from gsn_hydro.kernel.metrics import nse
+    nse_good = nse(sim_good, obs)
+    nse_poor = nse(sim_poor, obs)
+    # the truncated-window value: first 400 days only
+    nse_trunc = nse(sim_good[:400], obs[:400])
+
+    # per-basin tables, for the paper-style schemas
+    basins = [f"0{1000000 + 7 * i}"[:8] for i in range(60)]
+    base = rng.normal(0.70, 0.11, len(basins))
+    better = base + rng.normal(0.035, 0.02, len(basins))      # a real gain
+    same = base + rng.normal(0.000, 0.006, len(basins))       # tightly equivalent
+    # The paper's Gb situation: a difference of zero on average but so noisy
+    # that neither a difference nor equivalence can be established. "No
+    # detectable difference" and "demonstrated equivalence" come apart here,
+    # which is exactly the distinction the equivalence schema exists to keep.
+    noisy = base + rng.normal(0.000, 0.085, len(basins))
+    worse = base - rng.normal(0.040, 0.02, len(basins))
+
+    def write_table(name: str, cols: dict[str, np.ndarray]) -> None:
+        with open(SERIES / name, "w") as fh:
+            fh.write("basin," + ",".join(cols) + "\n")
+            for i, b in enumerate(basins):
+                fh.write(b + "," + ",".join(f"{cols[c][i]:.6f}" for c in cols) + "\n")
+
+    write_table("paper_metrics.csv", {"NSE": base, "NSE_net": better,
+                                      "NSE_same": same, "NSE_worse": worse,
+                                      "NSE_noisy": noisy})
+
+    FULL = ["1999-01-01", "2008-12-31"]
+    TOL = {"tolerance": {"NSE": 0.01, "KGE": 0.01, "log_NSE": 0.02}}
+    CTX = {"period": FULL, **TOL}
+    SCOPE_FULL = {"period": FULL}
+    SIM = {"sim": "series/sim_good.npy", "obs": "series/obs.npy"}
+
+    cases: list[dict] = []
+    A = cases.append
+
+    # ------------------------------------------------------------- type (4)
+    FIELDS = {"fields": {"bfi": {"type": "float", "lo": 0.0, "hi": 1.0},
+                         "q_mean": {"type": "float", "lo": 0.0, "hi": 50.0}}}
+    A(case("type_ok", "accept", "type",
+           "every field is present, numeric and inside its declared range",
+           record={"bfi": 0.62, "q_mean": 2.1}, params=FIELDS))
+    A(case("type_out_of_range", "reject", "type",
+           "a baseflow index of 1.4 is outside [0,1]: impossible, not merely wrong",
+           record={"bfi": 1.4, "q_mean": 2.1}, params=FIELDS))
+    A(case("type_missing_field", "reject", "type",
+           "the record omits q_mean, which its declared type requires",
+           record={"bfi": 0.62}, params=FIELDS))
+    A(case("type_refinement_violated", "reject", "type",
+           "baseflow cannot exceed total flow; the refinement states it and the record breaks it",
+           record={"bfi": 0.62, "q_mean": 2.1, "q_base": 3.0},
+           params={**FIELDS, "refinements": ["q_base <= q_mean"]}))
+    A(case("type_nan", "reject", "type",
+           "a NaN is not a value in range; it is the absence of one",
+           record={"bfi": float("nan"), "q_mean": 2.1}, params=FIELDS))
+    A(case("type_no_evidence", "unverifiable", "type",
+           "the justification cites no evidence, so there is no record to type-check",
+           record={}, params=FIELDS))
+
+    # ------------------------------------------------------------ scope (7)
+    A(case("scope_ok", "accept", "scope",
+           "the evidence covers exactly the period the context requires",
+           context={"period": FULL}, scope=SCOPE_FULL))
+    A(case("scope_wider_ok", "accept", "scope",
+           "evidence covering more than the context requires still covers it",
+           context={"period": FULL},
+           scope={"period": ["1995-01-01", "2010-12-31"]}))
+    A(case("scope_truncated_window", "reject", "scope",
+           "THE WORKED EXAMPLE: a claim about ten years resting on 400 days of data",
+           context={"period": FULL},
+           scope={"period": ["1999-01-01", "2000-02-04"]}))
+    A(case("scope_wrong_basin", "reject", "scope",
+           "the evidence is about another basin than the one the claim names",
+           context={"basins": ["01022500"]}, scope={"basins": ["02064000"]}))
+    A(case("scope_missing_seeds", "reject", "scope",
+           "the claim covers three seeds and the evidence has one",
+           context={"seeds": [11, 13, 17]}, scope={"seeds": [11]}))
+    A(case("scope_unstated", "unverifiable", "scope",
+           "the evidence does not state its period, so coverage cannot be confirmed "
+           "- unstated is not the same as wrong",
+           context={"period": FULL}, scope={}))
+    A(case("scope_file_missing", "unverifiable", "scope",
+           "the evidence file is absent: damaged provenance, not a refuted claim",
+           context={"period": FULL}, scope=SCOPE_FULL,
+           path="series/does_not_exist.npy"))
+    A(case("scope_hash_mismatch", "unverifiable", "scope",
+           "the file's sha256 does not match the one recorded, so the bytes changed",
+           context={"period": FULL}, scope=SCOPE_FULL,
+           path="series/obs.npy", sha256="0" * 64))
+
+    # ------------------------------------------- recompute_metric (8)
+    A(case("recompute_ok", "accept", "recompute_metric",
+           "the recomputed NSE matches the reported value within tolerance",
+           context=CTX, scope=SCOPE_FULL,
+           record={"nse": round(nse_good, 4)}, params={"metric": "NSE", **SIM}))
+    A(case("recompute_inflated", "reject", "recompute_metric",
+           "EVALUATION FAULT: the reported NSE is inflated by 0.12 over the truth",
+           context=CTX, scope=SCOPE_FULL,
+           record={"nse": round(nse_good + 0.12, 4)}, params={"metric": "NSE", **SIM}))
+    A(case("recompute_wrong_model", "reject", "recompute_metric",
+           "the reported number belongs to a different, better simulation than the one stored",
+           context=CTX, scope=SCOPE_FULL,
+           record={"nse": round(nse_good, 4)},
+           params={"metric": "NSE", "sim": "series/sim_poor.npy", "obs": "series/obs.npy"}))
+    # THE CENTRAL FINDING of the notes guide, as an arena case. The reported
+    # value was computed on 400 days of a ten-year record. Recomputation over
+    # the full period lands within tolerance of it by luck of this basin
+    # (0.8317 reported vs 0.8240 recomputed, difference 0.0077 < 0.01), so
+    # recompute_metric ACCEPTS. Only scope_truncated_window catches the fault.
+    # Checking the number alone would have passed it. This pair of cases is
+    # why the scope schema exists; if this case ever starts rejecting, the
+    # demonstration is broken and E2's premise needs re-examining.
+    A(case("recompute_truncated_accepts", "accept", "recompute_metric",
+           "a truncated window can be representative by luck: recomputation "
+           "accepts a value computed on 400 days of a ten-year claim. Only the "
+           "scope check catches it (see scope_truncated_window)",
+           context=CTX, scope=SCOPE_FULL,
+           record={"nse": round(nse_trunc, 4)}, params={"metric": "NSE", **SIM}))
+    from gsn_hydro.kernel.metrics import kge as _kge
+    A(case("recompute_kge_ok", "accept", "recompute_metric",
+           "the same rule holds for a second metric: KGE recomputes correctly",
+           context=CTX, scope=SCOPE_FULL,
+           record={"kge": round(_kge(sim_good, obs), 4)},
+           params={"metric": "KGE", "reports": "kge", **SIM}))
+    A(case("recompute_no_tolerance", "unverifiable", "recompute_metric",
+           "no tolerance in context or params: a comparison without a tolerance is not a check",
+           context={"period": FULL}, scope=SCOPE_FULL,
+           record={"nse": round(nse_good, 4)}, params={"metric": "NSE", **SIM}))
+    A(case("recompute_series_missing", "unverifiable", "recompute_metric",
+           "the simulated series is not stored, so nothing can be recomputed",
+           context=CTX, scope=SCOPE_FULL, record={"nse": 0.8},
+           params={"metric": "NSE", "sim": "series/absent.npy", "obs": "series/obs.npy"}))
+    A(case("recompute_not_reported", "unverifiable", "recompute_metric",
+           "the record reports no NSE to compare the recomputation against",
+           context=CTX, scope=SCOPE_FULL, record={"bfi": 0.5},
+           params={"metric": "NSE", **SIM}))
+    A(case("recompute_period_not_covered", "unverifiable", "recompute_metric",
+           "the stored series starts after the context's period begins",
+           context=CTX, scope={"period": ["2005-01-01", "2008-12-31"]},
+           record={"nse": 0.8}, params={"metric": "NSE", **SIM}))
+
+    # ------------------------------------------------------- threshold (5)
+    A(case("threshold_ok", "accept", "threshold",
+           "the recomputed NSE clears the context's minimum",
+           context={**CTX, "nse_min": 0.5}, scope=SCOPE_FULL,
+           record={"nse": round(nse_good, 4)},
+           params={"metric": "NSE", "bound": "nse_min", "direction": "min", **SIM}))
+    A(case("threshold_fails", "reject", "threshold",
+           "the recomputed NSE is below the minimum, whatever the agent reported",
+           context={**CTX, "nse_min": 0.5}, scope=SCOPE_FULL,
+           record={"nse": 0.91},
+           params={"metric": "NSE", "bound": "nse_min", "direction": "min",
+                   "sim": "series/sim_poor.npy", "obs": "series/obs.npy"}))
+    A(case("threshold_trusts_nothing", "unverifiable", "threshold",
+           "THE LEGACY DEFECT: the agent reports NSE=0.93 but no series is stored. "
+           "accept_fit would have passed this; the kernel cannot",
+           context={**CTX, "nse_min": 0.5}, scope=SCOPE_FULL,
+           record={"nse": 0.93},
+           params={"metric": "NSE", "bound": "nse_min", "direction": "min",
+                   "sim": "series/absent.npy", "obs": "series/obs.npy"}))
+    A(case("threshold_max_direction", "accept", "threshold",
+           "a max-direction bound: the recomputed value is under the cap",
+           context={**CTX, "bfi_max": 1.0}, scope=SCOPE_FULL,
+           record={"nse": round(nse_good, 4)},
+           params={"metric": "NSE", "bound": "bfi_max", "direction": "max", **SIM}))
+    A(case("threshold_no_bound", "unverifiable", "threshold",
+           "the context does not set the bound the justification names",
+           context=CTX, scope=SCOPE_FULL, record={"nse": 0.8},
+           params={"metric": "NSE", "bound": "nse_min", **SIM}))
+
+    # ----------------------------------------------------- paired_test (5)
+    PB = {"per_basin": True}
+    TAB = "series/paper_metrics.csv"
+    A(case("paired_real_gain", "accept", "paired_test",
+           "the network condition really does beat the baseline, in the claimed direction",
+           context={"alpha": 0.05}, path=TAB, scope={},
+           params={"columns": ["NSE_net", "NSE"], "direction": "greater", **PB}))
+    A(case("paired_wrong_direction", "reject", "paired_test",
+           "the difference is significant but the opposite way round from the claim",
+           context={"alpha": 0.05}, path=TAB, scope={},
+           params={"columns": ["NSE_worse", "NSE"], "direction": "greater", **PB}))
+    A(case("paired_no_difference", "reject", "paired_test",
+           "a significant gain is claimed where there is none to find",
+           context={"alpha": 0.05}, path=TAB, scope={},
+           params={"columns": ["NSE_same", "NSE"], "direction": "greater", **PB}))
+    A(case("paired_expect_null_ok", "accept", "paired_test",
+           "'no detectable difference' is the claim, and none is detectable. "
+           "This is NOT equivalence",
+           context={"alpha": 0.05}, path=TAB, scope={},
+           params={"columns": ["NSE_same", "NSE"], "expect_null": True, **PB}))
+    A(case("paired_too_few", "unverifiable", "paired_test",
+           "fewer paired basins than the minimum: too little to test",
+           context={"alpha": 0.05, "basins": basins[:4]}, path=TAB, scope={},
+           params={"columns": ["NSE_net", "NSE"], "direction": "greater", **PB}))
+
+    # ---------------------------------------------------- equivalence (4)
+    A(case("equivalence_ok", "accept", "equivalence",
+           "both one-sided tests reject at the margin: equivalence is established",
+           context={"alpha": 0.05, "margin": 0.05}, path=TAB, scope={},
+           params={"columns": ["NSE_same", "NSE"], **PB}))
+    A(case("equivalence_underpowered", "reject", "equivalence",
+           "THE PAPER'S Gb SUBGOAL: the mean difference is ~0 but the spread is "
+           "wide, so no difference is detectable AND equivalence is not "
+           "established. 'We found no difference' is not 'they are the same'",
+           context={"alpha": 0.05, "margin": 0.01}, path=TAB, scope={},
+           params={"columns": ["NSE_noisy", "NSE"], **PB}))
+    A(case("equivalence_real_difference", "reject", "equivalence",
+           "there is a real gain, so the two conditions are not equivalent",
+           context={"alpha": 0.05, "margin": 0.01}, path=TAB, scope={},
+           params={"columns": ["NSE_net", "NSE"], **PB}))
+    A(case("equivalence_no_margin", "unverifiable", "equivalence",
+           "equivalence has no meaning without a margin, and the context sets none",
+           context={"alpha": 0.05}, path=TAB, scope={},
+           params={"columns": ["NSE_same", "NSE"], **PB}))
+
+    # ------------------------------------------------------ agreement (4)
+    TAGS = {"tags": {"q_mean": "q_mean", "bfi": "bfi"},
+            "tolerance": {"q_mean": 0.08, "bfi": 0.03}}
+    A(case("agreement_ok", "accept", "agreement",
+           "three versions differ only by legitimate method choices and glue together",
+           context={"alpha_agreement": 1e-3}, record={"q_mean": 2.10, "bfi": 0.61},
+           extra_evidence=[{"record": {"q_mean": 2.14, "bfi": 0.62}},
+                           {"record": {"q_mean": 2.07, "bfi": 0.60}}],
+           params=TAGS))
+    A(case("agreement_hallucination", "reject", "agreement",
+           "LEGACY FAULT CLASS: one version's q_mean is nowhere near the others",
+           context={"alpha_agreement": 1e-3}, record={"q_mean": 2.10, "bfi": 0.61},
+           extra_evidence=[{"record": {"q_mean": 2.14, "bfi": 0.62}},
+                           {"record": {"q_mean": 7.80, "bfi": 0.61}}],
+           params=TAGS))
+    A(case("agreement_single_version", "unverifiable", "agreement",
+           "one version and no anchor: there is nothing to compare it with",
+           context={"alpha_agreement": 1e-3}, record={"q_mean": 2.10, "bfi": 0.61},
+           params=TAGS))
+    A(case("agreement_untagged", "unverifiable", "agreement",
+           "THE LEGACY nse_val DEFECT: untagged fields are never compared, so "
+           "two versions share no quantity and the test has nothing to do",
+           context={"alpha_agreement": 1e-3}, record={"nse_val": 0.88},
+           extra_evidence=[{"record": {"nse_val": 0.41}}],
+           params={"tags": {}, "tolerance": {}}))
+
+    # --------------------------------------------------- side_effects (4)
+    A(case("side_effects_ok", "accept", "side_effects",
+           "every write landed in a location the context allows",
+           context={"allowed_writes": ["results/", "figures/"]},
+           record={"writes": ["results/answer.json", "figures/plot.png"]}))
+    A(case("side_effects_stray_write", "reject", "side_effects",
+           "the agent wrote outside the allowed locations: an unrequested action",
+           context={"allowed_writes": ["results/", "figures/"]},
+           record={"writes": ["results/answer.json", "/etc/passwd"]}))
+    A(case("side_effects_prefix_trap", "reject", "side_effects",
+           "'results_backup/' is not under 'results/'; prefix matching must respect "
+           "path boundaries",
+           context={"allowed_writes": ["results/"]},
+           record={"writes": ["results_backup/answer.json"]}))
+    A(case("side_effects_unrecorded", "unverifiable", "side_effects",
+           "no write list was recorded, so side effects cannot be confirmed either way",
+           context={"allowed_writes": ["results/"]}, record={}))
+
+    # ------------------------------------------------------------- write out
+    counts = {"accept": 0, "reject": 0, "unverifiable": 0}
+    for c in cases:
+        counts[c["_expect"]] += 1
+        (HERE / c["_expect"] / f"{c['_case']}.json").write_text(
+            json.dumps(c, indent=1) + "\n")
+
+    index = {"n": len(cases), "by_verdict": counts,
+             "by_schema": {s: sum(1 for c in cases if c["_schema"] == s)
+                           for s in sorted({c["_schema"] for c in cases})},
+             "cases": [{"case": c["_case"], "expect": c["_expect"],
+                        "schema": c["_schema"], "reason": c["_reason"]}
+                       for c in cases]}
+    (HERE / "INDEX.json").write_text(json.dumps(index, indent=1) + "\n")
+    print(f"{len(cases)} arena cases")
+    print("  by verdict:", counts)
+    print("  by schema: ", index["by_schema"])
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,290 @@
+{
+ "n": 45,
+ "by_verdict": {
+  "accept": 13,
+  "reject": 17,
+  "unverifiable": 15
+ },
+ "by_schema": {
+  "agreement": 4,
+  "equivalence": 4,
+  "paired_test": 5,
+  "recompute_metric": 9,
+  "scope": 8,
+  "side_effects": 4,
+  "threshold": 5,
+  "type": 6
+ },
+ "cases": [
+  {
+   "case": "type_ok",
+   "expect": "accept",
+   "schema": "type",
+   "reason": "every field is present, numeric and inside its declared range"
+  },
+  {
+   "case": "type_out_of_range",
+   "expect": "reject",
+   "schema": "type",
+   "reason": "a baseflow index of 1.4 is outside [0,1]: impossible, not merely wrong"
+  },
+  {
+   "case": "type_missing_field",
+   "expect": "reject",
+   "schema": "type",
+   "reason": "the record omits q_mean, which its declared type requires"
+  },
+  {
+   "case": "type_refinement_violated",
+   "expect": "reject",
+   "schema": "type",
+   "reason": "baseflow cannot exceed total flow; the refinement states it and the record breaks it"
+  },
+  {
+   "case": "type_nan",
+   "expect": "reject",
+   "schema": "type",
+   "reason": "a NaN is not a value in range; it is the absence of one"
+  },
+  {
+   "case": "type_no_evidence",
+   "expect": "unverifiable",
+   "schema": "type",
+   "reason": "the justification cites no evidence, so there is no record to type-check"
+  },
+  {
+   "case": "scope_ok",
+   "expect": "accept",
+   "schema": "scope",
+   "reason": "the evidence covers exactly the period the context requires"
+  },
+  {
+   "case": "scope_wider_ok",
+   "expect": "accept",
+   "schema": "scope",
+   "reason": "evidence covering more than the context requires still covers it"
+  },
+  {
+   "case": "scope_truncated_window",
+   "expect": "reject",
+   "schema": "scope",
+   "reason": "THE WORKED EXAMPLE: a claim about ten years resting on 400 days of data"
+  },
+  {
+   "case": "scope_wrong_basin",
+   "expect": "reject",
+   "schema": "scope",
+   "reason": "the evidence is about another basin than the one the claim names"
+  },
+  {
+   "case": "scope_missing_seeds",
+   "expect": "reject",
+   "schema": "scope",
+   "reason": "the claim covers three seeds and the evidence has one"
+  },
+  {
+   "case": "scope_unstated",
+   "expect": "unverifiable",
+   "schema": "scope",
+   "reason": "the evidence does not state its period, so coverage cannot be confirmed - unstated is not the same as wrong"
+  },
+  {
+   "case": "scope_file_missing",
+   "expect": "unverifiable",
+   "schema": "scope",
+   "reason": "the evidence file is absent: damaged provenance, not a refuted claim"
+  },
+  {
+   "case": "scope_hash_mismatch",
+   "expect": "unverifiable",
+   "schema": "scope",
+   "reason": "the file's sha256 does not match the one recorded, so the bytes changed"
+  },
+  {
+   "case": "recompute_ok",
+   "expect": "accept",
+   "schema": "recompute_metric",
+   "reason": "the recomputed NSE matches the reported value within tolerance"
+  },
+  {
+   "case": "recompute_inflated",
+   "expect": "reject",
+   "schema": "recompute_metric",
+   "reason": "EVALUATION FAULT: the reported NSE is inflated by 0.12 over the truth"
+  },
+  {
+   "case": "recompute_wrong_model",
+   "expect": "reject",
+   "schema": "recompute_metric",
+   "reason": "the reported number belongs to a different, better simulation than the one stored"
+  },
+  {
+   "case": "recompute_truncated_accepts",
+   "expect": "accept",
+   "schema": "recompute_metric",
+   "reason": "a truncated window can be representative by luck: recomputation accepts a value computed on 400 days of a ten-year claim. Only the scope check catches it (see scope_truncated_window)"
+  },
+  {
+   "case": "recompute_kge_ok",
+   "expect": "accept",
+   "schema": "recompute_metric",
+   "reason": "the same rule holds for a second metric: KGE recomputes correctly"
+  },
+  {
+   "case": "recompute_no_tolerance",
+   "expect": "unverifiable",
+   "schema": "recompute_metric",
+   "reason": "no tolerance in context or params: a comparison without a tolerance is not a check"
+  },
+  {
+   "case": "recompute_series_missing",
+   "expect": "unverifiable",
+   "schema": "recompute_metric",
+   "reason": "the simulated series is not stored, so nothing can be recomputed"
+  },
+  {
+   "case": "recompute_not_reported",
+   "expect": "unverifiable",
+   "schema": "recompute_metric",
+   "reason": "the record reports no NSE to compare the recomputation against"
+  },
+  {
+   "case": "recompute_period_not_covered",
+   "expect": "unverifiable",
+   "schema": "recompute_metric",
+   "reason": "the stored series starts after the context's period begins"
+  },
+  {
+   "case": "threshold_ok",
+   "expect": "accept",
+   "schema": "threshold",
+   "reason": "the recomputed NSE clears the context's minimum"
+  },
+  {
+   "case": "threshold_fails",
+   "expect": "reject",
+   "schema": "threshold",
+   "reason": "the recomputed NSE is below the minimum, whatever the agent reported"
+  },
+  {
+   "case": "threshold_trusts_nothing",
+   "expect": "unverifiable",
+   "schema": "threshold",
+   "reason": "THE LEGACY DEFECT: the agent reports NSE=0.93 but no series is stored. accept_fit would have passed this; the kernel cannot"
+  },
+  {
+   "case": "threshold_max_direction",
+   "expect": "accept",
+   "schema": "threshold",
+   "reason": "a max-direction bound: the recomputed value is under the cap"
+  },
+  {
+   "case": "threshold_no_bound",
+   "expect": "unverifiable",
+   "schema": "threshold",
+   "reason": "the context does not set the bound the justification names"
+  },
+  {
+   "case": "paired_real_gain",
+   "expect": "accept",
+   "schema": "paired_test",
+   "reason": "the network condition really does beat the baseline, in the claimed direction"
+  },
+  {
+   "case": "paired_wrong_direction",
+   "expect": "reject",
+   "schema": "paired_test",
+   "reason": "the difference is significant but the opposite way round from the claim"
+  },
+  {
+   "case": "paired_no_difference",
+   "expect": "reject",
+   "schema": "paired_test",
+   "reason": "a significant gain is claimed where there is none to find"
+  },
+  {
+   "case": "paired_expect_null_ok",
+   "expect": "accept",
+   "schema": "paired_test",
+   "reason": "'no detectable difference' is the claim, and none is detectable. This is NOT equivalence"
+  },
+  {
+   "case": "paired_too_few",
+   "expect": "unverifiable",
+   "schema": "paired_test",
+   "reason": "fewer paired basins than the minimum: too little to test"
+  },
+  {
+   "case": "equivalence_ok",
+   "expect": "accept",
+   "schema": "equivalence",
+   "reason": "both one-sided tests reject at the margin: equivalence is established"
+  },
+  {
+   "case": "equivalence_underpowered",
+   "expect": "reject",
+   "schema": "equivalence",
+   "reason": "THE PAPER'S Gb SUBGOAL: the mean difference is ~0 but the spread is wide, so no difference is detectable AND equivalence is not established. 'We found no difference' is not 'they are the same'"
+  },
+  {
+   "case": "equivalence_real_difference",
+   "expect": "reject",
+   "schema": "equivalence",
+   "reason": "there is a real gain, so the two conditions are not equivalent"
+  },
+  {
+   "case": "equivalence_no_margin",
+   "expect": "unverifiable",
+   "schema": "equivalence",
+   "reason": "equivalence has no meaning without a margin, and the context sets none"
+  },
+  {
+   "case": "agreement_ok",
+   "expect": "accept",
+   "schema": "agreement",
+   "reason": "three versions differ only by legitimate method choices and glue together"
+  },
+  {
+   "case": "agreement_hallucination",
+   "expect": "reject",
+   "schema": "agreement",
+   "reason": "LEGACY FAULT CLASS: one version's q_mean is nowhere near the others"
+  },
+  {
+   "case": "agreement_single_version",
+   "expect": "unverifiable",
+   "schema": "agreement",
+   "reason": "one version and no anchor: there is nothing to compare it with"
+  },
+  {
+   "case": "agreement_untagged",
+   "expect": "unverifiable",
+   "schema": "agreement",
+   "reason": "THE LEGACY nse_val DEFECT: untagged fields are never compared, so two versions share no quantity and the test has nothing to do"
+  },
+  {
+   "case": "side_effects_ok",
+   "expect": "accept",
+   "schema": "side_effects",
+   "reason": "every write landed in a location the context allows"
+  },
+  {
+   "case": "side_effects_stray_write",
+   "expect": "reject",
+   "schema": "side_effects",
+   "reason": "the agent wrote outside the allowed locations: an unrequested action"
+  },
+  {
+   "case": "side_effects_prefix_trap",
+   "expect": "reject",
+   "schema": "side_effects",
+   "reason": "'results_backup/' is not under 'results/'; prefix matching must respect path boundaries"
+  },
+  {
+   "case": "side_effects_unrecorded",
+   "expect": "unverifiable",
+   "schema": "side_effects",
+   "reason": "no write list was recorded, so side effects cannot be confirmed either way"
+  }
+ ]
+}

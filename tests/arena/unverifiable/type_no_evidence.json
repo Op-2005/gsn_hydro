@@ -1,0 +1,72 @@
+{
+ "_case": "type_no_evidence",
+ "_expect": "unverifiable",
+ "_schema": "type",
+ "_reason": "the justification cites no evidence, so there is no record to type-check",
+ "top": "G1",
+ "goals": {
+  "G1": {
+   "id": "G1",
+   "statement": "the model is adequate for the basin",
+   "choice_k": null
+  }
+ },
+ "contexts": {
+  "C1": {
+   "id": "C1",
+   "bindings": {}
+  }
+ },
+ "assumptions": {},
+ "demands": {
+  "D1": {
+   "id": "D1",
+   "statement": "compute the quantity",
+   "imports": [],
+   "produces": [
+    "e1"
+   ]
+  }
+ },
+ "evidence": {
+  "e1": {
+   "id": "e1",
+   "path": null,
+   "sha256": null,
+   "scope": {},
+   "record": {}
+  }
+ },
+ "justifications": {
+  "J1": {
+   "id": "J1",
+   "demand": "D1",
+   "goal": "G1",
+   "schema": "type",
+   "params": {
+    "fields": {
+     "bfi": {
+      "type": "float",
+      "lo": 0.0,
+      "hi": 1.0
+     },
+     "q_mean": {
+      "type": "float",
+      "lo": 0.0,
+      "hi": 50.0
+     }
+    }
+   },
+   "evidence": [
+    "e1"
+   ]
+  }
+ },
+ "supported_by": [],
+ "context_of": [
+  [
+   "C1",
+   "G1"
+  ]
+ ]
+}

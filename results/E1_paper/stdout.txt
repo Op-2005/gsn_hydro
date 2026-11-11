@@ -1,0 +1,56 @@
+E1 - the published paper as a certificate
+========================================================================
+evidence items pinned to stored files: 24/24
+conditions: 7 x seeds [11, 13, 17]
+goals: 6   demands: 8   justifications: 8
+
+verdicts by justification
+------------------------------------------------------------------------
+  J_ga_scope       Ga       scope             ACCEPT       
+      evidence covers seeds
+  J_ga_selfQ       Ga       paired_test       ACCEPT       
+      median difference +0.1243 in direction 'greater', p=5.1e-29
+      recomputed: {'p_value': 0.0, 'median_difference': 0.12431, 'n_pairs': 183}
+  J_ga_upQ         Ga       paired_test       ACCEPT       
+      median difference +0.0400 in direction 'greater', p=4.1e-09
+      recomputed: {'p_value': 0.0, 'median_difference': 0.04002, 'n_pairs': 183}
+  J_gb_scope       Gb       scope             UNVERIFIABLE 
+      E_L_selfQ_knn2_s11: scope does not state 'n_paired_comparisons', so it cannot be confirmed; E_L_selfQ_upQ_s11: scope doe
+  J_gc_paired_all183 Gc       paired_test       REJECT       
+      p=0.19 > 0.05: no significant difference to support the claim
+      recomputed: {'p_value': 0.19305, 'median_difference': -0.00286, 'n_pairs': 183}
+  J_gc_scope       Gc       scope             UNVERIFIABLE 
+      E_L_selfQ_knn2_s11: scope does not state 'basin_subset', so it cannot be confirmed; E_L_selfQ_upQ_s11: scope does not st
+  J_gd_lowflow     Gd       recompute_metric  UNVERIFIABLE 
+      no evidence reports 'nse' to compare against
+      recomputed: {'NSE': 0.80833, 'n_basins': 183}
+  J_seeds          G_seeds  scope             ACCEPT       
+      evidence covers seeds
+
+========================================================================
+PRIMARY METRIC  accept=4  reject=1  unverifiable=3
+
+by subgoal
+------------------------------------------------------------------------
+  G_seeds  the reported effects are reproducible across the three   a=1 r=0 u=0
+           -> supported
+  Ga       the network helps only as a daily signal, not as a sta   a=3 r=0 u=0
+           -> supported
+  Gb       at matched distance, an upstream neighbour and a non-u   a=0 r=0 u=1
+           -> unverifiable
+  Gc       the two nearest gauges outperform the inferred network   a=0 r=1 u=1
+           -> refuted
+  Gd       the reliable gain is concentrated below median flow, a   a=0 r=0 u=1
+           -> unverifiable
+
+top goal G0: REFUTED
+certificate accepted: False
+
+SECONDARY  kernel decided 8/8 justifications (100%) - the Q5 coverage point for this case
+
+TABLE: every justification that did not accept
+------------------------------------------------------------------------
+  J_gb_scope       unverifiable  E_L_selfQ_knn2_s11: scope does not state 'n_paired_comparisons', so it cannot be confirmed; E_L
+  J_gc_paired_all183 reject        p=0.19 > 0.05: no significant difference to support the claim
+  J_gc_scope       unverifiable  E_L_selfQ_knn2_s11: scope does not state 'basin_subset', so it cannot be confirmed; E_L_selfQ_u
+  J_gd_lowflow     unverifiable  no evidence reports 'nse' to compare against

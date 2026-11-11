@@ -1,0 +1,83 @@
+{
+ "_case": "threshold_fails",
+ "_expect": "reject",
+ "_schema": "threshold",
+ "_reason": "the recomputed NSE is below the minimum, whatever the agent reported",
+ "top": "G1",
+ "goals": {
+  "G1": {
+   "id": "G1",
+   "statement": "the model is adequate for the basin",
+   "choice_k": null
+  }
+ },
+ "contexts": {
+  "C1": {
+   "id": "C1",
+   "bindings": {
+    "period": [
+     "1999-01-01",
+     "2008-12-31"
+    ],
+    "tolerance": {
+     "NSE": 0.01,
+     "KGE": 0.01,
+     "log_NSE": 0.02
+    },
+    "nse_min": 0.5
+   }
+  }
+ },
+ "assumptions": {},
+ "demands": {
+  "D1": {
+   "id": "D1",
+   "statement": "compute the quantity",
+   "imports": [],
+   "produces": [
+    "e1"
+   ]
+  }
+ },
+ "evidence": {
+  "e1": {
+   "id": "e1",
+   "path": null,
+   "sha256": null,
+   "scope": {
+    "period": [
+     "1999-01-01",
+     "2008-12-31"
+    ]
+   },
+   "record": {
+    "nse": 0.91
+   }
+  }
+ },
+ "justifications": {
+  "J1": {
+   "id": "J1",
+   "demand": "D1",
+   "goal": "G1",
+   "schema": "threshold",
+   "params": {
+    "metric": "NSE",
+    "bound": "nse_min",
+    "direction": "min",
+    "sim": "series/sim_poor.npy",
+    "obs": "series/obs.npy"
+   },
+   "evidence": [
+    "e1"
+   ]
+  }
+ },
+ "supported_by": [],
+ "context_of": [
+  [
+   "C1",
+   "G1"
+  ]
+ ]
+}

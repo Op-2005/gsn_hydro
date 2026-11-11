@@ -1,0 +1,80 @@
+{
+ "_case": "recompute_wrong_model",
+ "_expect": "reject",
+ "_schema": "recompute_metric",
+ "_reason": "the reported number belongs to a different, better simulation than the one stored",
+ "top": "G1",
+ "goals": {
+  "G1": {
+   "id": "G1",
+   "statement": "the model is adequate for the basin",
+   "choice_k": null
+  }
+ },
+ "contexts": {
+  "C1": {
+   "id": "C1",
+   "bindings": {
+    "period": [
+     "1999-01-01",
+     "2008-12-31"
+    ],
+    "tolerance": {
+     "NSE": 0.01,
+     "KGE": 0.01,
+     "log_NSE": 0.02
+    }
+   }
+  }
+ },
+ "assumptions": {},
+ "demands": {
+  "D1": {
+   "id": "D1",
+   "statement": "compute the quantity",
+   "imports": [],
+   "produces": [
+    "e1"
+   ]
+  }
+ },
+ "evidence": {
+  "e1": {
+   "id": "e1",
+   "path": null,
+   "sha256": null,
+   "scope": {
+    "period": [
+     "1999-01-01",
+     "2008-12-31"
+    ]
+   },
+   "record": {
+    "nse": 0.824
+   }
+  }
+ },
+ "justifications": {
+  "J1": {
+   "id": "J1",
+   "demand": "D1",
+   "goal": "G1",
+   "schema": "recompute_metric",
+   "params": {
+    "metric": "NSE",
+    "sim": "series/sim_poor.npy",
+    "obs": "series/obs.npy"
+   },
+   "evidence": [
+    "e1"
+   ]
+  }
+ },
+ "supported_by": [],
+ "context_of": [
+  [
+   "C1",
+   "G1"
+  ]
+ ]
+}

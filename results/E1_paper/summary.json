@@ -1,0 +1,74 @@
+{
+ "what": "E1: the XAI4Science paper's argument checked as a certificate",
+ "evidence": {
+  "pinned": 24,
+  "total": 24,
+  "conditions": [
+   "L",
+   "L_upQ",
+   "L_upQknn1",
+   "L_upQpredknn2",
+   "L_selfQ",
+   "L_selfQ_upQ",
+   "L_selfQ_knn2"
+  ],
+  "seeds": [
+   11,
+   13,
+   17
+  ]
+ },
+ "counts": {
+  "accept": 4,
+  "reject": 1,
+  "unverifiable": 3
+ },
+ "by_goal": {
+  "Ga": {
+   "accept": 3,
+   "reject": 0,
+   "unverifiable": 0
+  },
+  "Gb": {
+   "accept": 0,
+   "reject": 0,
+   "unverifiable": 1
+  },
+  "Gc": {
+   "accept": 0,
+   "reject": 1,
+   "unverifiable": 1
+  },
+  "Gd": {
+   "accept": 0,
+   "reject": 0,
+   "unverifiable": 1
+  },
+  "G_seeds": {
+   "accept": 1,
+   "reject": 0,
+   "unverifiable": 0
+  }
+ },
+ "goal_states": {
+  "G0": "refuted",
+  "G_seeds": "supported",
+  "Ga": "supported",
+  "Gb": "unverifiable",
+  "Gc": "refuted",
+  "Gd": "unverifiable"
+ },
+ "top_goal_state": "refuted",
+ "accepted": false,
+ "coverage": {
+  "total": 8,
+  "decided": 8,
+  "judgment": [],
+  "fraction": 1.0
+ },
+ "reported_values_available": [
+  "J_ga_upQ",
+  "J_gc_paired"
+ ],
+ "warnings": []
+}

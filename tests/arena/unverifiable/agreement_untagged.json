@@ -1,0 +1,77 @@
+{
+ "_case": "agreement_untagged",
+ "_expect": "unverifiable",
+ "_schema": "agreement",
+ "_reason": "THE LEGACY nse_val DEFECT: untagged fields are never compared, so two versions share no quantity and the test has nothing to do",
+ "top": "G1",
+ "goals": {
+  "G1": {
+   "id": "G1",
+   "statement": "the model is adequate for the basin",
+   "choice_k": null
+  }
+ },
+ "contexts": {
+  "C1": {
+   "id": "C1",
+   "bindings": {
+    "alpha_agreement": 0.001
+   }
+  }
+ },
+ "assumptions": {},
+ "demands": {
+  "D1": {
+   "id": "D1",
+   "statement": "compute the quantity",
+   "imports": [],
+   "produces": [
+    "e1",
+    "e2"
+   ]
+  }
+ },
+ "evidence": {
+  "e1": {
+   "id": "e1",
+   "path": null,
+   "sha256": null,
+   "scope": {},
+   "record": {
+    "nse_val": 0.88
+   }
+  },
+  "e2": {
+   "id": "e2",
+   "path": null,
+   "sha256": null,
+   "scope": {},
+   "record": {
+    "nse_val": 0.41
+   }
+  }
+ },
+ "justifications": {
+  "J1": {
+   "id": "J1",
+   "demand": "D1",
+   "goal": "G1",
+   "schema": "agreement",
+   "params": {
+    "tags": {},
+    "tolerance": {}
+   },
+   "evidence": [
+    "e1",
+    "e2"
+   ]
+  }
+ },
+ "supported_by": [],
+ "context_of": [
+  [
+   "C1",
+   "G1"
+  ]
+ ]
+}

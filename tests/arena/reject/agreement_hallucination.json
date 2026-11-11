@@ -1,0 +1,97 @@
+{
+ "_case": "agreement_hallucination",
+ "_expect": "reject",
+ "_schema": "agreement",
+ "_reason": "LEGACY FAULT CLASS: one version's q_mean is nowhere near the others",
+ "top": "G1",
+ "goals": {
+  "G1": {
+   "id": "G1",
+   "statement": "the model is adequate for the basin",
+   "choice_k": null
+  }
+ },
+ "contexts": {
+  "C1": {
+   "id": "C1",
+   "bindings": {
+    "alpha_agreement": 0.001
+   }
+  }
+ },
+ "assumptions": {},
+ "demands": {
+  "D1": {
+   "id": "D1",
+   "statement": "compute the quantity",
+   "imports": [],
+   "produces": [
+    "e1",
+    "e2",
+    "e3"
+   ]
+  }
+ },
+ "evidence": {
+  "e1": {
+   "id": "e1",
+   "path": null,
+   "sha256": null,
+   "scope": {},
+   "record": {
+    "q_mean": 2.1,
+    "bfi": 0.61
+   }
+  },
+  "e2": {
+   "id": "e2",
+   "path": null,
+   "sha256": null,
+   "scope": {},
+   "record": {
+    "q_mean": 2.14,
+    "bfi": 0.62
+   }
+  },
+  "e3": {
+   "id": "e3",
+   "path": null,
+   "sha256": null,
+   "scope": {},
+   "record": {
+    "q_mean": 7.8,
+    "bfi": 0.61
+   }
+  }
+ },
+ "justifications": {
+  "J1": {
+   "id": "J1",
+   "demand": "D1",
+   "goal": "G1",
+   "schema": "agreement",
+   "params": {
+    "tags": {
+     "q_mean": "q_mean",
+     "bfi": "bfi"
+    },
+    "tolerance": {
+     "q_mean": 0.08,
+     "bfi": 0.03
+    }
+   },
+   "evidence": [
+    "e1",
+    "e2",
+    "e3"
+   ]
+  }
+ },
+ "supported_by": [],
+ "context_of": [
+  [
+   "C1",
+   "G1"
+  ]
+ ]
+}

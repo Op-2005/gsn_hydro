@@ -182,7 +182,17 @@ class CellularSheaf:
         return x - Sigma @ D.T @ np.linalg.pinv(M) @ (D @ x)
 
     def localize(self, x: np.ndarray, Sigma: np.ndarray) -> list[tuple[str, float]]:
-        """Rank vertices by how much of the inconsistency removing them explains."""
+        """Rank vertices by how much of the inconsistency removing them explains.
+
+        The ranking can be a tie. With no anchor and k=2 versions, removing
+        either version explains the same amount, so every score is equal and
+        the order returned is just the insertion order of ``self.vertices``.
+        Callers that read ``[0]`` as "the blamed vertex" are then reading an
+        artifact of dict ordering, not evidence. Use :meth:`blame` instead,
+        which reports the tie rather than resolving it arbitrarily.
+
+        Kept as-is because results/legacy/ was produced by this ordering.
+        """
         T_full, dof_full, _ = self.gluing_test(x, Sigma)
         off = self._offsets()
         scores = []
@@ -196,6 +206,26 @@ class CellularSheaf:
             T_sub, _, _ = sub.gluing_test(x[keep], Sigma[np.ix_(keep, keep)])
             scores.append((name, T_full - T_sub))
         return sorted(scores, key=lambda t: -t[1])
+
+    def blame(self, x: np.ndarray, Sigma: np.ndarray,
+              rel_tol: float = 1e-9) -> tuple[str | None, list[str], list[tuple[str, float]]]:
+        """Localize, but say explicitly when the top score is tied.
+
+        Returns ``(vertex, tied, ranking)``. ``vertex`` is the single best
+        explanation of the inconsistency, or ``None`` when two or more
+        vertices score within ``rel_tol`` of the best; ``tied`` lists the
+        vertices sharing the top score (length > 1 exactly when ``vertex`` is
+        ``None``). This is the audit's "return 'tied' instead of the first
+        vertex": it does not change any verdict, only refuses to invent a
+        culprit the statistic cannot distinguish.
+        """
+        ranking = self.localize(x, Sigma)
+        if not ranking:
+            return None, [], ranking
+        best = ranking[0][1]
+        scale = max(abs(best), 1.0)
+        tied = [n for n, s in ranking if abs(s - best) <= rel_tol * scale]
+        return (tied[0] if len(tied) == 1 else None), tied, ranking
 
     def without(self, name: str) -> "CellularSheaf":
         sh = CellularSheaf({k: v for k, v in self.vertices.items() if k != name})

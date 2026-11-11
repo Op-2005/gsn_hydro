@@ -9,14 +9,14 @@ fig3_hydro_run_<basin>: the same structure after the orchestrator has run on
 """
 from pathlib import Path
 
-from gsn_hydro.gsn import GSN
-from gsn_hydro.hydro.data import synthetic_basin
-from gsn_hydro.orchestrator import Thresholds, build_hydro_gsn, run_basin
-from gsn_hydro.render import render
+from gsn_hydro.legacy.gsn import GSN
+from gsn_hydro.legacy.hydro.data import synthetic_basin
+from gsn_hydro.legacy.orchestrator import Thresholds, build_hydro_gsn, run_basin
+from gsn_hydro.legacy.render import render
 
 from common import frozen_thresholds
 
-OUT = Path(__file__).resolve().parents[1] / "results" / "figures"
+OUT = Path(__file__).resolve().parents[2] / "results" / "legacy" / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 
 

@@ -16,8 +16,8 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-SUMMARY = ROOT / "results" / "exp2_summary.json"
+ROOT = HERE.parents[2]
+SUMMARY = ROOT / "results" / "legacy" / "exp2_summary.json"
 OUT = HERE / "exp2_detection.svg"
 
 W, H = 1680, 2270

@@ -7,14 +7,14 @@ from pathlib import Path
 
 import numpy as np
 
-from gsn_hydro.agents import Tolerance
-from gsn_hydro.hydro.data import camels_attributes, load_camels_basin, synthetic_basin
-from gsn_hydro.hydro.workers import HOLES
-from gsn_hydro.orchestrator import Thresholds, basin_context
+from gsn_hydro.legacy.agents import Tolerance
+from gsn_hydro.legacy.hydro.data import camels_attributes, load_camels_basin, synthetic_basin
+from gsn_hydro.legacy.hydro.workers import HOLES
+from gsn_hydro.legacy.orchestrator import Thresholds, basin_context
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "camels_test"
-RESULTS = ROOT / "results"
+RESULTS = ROOT / "results" / "legacy"
 RESULTS.mkdir(exist_ok=True)
 
 REGIMES = ("seasonal", "flashy", "mixed")
@@ -26,7 +26,7 @@ CAMELS_IDS = ("01022500", "01547700", "02064000", "03015500")
 
 def frozen_thresholds() -> Thresholds:
     """The setting fixed in PREREGISTRATION.md (chosen on DEV_SEEDS)."""
-    p = json.loads((ROOT / "experiments" / "frozen_thresholds.json").read_text())
+    p = json.loads((ROOT / "experiments" / "legacy" / "frozen_thresholds.json").read_text())
     th = Thresholds(**{k: v for k, v in p.items() if k != "consistency_abs"})
     th.consistency_abs.update(p.get("consistency_abs", {}))
     return th
@@ -78,5 +78,5 @@ def decoys(n: int = 10) -> list[dict]:
 
 
 def wrapper_tolerance() -> Tolerance:
-    p = json.loads((ROOT / "experiments" / "frozen_tolerance.json").read_text())
+    p = json.loads((ROOT / "experiments" / "legacy" / "frozen_tolerance.json").read_text())
     return Tolerance(abs=p["abs"], rel=p["rel"])

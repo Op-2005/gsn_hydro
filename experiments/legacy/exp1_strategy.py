@@ -22,12 +22,12 @@ from collections import Counter
 import numpy as np
 import pandas as pd
 
-import gsn_hydro.orchestrator as orch
-from gsn_hydro.gsn import Status
-from gsn_hydro.hydro import models
-from gsn_hydro.hydro.data import camels_attributes
-from gsn_hydro.hydro.workers import HOLES
-from gsn_hydro.orchestrator import basin_context, run_basin
+import gsn_hydro.legacy.orchestrator as orch
+from gsn_hydro.legacy.gsn import Status
+from gsn_hydro.legacy.hydro import models
+from gsn_hydro.legacy.hydro.data import camels_attributes
+from gsn_hydro.legacy.hydro.workers import HOLES
+from gsn_hydro.legacy.orchestrator import basin_context, run_basin
 
 from common import CAMELS_IDS, DATA, RESULTS, TARGET, camels_basins, frozen_thresholds, test_basins
 

@@ -11,8 +11,8 @@ from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 
-from gsn_hydro.hydro.data import synthetic_basin
-from gsn_hydro.orchestrator import Thresholds, run_basin
+from gsn_hydro.legacy.hydro.data import synthetic_basin
+from gsn_hydro.legacy.orchestrator import Thresholds, run_basin
 
 TARGET = {"seasonal": "S1", "flashy": "S2", "mixed": "S3"}
 DEV = range(0, 50)
@@ -40,5 +40,5 @@ rows.sort(key=lambda r: -r["acc"])
 for r in rows[:8]:
     print(json.dumps(r))
 print("worst", json.dumps(rows[-1]))
-Path("results").mkdir(exist_ok=True)
-json.dump(rows, open("results/calibration_grid.json", "w"), indent=1)
+Path("results/legacy").mkdir(parents=True, exist_ok=True)
+json.dump(rows, open("results/legacy/calibration_grid.json", "w"), indent=1)

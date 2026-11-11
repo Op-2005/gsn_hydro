@@ -34,14 +34,15 @@ class Thresholds:
     """Fixed before any experiment is run (see experiments/PREREGISTRATION.md)."""
     seasonal_strength_min: float = 0.15
     period_band: tuple[float, float] = (330.0, 400.0)
-    rb_min: float = 0.60
+    rb_min: float = 0.50                  # frozen_thresholds.json
     bfi_max: float = 0.30
-    hybrid_fraction: float = 0.5          # hybrid assumption: both signals at half strength
+    hybrid_fraction: float = 0.4          # frozen_thresholds.json; both signals at 0.4 strength
     nse_min: float = 0.50
     runoff_ratio_max: float = 1.0
     # model-versus-evidence tolerances (Euser et al. style signature consistency)
-    consistency_rel: float = 0.25
-    consistency_abs: dict = field(default_factory=lambda: {"bfi": 0.05, "amplitude_rel": 0.10,
+    consistency_rel: float = 0.35         # frozen_thresholds.json
+    consistency_abs: dict = field(default_factory=lambda: {"bfi": 0.08,  # frozen_thresholds.json
+                                                            "amplitude_rel": 0.10,
                                                             "rb_index": 0.03, "q_mean": 0.05})
 
 

@@ -11,6 +11,119 @@ repeating an hour already spent.
 
 ---
 
+## 2026-11-11 — Phase 0: freeze the legacy, correct the record
+
+**Commits:** `08329e9` (plan docs), Phase 0 commit below · **Branch:** `rewire`
+· **Session type:** read-through + migration
+
+**Intent.** Read `REWIRE_PLAN.md` in full, then the notes guide and the docs it
+references; explain back the research direction, the architecture's intent and
+invariants, and which results carry forward; then work Phase 0, stopping at the
+checkpoint. Standing rules given: never tune on test seeds, never trust a
+reported number the kernel can't recompute, report negative results rather than
+redesigning around them. The user then said to take the pre-Phase-0 protocols
+"as needed" and begin, which was read as authorizing the Section 9 fallbacks for
+the unanswered prerequisites rather than blocking on them.
+
+**Done.**
+- Read the plan (617 lines), the notes guide (444), the first report's Part 6 and
+  limits, and `experiments/PREREGISTRATION.md`.
+- Committed the two untracked planning docs first, so the plan is in history
+  before any file moved.
+- Tagged `legacy-ee0edba`, branched `rewire`.
+- Moved the package to `gsn_hydro/legacy/`, experiments to `experiments/legacy/`,
+  results to `results/legacy/`, and `tests/test_core.py` to `test_legacy.py`, all
+  with `git mv`. Git records all 21 result files as pure renames: 0 insertions,
+  0 deletions.
+- Rewrote imports to `gsn_hydro.legacy.*` and fixed four path seams the move
+  created: `common.py` and the two diagram builders computed the repo root with
+  `parents[1]`, which after the move resolved to `experiments/`; `common.py` also
+  pointed at the pre-move `frozen_*.json` locations.
+- Wrote `docs/RESEARCH_DIRECTION.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`
+  and the root `CLAUDE.md`; rewrote `CURRENT_STATE.md` with the triage table, a
+  "Corrections after audit" section and the blockers.
+- Wrote `experiments/legacy/rules_baseline.py` from the audit's description,
+  since the audit bundle was not on this machine.
+- Added `CellularSheaf.blame()`; set `Thresholds` defaults to the frozen values;
+  corrected the exp2 docstring's false anchor claim.
+
+**Worked.**
+- **Verifying the audit instead of trusting it.** The plan says to treat the
+  audit's findings as facts unless evidence says otherwise. Four were checked
+  directly, and the checks paid for themselves twice: the rules-only baseline
+  reproduced 0.920 / 0.953 to three decimals from an independent
+  implementation, and the k=2 tie was confirmed both in a constructed case
+  (leave-one-out scores exactly 32.0 and 32.0) and in the committed artifact
+  (anchorless holes 0/254 and 0/282; anchored hole 0.956/365).
+- **Running the diagram builders as the test of the path fixes.** They read
+  `results/legacy/*.json` at build time, so regenerating byte-identical SVGs
+  proved the rewritten paths end to end. A unit test would not have caught the
+  `parents[1]` breakage; this did.
+- **Tracing every `Thresholds()` call site before changing the defaults.** The
+  edit looked cosmetic but could have moved reported numbers. Four bare call
+  sites turned out to use `basin_context` only for the basin arrays, never for
+  the three changed fields, which is what made the change safe.
+
+**Didn't work.**
+- **The `results/` move loop ate its own output.** `for f in $(ls results/)`
+  picked up the `legacy/` directory created moments earlier, and `git mv` failed
+  with "cannot move directory into itself". Harmless, fixed by excluding the
+  target, but the lesson is to compute the file list before creating the
+  destination.
+- **Phase 0 step 2 expects `tests/test_legacy.py` to already hold "the 7 existing
+  tests".** The repo had one file, `test_core.py`, containing 7 test *functions*.
+  Resolved by renaming rather than splitting; worth knowing the plan's file-level
+  expectations are approximate.
+- **Three of the six prerequisites cannot be met on this machine.** Searched
+  `/Users/om` to depth 6: no `neural_hydro`, no `rules_baseline*`, no
+  `kernel_example`, no audit bundle. E1 and Phase 5 are blocked, Phase 3 partly.
+  Recorded as blockers rather than worked around, because Section 9's E1 fallback
+  discards most of E1's value and the user should choose it knowingly.
+
+**Decisions.** (Full detail in `docs/DECISIONS.md` D1–D5.)
+- **D1:** prerequisites answered by fallback, with each blocker recorded rather
+  than silently routed around.
+- **D2:** `rules_baseline.py` reimplemented from the description; reproduces the
+  audit exactly, which retires the exp1 headline on independent evidence.
+- **D3:** the k=2 dip's `[A]` marker withdrawn and promoted to `[F]`, on two
+  independent checks. `localize()` left unchanged because `results/legacy/` was
+  produced by its ordering; the tie is exposed through a new `blame()` instead.
+- **D4:** H3's false-positive miss corrected from 9.8% to 1.5% — the 9.8% was the
+  combined detector, not the gluing test. The bar is still missed; the correction
+  does not rescue the hypothesis, and it stays recorded as a miss.
+- **D5:** `Thresholds` defaults aligned to the frozen file only after verifying no
+  reported number depends on them.
+
+**The negative result, stated plainly.** The rules-only baseline — three frozen
+threshold checks in a fixed order, no structure, no fits, no verifier, no
+abstention — scores **0.920** on test seeds against the full goal structure's
+**0.877**. The thresholds, not the architecture, explain Experiment 1's headline.
+This was reproduced independently this session rather than taken from the audit.
+It is reported, not designed around: exp1's headline is retired, and the baseline
+becomes the standing comparison for every future regime experiment.
+
+**Drift check.** Phase 0's five steps were done in order and nothing outside them
+was built. No new architecture code was written, which was correct — that is
+Phase 1. No experiment was re-run; the one new artifact
+(`rules_baseline.{json,csv}`) is a post-hoc diagnostic, labelled as such, on
+legacy seeds that were already spent, and it changed no committed file. The 7
+legacy tests pass before and after. One thing was deliberately left undone: the
+plan's Phase 0 step 4 also asks for the k=2 tie-break explanation and the stale
+milestone in `CURRENT_STATE.md`, both of which were written, but the H3
+correction was recorded as the gluing test's 1.5% *and* the combined detector's
+9.8% side by side, since dropping the 9.8% would make the earlier report
+unreconcilable with the artifact.
+
+**Next.** Phase 1: `core/graph.py` and `core/workflow.py`, then `kernel/SPEC.md`,
+then `schemas.py`, then `schemas_alt.py` written from the spec alone (a separate
+agent given only the spec is the cleaner route, per Section 4.4), then
+`tests/arena/` with at least 40 labelled certificates and
+`tests/test_invariants.py` covering all nine invariants. Record the line count of
+`kernel/`. Nothing in Phase 1 is blocked. Phases 3 and 5 wait on the
+`neural_hydro` artifacts, `kernel_example/` and E4 authorization.
+
+---
+
 ## 2026-11-04 — Orientation, and the first state file
 
 **Commits:** none (uncommitted: `docs/`, `.gitignore`) · **Session type:** docs

@@ -1,0 +1,33 @@
+{
+ "what": "rules-only baseline: frozen thresholds, no structure",
+ "thresholds": {
+  "seasonal_strength_min": 0.15,
+  "period_band": [
+   330.0,
+   400.0
+  ],
+  "rb_min": 0.5,
+  "bfi_max": 0.3,
+  "hybrid_fraction": 0.4
+ },
+ "development": {
+  "n": 150,
+  "accuracy": 0.953,
+  "by_regime": {
+   "flashy": 0.96,
+   "mixed": 0.9,
+   "seasonal": 1.0
+  },
+  "abstained": 5
+ },
+ "test": {
+  "n": 300,
+  "accuracy": 0.92,
+  "by_regime": {
+   "flashy": 0.95,
+   "mixed": 0.81,
+   "seasonal": 1.0
+  },
+  "abstained": 16
+ }
+}

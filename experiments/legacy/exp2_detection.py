@@ -19,9 +19,20 @@ Each trial is one call: k-1 clean versions (VariantBackend, so they differ by
 legitimate method choices) plus one faulty version. Clean trials (all k
 versions correct) give each detector's false-positive rate.
 
-Holes tested: summarize_water_balance (anchors: none), analyze_flashiness
-(anchor: DataSummary is not shared, so anchors come from a second, independent
-recession estimate), analyze_seasonality (anchor: DataSummary.q_mean via level).
+Holes tested, with the anchors actually configured in HOLE_ANCHORS below:
+
+* summarize_water_balance : no anchor
+* analyze_flashiness      : no anchor. An earlier version of this docstring
+                            said anchors come from "a second, independent
+                            recession estimate"; no such anchor is wired up,
+                            and HOLE_ANCHORS sets this hole to None.
+* analyze_seasonality     : anchored on summarize_water_balance (q_mean).
+
+The two anchorless holes are why localization is uninformative at k=2: with
+two versions and no anchor, removing either explains the inconsistency
+equally well, every leave-one-out score ties, and the blamed vertex is
+whichever the dict happened to list first. See CellularSheaf.blame, which
+reports the tie instead of resolving it. Localization at k>=3 is unaffected.
 """
 from __future__ import annotations
 
@@ -31,11 +42,11 @@ import sys
 import numpy as np
 import pandas as pd
 
-from gsn_hydro.agents import ErrorProfile, SimulatedLLMBackend, VariantBackend
-from gsn_hydro.hydro.data import synthetic_basin
-from gsn_hydro.hydro.workers import HOLES
-from gsn_hydro.orchestrator import Thresholds, basin_context
-from gsn_hydro.sheaf import CellularSheaf
+from gsn_hydro.legacy.agents import ErrorProfile, SimulatedLLMBackend, VariantBackend
+from gsn_hydro.legacy.hydro.data import synthetic_basin
+from gsn_hydro.legacy.hydro.workers import HOLES
+from gsn_hydro.legacy.orchestrator import Thresholds, basin_context
+from gsn_hydro.legacy.sheaf import CellularSheaf
 
 from common import REGIMES, RESULTS, TEST_SEEDS, decoys, population, wrapper_tolerance
 
@@ -73,7 +84,7 @@ def plausible(f, rec, pop, lo=1, hi=99) -> bool:
 
 def sheaf_flags(f, versions, anchors, tol) -> tuple[bool, str | None]:
     """Gluing test over versions + anchors; returns (rejected, most suspect vertex)."""
-    from gsn_hydro.agents import Determinism
+    from gsn_hydro.legacy.agents import Determinism
     d = Determinism(versions=len(versions), tolerance=tol, alpha=ALPHA)
     sh, x, Sigma, owners = d._sheaf(f, versions, anchors)
     T, dof, p = sh.gluing_test(x, Sigma)
@@ -87,7 +98,7 @@ def sheaf_flags(f, versions, anchors, tol) -> tuple[bool, str | None]:
 
 def pairwise_flags(f, versions, anchors, tol) -> bool:
     from scipy.stats import norm
-    from gsn_hydro.agents import Determinism
+    from gsn_hydro.legacy.agents import Determinism
     d = Determinism(versions=len(versions), tolerance=tol, alpha=ALPHA)
     sh, x, Sigma, owners = d._sheaf(f, versions, anchors)
     D = sh.coboundary()

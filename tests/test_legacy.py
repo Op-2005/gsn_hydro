@@ -5,11 +5,11 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from gsn_hydro.gsn import GSN, Status, WellFormednessError
-from gsn_hydro.hydro import signatures as sig
-from gsn_hydro.hydro.data import camels_attributes, load_camels_basin
-from gsn_hydro.sheaf import CellularSheaf
-from gsn_hydro.types import DATA_SUMMARY
+from gsn_hydro.legacy.gsn import GSN, Status, WellFormednessError
+from gsn_hydro.legacy.hydro import signatures as sig
+from gsn_hydro.legacy.hydro.data import camels_attributes, load_camels_basin
+from gsn_hydro.legacy.sheaf import CellularSheaf
+from gsn_hydro.legacy.types import DATA_SUMMARY
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "camels_test"
 
@@ -83,7 +83,7 @@ def test_baseflow_index_matches_camels():
 
 
 def test_linter_counts_llm_style_errors():
-    from gsn_hydro.lint import lint
+    from gsn_hydro.legacy.lint import lint
     doc = {"mode": "standard",
            "nodes": [{"id": "G1", "kind": "Goal", "text": "Model the data"},
                      {"id": "S1", "kind": "Strategy", "text": "Argue over regimes"},

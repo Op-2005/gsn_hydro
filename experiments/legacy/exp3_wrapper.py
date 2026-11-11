@@ -29,9 +29,9 @@ import sys
 import numpy as np
 import pandas as pd
 
-from gsn_hydro.agents import Determinism, ErrorProfile, SimulatedLLMBackend
-from gsn_hydro.hydro.workers import HOLES
-from gsn_hydro.orchestrator import run_basin
+from gsn_hydro.legacy.agents import Determinism, ErrorProfile, SimulatedLLMBackend
+from gsn_hydro.legacy.hydro.workers import HOLES
+from gsn_hydro.legacy.orchestrator import run_basin
 
 from common import RESULTS, decoys, frozen_thresholds, population, test_basins, wrapper_tolerance
 

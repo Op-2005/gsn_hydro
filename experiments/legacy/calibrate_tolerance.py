@@ -12,9 +12,9 @@ import json
 
 import numpy as np
 
-from gsn_hydro.hydro.data import synthetic_basin
-from gsn_hydro.hydro.workers import HOLES
-from gsn_hydro.orchestrator import Thresholds, basin_context
+from gsn_hydro.legacy.hydro.data import synthetic_basin
+from gsn_hydro.legacy.hydro.workers import HOLES
+from gsn_hydro.legacy.orchestrator import Thresholds, basin_context
 
 from common import DEV_SEEDS, REGIMES, ROOT
 

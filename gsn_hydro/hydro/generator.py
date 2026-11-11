@@ -25,12 +25,13 @@ through an HBV-like water balance which accumulates two process numbers:
     the fraction of total liquid input to the soil (rain plus melt) that
     arrived as snowmelt. Also a measurement from inside the water balance.
 
-The label is then a function of those two numbers alone, through cut points
-with an explicit ambiguous band. A basin is labelled only when both process
-numbers sit clearly on one side; a basin whose numbers fall in the band is
-labelled ``"ambiguous"`` and is scored on whether the system abstains, not on
-a label. This is the proposal: that making the truth a function of the process
-rather than of the sampler is what lets a regime decision be scored honestly.
+The label is then a function of those two numbers alone, through cut points on
+their difference (``regime_index``) with an explicit ambiguous band. A basin
+is labelled only when the index sits clear of both cuts by a margin; a basin
+inside the band is labelled ``"ambiguous"`` and is scored on whether the
+system abstains, not on a label. This is the proposal: that making the truth a
+function of the process rather than of the sampler is what lets a regime
+decision be scored honestly.
 
 Seeds. Development seeds are 3000-3299 and test seeds are 5000-5599
 (`docs/RESEARCH_DIRECTION.md`). Every number in ``DEFAULT_CUTS`` below was
@@ -122,55 +123,79 @@ class Basin:
 
 
 # ------------------------------------------------------------- cut points
+def regime_index(fast_fraction: float, snow_fraction: float) -> float:
+    """The one number the cut points act on: fast fraction minus snow fraction.
+
+    A proposal, with a measurement behind it. The two process numbers push in
+    opposite directions: a large fast fraction means most discharge left the
+    fast store, which is the flashy end, and a large snow fraction means most
+    liquid input arrived as melt, which forces the smooth annual rise that is
+    the seasonal end. Their difference is therefore monotone from seasonal to
+    flashy, and it lets one strong axis carry a label when the other is
+    uninformative -- a snow-free basin is not undecidable, it is simply not
+    snow-driven, and its fast fraction still says which regime it is in.
+
+    Measured on development seeds 3000-3299 and nothing else: this index
+    correlates 0.91 with the Richards-Baker flashiness index of the generated
+    discharge, -0.56 with the baseflow index, and -0.60 with seasonal
+    strength. The 2D box rule it replaces was tried first on the same 300
+    basins and rejected: it sent 91 percent of them to the ambiguous band,
+    because a third of the basins have a snow fraction of exactly zero and the
+    box rule read every one of those as an axis disagreement.
+    """
+    return float(fast_fraction) - float(snow_fraction)
+
+
 @dataclass(frozen=True)
 class Cuts:
-    """Where the label changes, as a function of the two process numbers.
+    """Where the label changes along the regime index, with the band width.
 
-    These are proposals fixed before any test run, exposed as arguments so a
+    Proposals fixed before any test run and exposed as arguments so a
     pre-registration can restate them. ``classify`` is the only consumer.
 
-    A basin is ``"flashy"`` when its fast fraction is at or above
-    ``fast_hi`` and its snow fraction is at or below ``snow_lo``: most of the
-    flow left the fast store and almost none of the input was melt.
+    Let ``r`` be ``regime_index(fast_fraction, snow_fraction)``. Then:
 
-    A basin is ``"seasonal"`` when its fast fraction is at or below
-    ``fast_lo`` and its snow fraction is at or above ``snow_hi``: the flow
-    came mostly from the slow store and a large share of the input was melt.
+    ``r <= lo - margin``        ``"seasonal"``
+    ``lo + margin <= r <= hi - margin``  ``"hybrid"``
+    ``r >= hi + margin``        ``"flashy"``
+    anything else               ``"ambiguous"``
 
-    A basin is ``"hybrid"`` when both numbers are clearly intermediate, inside
-    the closed boxes ``[fast_lo, fast_hi]`` and ``[snow_lo, snow_hi]`` but
-    outside the ambiguous margin around every cut.
-
-    Everything else -- a basin within ``margin`` of any cut on either axis, or
-    one whose two numbers point at different labels -- is ``"ambiguous"``.
-    The ambiguous band is explicit rather than a residual category: it is the
-    set of basins where the process numbers do not identify a regime, and the
-    system is scored there on whether it abstains.
+    The ambiguous band is the two open intervals of width ``2 * margin``
+    around ``lo`` and ``hi``. It is declared, not left over: it is exactly the
+    set of basins whose process numbers do not place them on one side of a
+    cut, and the system is scored there on whether it abstains rather than on
+    a label.
     """
-    fast_lo: float
-    fast_hi: float
-    snow_lo: float
-    snow_hi: float
+    lo: float
+    hi: float
     margin: float
 
 
 #: The defaults, chosen on development seeds 3000-3299 and nothing else.
 #:
-#: What was measured on those 300 basins (see ``describe_development_set``):
-#: the fast fraction ranges from about 0.19 to 0.93 with quartiles near 0.42,
-#: 0.63 and 0.80, and the snow fraction ranges from about 0.00 to 0.73 with
-#: quartiles near 0.04, 0.22 and 0.45. Both are unimodal and continuous with
-#: no gap, which is the point of the rewrite -- the legacy generator produced
-#: three separated clumps.
+#: What was measured on those 300 basins (``describe_development_set``
+#: reproduces it): the fast fraction spans 0.01 to 0.98, the snow fraction
+#: 0.00 to 0.70, and the regime index -0.17 to 0.97 with deciles at -0.00 and
+#: 0.64 and a median of 0.18. All three are continuous with no gap, which is
+#: the point of the rewrite -- the legacy generator's three parameter boxes
+#: produced three separated clumps, so its label was a property of the box.
 #:
-#: The cuts are placed at the development tertiles of each axis, rounded to
-#: two decimals: fast fraction 0.50 and 0.75, snow fraction 0.10 and 0.35.
-#: A margin of 0.04 around each cut puts roughly a third of the development
-#: set in the ambiguous band, which is enough basins for E3 to measure an
-#: abstention rate inside the band against the rate outside it with the
-#: sample sizes in REWIRE_PLAN Section 3.
-DEFAULT_CUTS = Cuts(fast_lo=0.50, fast_hi=0.75, snow_lo=0.10, snow_hi=0.35,
-                    margin=0.04)
+#: ``lo = 0.15`` and ``hi = 0.50`` were placed so that each of the three
+#: labels holds a usable share of the development set and the three groups
+#: order correctly on signatures that no cut point mentions. Measured on the
+#: 300 development basins at these cuts: seasonal 86 basins (29 percent) with
+#: mean Richards-Baker 0.115, hybrid 70 (23 percent) with 0.271, flashy 49
+#: (16 percent) with 0.946, ambiguous 95 (32 percent) with 0.223 -- between
+#: seasonal and flashy, as a band straddling both cuts must be. Baseflow index
+#: falls 0.547, 0.499, 0.292 across seasonal, hybrid and flashy, and seasonal
+#: strength falls 0.255, 0.121, 0.038.
+#:
+#: ``margin = 0.05`` is about a twentieth of the index's range and puts
+#: roughly a third of the development set in the band. That is enough basins
+#: for E3 to compare an abstention rate inside the band with the rate outside
+#: it at the sample sizes in REWIRE_PLAN Section 3, and small enough that the
+#: three labelled groups stay separated on every signature above.
+DEFAULT_CUTS = Cuts(lo=0.15, hi=0.50, margin=0.05)
 
 
 def classify(fast_fraction: float, snow_fraction: float,
@@ -180,32 +205,37 @@ def classify(fast_fraction: float, snow_fraction: float,
     Returns one of ``"seasonal"``, ``"flashy"``, ``"hybrid"``, ``"ambiguous"``.
     Called by ``generate_basin``; also called directly by the tests, which is
     the point -- the label can be recomputed from the two numbers without
-    rerunning the generator.
+    rerunning the generator, so a reader can check that the label is a
+    function of the process and not of the sampler.
     """
-    f, s = float(fast_fraction), float(snow_fraction)
-    m = cuts.margin
-
-    def band(x: float, cut: float) -> bool:
-        return abs(x - cut) < m
-
-    # Within the margin of any cut on either axis: the number does not
-    # separate the regimes, so no label is claimed.
-    if (band(f, cuts.fast_lo) or band(f, cuts.fast_hi)
-            or band(s, cuts.snow_lo) or band(s, cuts.snow_hi)):
-        return "ambiguous"
-
-    fast_side = "high" if f > cuts.fast_hi else ("low" if f < cuts.fast_lo else "mid")
-    snow_side = "high" if s > cuts.snow_hi else ("low" if s < cuts.snow_lo else "mid")
-
-    if fast_side == "high" and snow_side == "low":
-        return "flashy"
-    if fast_side == "low" and snow_side == "high":
+    r = regime_index(fast_fraction, snow_fraction)
+    if r <= cuts.lo - cuts.margin:
         return "seasonal"
-    if fast_side == "mid" and snow_side == "mid":
+    if r >= cuts.hi + cuts.margin:
+        return "flashy"
+    if cuts.lo + cuts.margin <= r <= cuts.hi - cuts.margin:
         return "hybrid"
-    # The two axes disagree: for example most flow from the fast store but a
-    # third of the input from melt. No regime is identified.
     return "ambiguous"
+
+
+def in_ambiguous_band(fast_fraction: float, snow_fraction: float,
+                      cuts: Cuts = DEFAULT_CUTS) -> bool:
+    """True when the basin sits inside the declared band around either cut."""
+    return classify(fast_fraction, snow_fraction, cuts) == "ambiguous"
+
+
+def distance_to_band(fast_fraction: float, snow_fraction: float,
+                     cuts: Cuts = DEFAULT_CUTS) -> float:
+    """How far the regime index is from the nearest edge of the band.
+
+    Negative inside the band, positive outside it. E3 plots abstention rate
+    against this distance, so it lives here next to the cuts it is defined by.
+    """
+    r = regime_index(fast_fraction, snow_fraction)
+    edges = (cuts.lo - cuts.margin, cuts.lo + cuts.margin,
+             cuts.hi - cuts.margin, cuts.hi + cuts.margin)
+    d = min(abs(r - e) for e in edges)
+    return -d if in_ambiguous_band(fast_fraction, snow_fraction, cuts) else d
 
 
 # ----------------------------------------------------- continuous sampling
@@ -475,12 +505,14 @@ def describe_development_set(basins: list[Basin] | None = None) -> dict:
     basins = basins if basins is not None else development_set()
     f = np.array([b.fast_fraction for b in basins])
     s = np.array([b.snow_fraction for b in basins])
+    r = f - s
     labels = [b.label for b in basins]
-    qs = [0, 25, 33.3333, 50, 66.6667, 75, 100]
+    qs = [0, 10, 25, 50, 75, 90, 100]
     return {
         "n": len(basins),
         "fast_fraction": {f"p{q:g}": float(np.percentile(f, q)) for q in qs},
         "snow_fraction": {f"p{q:g}": float(np.percentile(s, q)) for q in qs},
+        "regime_index": {f"p{q:g}": float(np.percentile(r, q)) for q in qs},
         "labels": {k: labels.count(k)
                    for k in ("seasonal", "flashy", "hybrid", "ambiguous")},
     }

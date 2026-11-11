@@ -39,7 +39,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterable, Iterator
 
-from .events import Event, Scope, Trace
+from .events import Event, Scope, Trace, value_item
 
 
 # ------------------------------------------------------------------ helpers
@@ -319,7 +319,8 @@ class Sandbox:
                    source: str | os.PathLike | None = None,
                    rows: Iterable[int | None] | None = None,
                    columns: Iterable[str] | None = None,
-                   frame: Any = None, kind: str = "write") -> str:
+                   frame: Any = None, cites: Iterable[str] = (),
+                   kind: str = "write") -> str:
         """Write a file, recording what went into it and what came out.
 
         ``source`` with ``rows`` is the case the worked example turns on: a step
@@ -349,6 +350,8 @@ class Sandbox:
             event.writes.append((_norm(p, self.root), src_scope))
         else:
             event.writes.append((_norm(p, self.root), Scope.of(rows=rows, columns=columns)))
+        for name in cites:
+            event.cite(name)
         for path_, scope in self._pending_reads:
             event.reads.append((path_, scope))
         self._pending_reads.clear()
@@ -375,7 +378,7 @@ class Sandbox:
         return event
 
     def claim(self, statement: str, reads: Iterable[tuple[str, Scope]] = (),
-              **fields: Any) -> Event:
+              cites: Iterable[str] = (), **fields: Any) -> Event:
         """Produce a final claim.
 
         A claim's R is the set of things it cites. The slicer takes one backward
@@ -387,6 +390,8 @@ class Sandbox:
         cited = [(_norm(p, self.root), s) for p, s in reads]
         event = self._emit(Event(step=0, kind="claim", reads=cited,
                                  claim={"statement": statement, **fields}))
+        for name in cites:
+            event.cite(name)
         for path, scope in self._pending_reads:
             event.reads.append((path, scope))
         self._pending_reads.clear()

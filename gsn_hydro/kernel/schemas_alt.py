@@ -18,11 +18,13 @@ trusts (R1), returns one of three distinct verdicts (R2), never accepts on
 missing evidence (R3), is pure -- no agent call, no write, no mutation of the
 certificate (R4) -- and takes its tolerances from the context (R5).
 
-This file was reconciled against the Conventions section (C1-C9) that SPEC.md
-gained on 2026-11-11, after the arena showed the two implementations disagreeing
-on 14 of 45 cases. The reconciliation was done from the specification text
-alone: `schemas.py` and `tests/arena/` were not consulted, so the two sides stay
-independent and the arena keeps its value as a check.
+This file was reconciled against the Conventions section that SPEC.md gained on
+2026-11-11 (C1-C9, after the arena showed the two implementations disagreeing on
+14 of 45 cases) and then against C10-C13 (after that reconciliation left one
+disagreement, over whether the context's basin set restricts a paired test).
+Both reconciliations were done from the specification text alone: `schemas.py`
+and `tests/arena/` were not consulted, so the two sides stay independent and the
+arena keeps its value as a check.
 
 Comments marked `# SPEC AMBIGUITY:` flag places where SPEC.md admits more than
 one reading; each says what was chosen and what the alternative was. Those
@@ -90,20 +92,37 @@ _TYPE_NAMES: dict[str, tuple[type, ...]] = {
 }
 
 
-def _type_matches(value: Any, declared: Any) -> bool:
-    """Does `value` have the declared Python type?
+class _BadDeclaration(Exception):
+    """A `fields` spec is not valid; carries the reason."""
 
-    `declared` may be an actual type, a type name string, or a list/tuple of
-    either, meaning "any of these".
+    def __init__(self, reason: str):
+        super().__init__(reason)
+        self.reason = reason
+
+
+def _type_matches(value: Any, declared: Any) -> bool:
+    """Does `value` have the declared type?
+
+    C12: a type is named by a **string** (`"float"`, never `float`), because a
+    certificate must round-trip through JSON. A Python `type` object is not a
+    valid declaration, so it raises rather than quietly working -- a checker
+    that accepted both would accept a certificate that cannot be serialized.
+    `declared` may also be a list of strings, meaning "any of these".
     """
+    if isinstance(declared, type):
+        raise _BadDeclaration(
+            f"the type is declared as the Python object {declared!r}; C12 "
+            f"requires the string {declared.__name__!r} so the certificate "
+            "round-trips through JSON")
     if isinstance(declared, (list, tuple)):
         return any(_type_matches(value, d) for d in declared)
-    if isinstance(declared, type):
-        allowed: tuple[type, ...] = (declared,)
-    else:
-        allowed = _TYPE_NAMES.get(str(declared).strip().lower(), ())
-        if not allowed:
-            return True     # an unrecognised type name constrains nothing
+    if not isinstance(declared, str):
+        raise _BadDeclaration(
+            f"the type is declared as {declared!r}, which is not a type name "
+            "string (C12)")
+    allowed = _TYPE_NAMES.get(declared.strip().lower(), ())
+    if not allowed:
+        return True         # an unrecognised type name constrains nothing
     # bool is a subclass of int in Python; a bool is only an int if asked for.
     if isinstance(value, bool) and bool not in allowed:
         return False
@@ -165,10 +184,25 @@ def check_type(just, cert, data: DataAccess) -> Verdict:
             checked[f"{ev.id}.{name}"] = value
 
             declared = spec.get("type")
-            if declared is not None and not _type_matches(value, declared):
-                return _reject(
-                    f"type: evidence {ev.id!r} field {name!r} is "
-                    f"{type(value).__name__}, not {declared}", **checked)
+            if declared is not None:
+                try:
+                    ok = _type_matches(value, declared)
+                except _BadDeclaration as exc:
+                    # SPEC AMBIGUITY (new, from C12): C12 says a Python `type`
+                    # object "is not valid" without naming a verdict. Chosen:
+                    # UNVERIFIABLE, because the fault is in the declaration
+                    # rather than in the record -- the checker cannot say
+                    # whether the evidence is right or wrong against a type it
+                    # cannot read, and R2 reserves `reject` for a claim shown
+                    # false. Alternative reading: REJECT, treating an invalid
+                    # declaration like the unevaluable refinement of C5.
+                    return _unver(
+                        f"type: field {name!r} has an invalid declaration -- "
+                        f"{exc.reason}", **checked)
+                if not ok:
+                    return _reject(
+                        f"type: evidence {ev.id!r} field {name!r} is "
+                        f"{type(value).__name__}, not {declared}", **checked)
 
             lo, hi = spec.get("lo"), spec.get("hi")
             rng = spec.get("range")
@@ -250,6 +284,58 @@ def _as_set(value: Any) -> set[str] | None:
         return {str(v) for v in value}
     if isinstance(value, (str, int)) and not isinstance(value, bool):
         return {str(value)}
+    return None
+
+
+def _declared_span_days(scope: dict[str, Any]) -> tuple[tuple[str, str], int] | None:
+    """The declared period and the day count it implies (C11), or None.
+
+    Daily, inclusive of both endpoints, exactly as C11 fixes it for the
+    recomputation path -- the two must agree or `scope` and `recompute_metric`
+    would be counting days differently.
+    """
+    bounds = _period_bounds(scope.get("period"))
+    if bounds is None:
+        return None
+    from datetime import date
+    try:
+        start = date.fromisoformat(str(bounds[0])[:10])
+        end = date.fromisoformat(str(bounds[1])[:10])
+    except (ValueError, TypeError):
+        return None
+    return bounds, (end - start).days + 1
+
+
+def _count_declared_coverage(just, ev, data: DataAccess
+                             ) -> tuple[str, int, int] | None:
+    """Count the data actually behind a declared period, per C0.
+
+    `evidence.scope` is written by the agent, so R1 applies to it: a declared
+    span may not be taken on trust when the checker can count instead. Returns
+    (series key, array length, declared day count) when both a declared period
+    and a loadable series are available, else None.
+    """
+    declared = _declared_span_days(ev.scope or {})
+    if declared is None:
+        return None
+    _, days = declared
+    # The series is named exactly as the recomputation path names it (C2), so
+    # the two schemas agree about which array stands behind the claim.
+    for key in _series_keys(just, ev):
+        try:
+            arr = data.series(key)
+        except (OSError, ValueError):
+            continue
+        if arr is None:
+            continue
+        # SPEC AMBIGUITY (new, from C0): C0 says to verify "the array's length"
+        # when the evidence "names a series the checker can load", without
+        # saying which series when sim and obs are both loadable and differ in
+        # length. Chosen: check the first that loads, since C0's fault is an
+        # overstated span and either array evidences it; a genuine sim/obs
+        # length disagreement is already unverifiable in `recompute_metric`.
+        # Alternative reading: require every loadable series to agree.
+        return key, int(np.asarray(arr, float).ravel().size), days
     return None
 
 
@@ -424,21 +510,17 @@ def _date_index(span: tuple[str, str], want: tuple[str, str], n: int
 
     span_start, span_end = parse(span[0]), parse(span[1])
     want_start, want_end = parse(want[0]), parse(want[1])
-    # SPEC AMBIGUITY (new, from C4): the convention says to "compute the index
-    # window from the two" without fixing the array's time step. Chosen: one
-    # point per day, inclusive of both endpoints, which is the step of the
-    # project's daily streamflow series and the only one consistent with a
-    # scope.period stated as two dates. Alternative reading: infer the step
-    # from len(array) / span length, which would silently accept a monthly or
-    # hourly array and quietly mean something different.
+    # C11 settles the time step: daily, one point per day inclusive of both
+    # endpoints, and the step is never inferred from the array length -- a
+    # monthly or hourly array means something different, and guessing would
+    # let it pass as daily. A stated span whose day count disagrees with the
+    # array is unverifiable rather than a window computed under an assumption
+    # that demonstrably does not hold.
     if (span_end - span_start).days + 1 != n:
-        # The stated span and the array disagree about how many days arrived,
-        # so the day-per-point assumption does not hold and no window computed
-        # under it can be trusted.
         raise _Unobtainable(
             f"the evidence states it covers {span[0]}..{span[1]}, which is "
             f"{(span_end - span_start).days + 1} day(s), but the array holds "
-            f"{n} point(s); the window cannot be computed (C4)")
+            f"{n} point(s); the window cannot be computed (C11)")
     start = (want_start - span_start).days
     stop = start + (want_end - want_start).days + 1
     return start, stop
@@ -496,18 +578,21 @@ def _recompute_quantity(just, cert, data: DataAccess,
     extra: dict[str, Any] = {"evidence": ev.id, "metric": metric}
     min_points = int(params.get("min_points", 2))
 
-    # C3: a per-basin table is opt-in, not inferred from the metric name.
-    if bool(params.get("per_basin", False)):
+    # C3: a per-basin table is opt-in -- except for `median_paired_delta`,
+    # which C13 makes per-basin by definition whether or not the flag is set.
+    if bool(params.get("per_basin", False)) or metric == "median_paired_delta":
         if bool(params.get("columns")) or metric == "median_paired_delta":
-            a, b = _paired_values(just, cert, data)
+            a, b = _paired_values(just, cert, data, context)
             if a is None:
                 raise _Unobtainable(
                     "the per-basin values for one or both conditions are "
                     "missing (C3)")
+            # C10: the floor applies after the context's basin restriction.
             if len(a) < min_points:
                 raise _Unobtainable(
-                    f"only {len(a)} paired basin(s); params.min_points is "
-                    f"{min_points}")
+                    f"only {len(a)} paired basin(s) remain after restricting "
+                    f"to the context's basins; params.min_points is "
+                    f"{min_points} (C10)")
             extra["n_pairs"] = len(a)
             return metric, float(np.median(np.asarray(a) - np.asarray(b))), extra
 
@@ -518,10 +603,13 @@ def _recompute_quantity(just, cert, data: DataAccess,
             raise _Unobtainable(
                 f"evidence {ev.id!r} does not provide a per-basin column "
                 f"{column!r} at {ev.path!r} (C3)")
+        # C10: the aggregate is over the context's basins only.
+        values = _restrict_basins(values, context)
         if len(values) < min_points:
             raise _Unobtainable(
-                f"the column {column!r} has {len(values)} usable basin(s); "
-                f"params.min_points is {min_points}")
+                f"the column {column!r} has {len(values)} usable basin(s) "
+                f"after restricting to the context's basins; "
+                f"params.min_points is {min_points} (C10)")
         column_values = np.asarray([values[k] for k in sorted(values)], float)
         how = str(params.get("aggregate", "median")).strip().lower()
         if how == "median":
@@ -534,19 +622,8 @@ def _recompute_quantity(just, cert, data: DataAccess,
         extra.update(n_basins=len(values), aggregate=how, column=column)
         return metric, value, extra
 
-    if metric == "median_paired_delta":
-        # SPEC AMBIGUITY (new, from C3): `median_paired_delta` is a paired
-        # per-basin quantity, but C3 makes per-basin handling conditional on
-        # `params.per_basin`, so a justification naming this metric *without*
-        # that flag asks for a paired delta of two time series. Chosen:
-        # UNVERIFIABLE, since the two series are sim and obs and their paired
-        # delta is not what the metric name means. Alternative reading: treat
-        # the metric name as itself implying per_basin = true, which would make
-        # the flag redundant for this one metric.
-        raise _Unobtainable(
-            "median_paired_delta is a per-basin paired quantity; the "
-            "justification does not set params.per_basin = true (C3)")
-
+    # C13 routes `median_paired_delta` above, so anything reaching here is a
+    # series metric needing sim and obs.
     sim_key, obs_key = _series_keys(just, ev)
     sim, obs = data.series(sim_key), data.series(obs_key)
     if sim is None:
@@ -756,6 +833,29 @@ def _per_basin_values(ev, column: Any, data: DataAccess
     return {k: v for k, v in out.items() if np.isfinite(v)}
 
 
+def _restrict_basins(values: dict[str, float], context: dict[str, Any]
+                     ) -> dict[str, float]:
+    """Keep only the basins the context binds, per C10.
+
+    A per-basin schema that silently used every basin in the table would be
+    answering a question about a different set of rows than the claim is about
+    -- the scope error this project exists to catch. When the context does not
+    bind `basins`, every basin present in the evidence is used.
+    """
+    want = _as_set(context.get("basins")) if "basins" in context else None
+    if want is None:
+        return values
+    # SPEC AMBIGUITY (new, from C10): C10 says to use "only those basins" but
+    # not what it means for the context to require a basin the table does not
+    # carry. Chosen: intersect, and let the min_pairs/min_points floor decide
+    # -- a thin intersection is unverifiable, which is the verdict C10 names
+    # for too little evidence. Alternative reading: a required basin missing
+    # from the table is itself unverifiable even when plenty remain; that
+    # duplicates what the `scope` schema already checks against
+    # `evidence.scope.basins`, so it is left to scope.
+    return {k: v for k, v in values.items() if k in want}
+
+
 def _align(a_map: dict[str, float], b_map: dict[str, float]
            ) -> tuple[list[float], list[float]]:
     """Pair two basin -> value maps on basin id, keeping basins in both."""
@@ -763,9 +863,10 @@ def _align(a_map: dict[str, float], b_map: dict[str, float]
     return [a_map[k] for k in shared], [b_map[k] for k in shared]
 
 
-def _paired_values(just, cert, data: DataAccess
+def _paired_values(just, cert, data: DataAccess,
+                   context: dict[str, Any] | None = None
                    ) -> tuple[list[float], list[float]] | tuple[None, None]:
-    """Paired per-basin values, per C3.
+    """Paired per-basin values, per C3, restricted to the context's basins (C10).
 
     Two normative forms, both of which must be supported:
 
@@ -776,9 +877,10 @@ def _paired_values(just, cert, data: DataAccess
       items**, one table each.
 
     Basins present in only one side are dropped ("keeps basins present in
-    both").
+    both"), and when the context binds `basins` only those are used (C10).
     """
     params = just.params or {}
+    context = context or {}
     items = _evidence_list(just, cert)
     if not items:
         return None, None
@@ -790,7 +892,8 @@ def _paired_values(just, cert, data: DataAccess
         b_map = _per_basin_values(ev, columns[1], data)
         if a_map is None or b_map is None:
             return None, None
-        return _align(a_map, b_map)
+        return _align(_restrict_basins(a_map, context),
+                      _restrict_basins(b_map, context))
 
     # SPEC AMBIGUITY (new, from C3): the across-items form pairs
     # `params.column` over the first two cited evidence items, but C3 gives
@@ -807,7 +910,8 @@ def _paired_values(just, cert, data: DataAccess
     b_map = _per_basin_values(items[1], column, data)
     if a_map is None or b_map is None:
         return None, None
-    return _align(a_map, b_map)
+    return _align(_restrict_basins(a_map, context),
+                  _restrict_basins(b_map, context))
 
 
 def _first_evidence(just, cert):
@@ -823,7 +927,8 @@ def check_paired_test(just, cert, data: DataAccess) -> Verdict:
     if _first_evidence(just, cert) is None:
         return _unver("paired_test: the justification cites no evidence (R3)")
 
-    a, b = _paired_values(just, cert, data)
+    # C10: when the context binds `basins`, only those are paired.
+    a, b = _paired_values(just, cert, data, context)
     if a is None:
         return _unver("paired_test: a condition's per-basin values are missing "
                       "(C3: params.columns within one table, or params.column "
@@ -831,8 +936,10 @@ def check_paired_test(just, cert, data: DataAccess) -> Verdict:
 
     min_pairs = int(params.get("min_pairs", 10))
     if len(a) < min_pairs:
-        return _unver(f"paired_test: {len(a)} paired basin(s), fewer than the "
-                      f"{min_pairs} params.min_pairs requires",
+        restricted = " after restricting to the context's basins (C10)" \
+            if "basins" in context else ""
+        return _unver(f"paired_test: {len(a)} paired basin(s){restricted}, "
+                      f"fewer than the {min_pairs} params.min_pairs requires",
                       n_pairs=len(a))
 
     diff = np.asarray(a, float) - np.asarray(b, float)
@@ -927,15 +1034,19 @@ def check_equivalence(just, cert, data: DataAccess) -> Verdict:
         return _unver("equivalence: context['margin'] is unset or not a "
                       "positive number, so there is no equivalence region")
 
-    a, b = _paired_values(just, cert, data)
+    # C10: when the context binds `basins`, only those are paired.
+    a, b = _paired_values(just, cert, data, context)
     if a is None:
         return _unver("equivalence: a condition's per-basin values are missing "
                       "(C3: params.columns within one table, or params.column "
                       "across the first two cited evidence items)")
     min_pairs = int(params.get("min_pairs", 10))
     if len(a) < min_pairs:
-        return _unver(f"equivalence: {len(a)} paired basin(s), fewer than the "
-                      f"{min_pairs} params.min_pairs requires", n_pairs=len(a))
+        restricted = " after restricting to the context's basins (C10)" \
+            if "basins" in context else ""
+        return _unver(f"equivalence: {len(a)} paired basin(s){restricted}, "
+                      f"fewer than the {min_pairs} params.min_pairs requires",
+                      n_pairs=len(a))
 
     diff = np.asarray(a, float) - np.asarray(b, float)
     n = diff.size

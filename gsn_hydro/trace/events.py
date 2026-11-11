@@ -170,6 +170,32 @@ class Scope:
 #: one entry of R(s) or W(s): the item touched and how much of it
 Touch = tuple[str, Scope]
 
+#: produced values live in the same namespace as files, under this prefix
+VALUE_PREFIX = "value:"
+
+
+def value_item(name: str) -> str:
+    """The item identity of a produced value.
+
+    Part 2.2 is explicit that W(s) holds "files, printed values, variables
+    passed on", not files alone, and the dependency rule intersects W(s_i) with
+    R(s_j) on item identity. So a printed number has to be an item like any
+    other, or a step that computed a value and a later step that used it would
+    show no arrow between them and the computation would fall out of the slice.
+    Values are namespaced so they cannot collide with a path.
+    """
+    return f"{VALUE_PREFIX}{name}"
+
+
+def is_value(path: str) -> bool:
+    """Whether an item identity names a produced value rather than a file.
+
+    Used where files and values must be told apart: the ``side_effects`` schema
+    checks paths against allowed locations, and a printed number is not a write
+    to a location.
+    """
+    return path.startswith(VALUE_PREFIX)
+
 
 # --------------------------------------------------------------------- event
 @dataclass
@@ -203,6 +229,30 @@ class Event:
     claim: dict[str, Any] | None = None
     note: str = ""
 
+    # -- producing and citing values
+    def produce(self, name: str, value: Any) -> "Event":
+        """Record a value this step produced and a later step may use.
+
+        Both halves matter. The value goes in ``values``, where it is the
+        agent's own report and nothing may treat it as fact; and the item
+        ``value:<name>`` goes in W, so that a later step citing it makes this
+        step part of that step's lineage. A printed number no later step cites
+        stays out of W, which is why the guide's row count and missing-value
+        check fall outside the slice while the BFI computation does not.
+        """
+        self.values[name] = value
+        item = value_item(name)
+        if item not in self.write_paths():
+            self.writes.append((item, Scope.all()))
+        return self
+
+    def cite(self, name: str) -> "Event":
+        """Record that this step used a value an earlier step produced."""
+        item = value_item(name)
+        if item not in self.read_paths():
+            self.reads.append((item, Scope.all()))
+        return self
+
     # -- R(s) and W(s)
     def read_paths(self) -> set[str]:
         return {p for p, _ in self.reads}
@@ -231,9 +281,9 @@ class Event:
         """
         if self.is_claim:
             return "claim"
-        if self.writes:
+        if any(not is_value(p) for p in self.write_paths()):
             return "commit"
-        if self.values:
+        if self.values or self.writes:
             return "compute"
         return "observe"
 

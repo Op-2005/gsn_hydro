@@ -72,6 +72,19 @@ def _tolerance(j: Justification, ctx: dict[str, Any], metric: str) -> float | No
     return None
 
 
+def _span_days(period: Any) -> int | None:
+    """Inclusive day count of a declared [start, end] period, or None."""
+    if not (isinstance(period, (list, tuple)) and len(period) == 2):
+        return None
+    import datetime as dt
+    try:
+        a = dt.date.fromisoformat(str(period[0])[:10])
+        b = dt.date.fromisoformat(str(period[1])[:10])
+    except ValueError:
+        return None
+    return (b - a).days + 1
+
+
 def _restrict(series: np.ndarray, ctx: dict[str, Any],
               scope: dict[str, Any]) -> np.ndarray | None:
     """Restrict a daily series to the context's period.
@@ -211,6 +224,22 @@ def check_scope(j: Justification, cert: Certificate, data: DataAccess) -> Verdic
             if not ok:
                 rejects.append(f"{e.id}: {why}")
 
+        # SPEC C0: the declared scope is itself a reported value, so it is
+        # checked by counting rather than taken on trust. A period declaring
+        # more days than the stored series holds is a false claim of coverage.
+        want_days = _span_days(e.scope.get("period"))
+        if want_days is not None:
+            for key in ("sim", "obs"):
+                name = (j.params.get(key) or e.record.get(f"{key}_path")
+                        or f"{e.id}.{key}")
+                arr = data.series(name)
+                if arr is not None and len(arr) != want_days:
+                    rejects.append(
+                        f"{e.id}: scope declares {want_days} days "
+                        f"({e.scope['period'][0]}..{e.scope['period'][1]}) but "
+                        f"{key} holds {len(arr)}; the declared coverage is not there")
+                    break
+
     # Set-valued keys are covered COLLECTIVELY. One file per seed is the normal
     # shape of a multi-seed run: each item legitimately states one seed, and the
     # question is whether the cited evidence TOGETHER covers what the context
@@ -261,6 +290,12 @@ def _recompute(j: Justification, cert: Certificate, data: DataAccess,
         if table is None:
             return None, f"per-basin values for {col!r} are unavailable", {}
         want = [str(b) for b in ctx.get("basins", sorted(table))]
+        if "basins" in ctx:
+            missing = [b for b in want if b not in table]
+            if missing:
+                return None, (f"the evidence lacks {len(missing)} of the "
+                              f"{len(want)} basins the context requires "
+                              f"(e.g. {missing[:4]})"), {}
         vals = [table[b] for b in want if b in table]
         if len(vals) < int(j.params.get("min_points", 2)):
             return None, f"only {len(vals)} basins available", {}
@@ -363,6 +398,15 @@ def _paired(j: Justification, cert: Certificate, data: DataAccess,
     if A is None or B is None:
         return None, "per-basin values are unavailable for one condition", 0
     want = [str(b) for b in ctx.get("basins", sorted(set(A) & set(B)))]
+    # SPEC C10: a basin the context requires but the evidence lacks makes this
+    # unverifiable on its own. Intersecting and letting the floor decide would
+    # let a claim about twenty basins rest on a test over eight.
+    if "basins" in ctx:
+        missing = [b for b in want if b not in A or b not in B]
+        if missing:
+            return None, (f"the evidence lacks {len(missing)} of the "
+                          f"{len(want)} basins the context requires "
+                          f"(e.g. {missing[:4]})"), len(want) - len(missing)
     pairs = [(A[b], B[b]) for b in want if b in A and b in B]
     if len(pairs) < int(j.params.get("min_pairs", 10)):
         return None, f"only {len(pairs)} paired basins", len(pairs)

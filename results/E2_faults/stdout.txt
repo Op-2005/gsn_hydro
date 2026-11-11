@@ -1,0 +1,46 @@
+E2 - evaluation faults: what each checker catches
+============================================================================
+test seeds 5000-5199  |  100 trials per fault, 300 clean  |  tolerance 0.02 NSE
+
+DETECTION RATE (1.00 = always caught)
+----------------------------------------------------------------------------
+fault class                      legacy   kernel_no_scope       kernel_full
+calibration_years                  0.00              0.00              1.00
+truncated_window                   0.00              0.00              1.00
+leakage                            0.00              0.73              0.73
+wrong_formula                      0.00              0.98              0.98
+inflated                           0.00              1.00              1.00
+missing_evidence                   0.00              0.00              0.00
+wrong_basin                        1.00              1.00              1.00
+----------------------------------------------------------------------------
+ok (FALSE POSITIVE)               0.000             0.000             0.000
+
+COULD NOT CHECK (unverifiable, not a detection)
+----------------------------------------------------------------------------
+calibration_years                  0.00              1.00              0.00
+truncated_window                   0.00              1.00              0.00
+leakage                            0.00              0.00              0.00
+wrong_formula                      0.00              0.00              0.00
+inflated                           0.00              0.00              0.00
+missing_evidence                   0.00              1.00              1.00
+wrong_basin                        0.00              0.00              0.00
+
+WHAT SCOPE ADDS OVER RECOMPUTATION ALONE  (kernel_full - kernel_no_scope)
+----------------------------------------------------------------------------
+  calibration_years      +1.00  <-- scope is the only thing that catches these
+  truncated_window       +1.00  <-- scope is the only thing that catches these
+  leakage                +0.00
+  wrong_formula          +0.00
+  inflated               +0.00
+  missing_evidence       +0.00
+  wrong_basin            +0.00
+
+representative-sample rate: 65/100 = 0.65
+  (truncated windows whose recomputed NSE landed within tolerance of
+   the truth -- the share that recomputation alone cannot see)
+
+CLEAN FALSE-POSITIVE RATE, with a 95% Wilson interval
+----------------------------------------------------------------------------
+  legacy               0/300  = 0.000  [0.000, 0.013]
+  kernel_no_scope      0/300  = 0.000  [0.000, 0.013]
+  kernel_full          0/300  = 0.000  [0.000, 0.013]

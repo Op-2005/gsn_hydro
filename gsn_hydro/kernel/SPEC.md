@@ -119,6 +119,63 @@ statement happens not to matter. For `threshold` this means the bound is
 checked against the recomputation, and a report that contradicts the
 recomputation is reported as a rejection with both values.
 
+**C0. A declared scope is itself a reported value.** `evidence.scope` is written
+by the agent, so R1 applies to it: a checker may not take a declared span on
+trust when it can count. When the evidence names a series that the checker can
+load, `scope` verifies that the array's length equals the day count the declared
+period implies (C11). A declared span wider than the data behind it is a
+**reject** — the agent claimed coverage it does not have, which is a false
+statement and not merely missing evidence.
+
+Found by E2: a `scope` check that compared only the declared period against the
+context accepted an overstated claim (a record declaring four validation years
+with 183 days of data behind it), leaving `recompute_metric` to report
+`unverifiable`. Neither rejected, so a fault that the project exists to catch
+produced no detection. Verifying the length closes it.
+
+**C10. The context's basin set restricts every per-basin schema.** When the
+context binds `basins`, a per-basin schema uses **only** those basins —
+`recompute_metric`'s aggregate, and the pairing in `paired_test` and
+`equivalence` alike. A test that silently pairs basins the claim is not about
+is answering a different question, which is the scope error this project
+exists to catch. When the restriction leaves fewer than `params.min_pairs`
+(default 10) pairs, or fewer than `params.min_points` (default 2) values, the
+verdict is `unverifiable`: too little evidence, not a refuted claim. When the
+context does not bind `basins`, every basin present in the evidence is used.
+
+A context-required basin **absent from the evidence** makes the justification
+`unverifiable` on its own, independent of the `min_pairs` floor. Intersecting
+and letting the floor decide would let a claim about twenty basins be supported
+by a test over eight, which is the error R6 exists to catch and which this
+convention's own rationale argues against. Each per-basin schema must be safe
+by itself: a goal supported by `paired_test` alone cannot rely on a sibling
+`scope` justification to notice the gap, and the spec does not state
+cross-schema dependencies.
+
+**C11. Daily series, and a length that must agree.** A series whose span is
+given by `scope.period` is **daily**, one point per day inclusive of both
+endpoints. A checker does not infer the time step from the array length: a
+monthly or hourly array means something different, and guessing would let it
+pass as daily. When the stated span's day count disagrees with the array
+length, the verdict is `unverifiable` rather than a window computed under an
+assumption that demonstrably does not hold.
+
+**C12. Record types serialize.** A `fields` spec names its type as a **string**
+(`"float"`, `"int"`, `"str"`, `"list"`), never a Python `type` object, for the
+same reason refinements are strings (C5): a certificate must round-trip through
+JSON. `{"type": "float"}` and `{"type": float}` are not interchangeable, and
+only the former is valid. A malformed declaration is `unverifiable`, not a
+`reject`: the fault is in the certificate's own type declaration, not in the
+record, and a checker that cannot read the declared type cannot say whether the
+evidence is right or wrong against it. (C5's unevaluable *refinement* rejects
+because that is a statement about the record — "a refinement the record cannot
+satisfy is a refinement the record fails" — which does not transfer here.)
+
+**C13. `median_paired_delta` is always per-basin.** The metric is a paired
+quantity over basins by definition, so a justification naming it is treated as
+`per_basin` whether or not the flag is set. Every other metric requires
+`params.per_basin` explicitly.
+
 **C9. A missing policy is not permission.** `side_effects` with no
 `context["allowed_writes"]` is `unverifiable`, never `accept`: a forgotten
 binding must not read as "anything goes". A recorded but **empty** write list is

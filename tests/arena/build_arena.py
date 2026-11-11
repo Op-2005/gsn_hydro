@@ -85,6 +85,9 @@ def main() -> None:
     np.save(SERIES / "obs.npy", obs)
     np.save(SERIES / "sim_good.npy", sim_good)
     np.save(SERIES / "sim_poor.npy", sim_poor)
+    # a short pair, for the overstated-coverage case
+    np.save(SERIES / "sim_short.npy", sim_good[:400])
+    np.save(SERIES / "obs_short.npy", obs[:400])
 
     from gsn_hydro.kernel.metrics import nse
     nse_good = nse(sim_good, obs)
@@ -172,6 +175,19 @@ def main() -> None:
            "the evidence file is absent: damaged provenance, not a refuted claim",
            context={"period": FULL}, scope=SCOPE_FULL,
            path="series/does_not_exist.npy"))
+    # Found by E2: a scope check that compared only the DECLARED period against
+    # the context accepted an overstated claim, leaving recompute_metric to say
+    # unverifiable. Neither rejected, so a fault the project exists to catch
+    # produced no detection. SPEC C0 closed it: a declared scope is itself a
+    # reported value, so it is checked by counting.
+    A(case("scope_overstated_coverage", "reject", "scope",
+           "the record declares ten years of coverage with 400 days of data "
+           "behind it; a declared scope is a reported value and is counted, "
+           "not trusted (SPEC C0)",
+           context={"period": FULL}, scope={"period": FULL},
+           record={"sim_path": "series/sim_short.npy",
+                   "obs_path": "series/obs_short.npy"},
+           params={"sim": "series/sim_short.npy", "obs": "series/obs_short.npy"}))
     A(case("scope_hash_mismatch", "unverifiable", "scope",
            "the file's sha256 does not match the one recorded, so the bytes changed",
            context={"period": FULL}, scope=SCOPE_FULL,

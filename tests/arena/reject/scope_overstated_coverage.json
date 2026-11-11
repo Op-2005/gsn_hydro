@@ -1,0 +1,75 @@
+{
+ "_case": "scope_overstated_coverage",
+ "_expect": "reject",
+ "_schema": "scope",
+ "_reason": "the record declares ten years of coverage with 400 days of data behind it; a declared scope is a reported value and is counted, not trusted (SPEC C0)",
+ "top": "G1",
+ "goals": {
+  "G1": {
+   "id": "G1",
+   "statement": "the model is adequate for the basin",
+   "choice_k": null
+  }
+ },
+ "contexts": {
+  "C1": {
+   "id": "C1",
+   "bindings": {
+    "period": [
+     "1999-01-01",
+     "2008-12-31"
+    ]
+   }
+  }
+ },
+ "assumptions": {},
+ "demands": {
+  "D1": {
+   "id": "D1",
+   "statement": "compute the quantity",
+   "imports": [],
+   "produces": [
+    "e1"
+   ]
+  }
+ },
+ "evidence": {
+  "e1": {
+   "id": "e1",
+   "path": null,
+   "sha256": null,
+   "scope": {
+    "period": [
+     "1999-01-01",
+     "2008-12-31"
+    ]
+   },
+   "record": {
+    "sim_path": "series/sim_short.npy",
+    "obs_path": "series/obs_short.npy"
+   }
+  }
+ },
+ "justifications": {
+  "J1": {
+   "id": "J1",
+   "demand": "D1",
+   "goal": "G1",
+   "schema": "scope",
+   "params": {
+    "sim": "series/sim_short.npy",
+    "obs": "series/obs_short.npy"
+   },
+   "evidence": [
+    "e1"
+   ]
+  }
+ },
+ "supported_by": [],
+ "context_of": [
+  [
+   "C1",
+   "G1"
+  ]
+ ]
+}

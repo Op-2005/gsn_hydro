@@ -39,7 +39,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
-from .events import Event, Scope, Trace
+from .events import Event, Scope, Trace, is_value
 
 
 # ------------------------------------------------------- dependency relation
@@ -121,10 +121,15 @@ def _sources(trace: Trace) -> set[str]:
     An item nobody in the log wrote came from outside it, so it is where
     lineage stops. Resolved scopes are stated in these items' row positions,
     which is what makes them comparable with the person's context.
+
+    Produced values are excluded. A value item that no step wrote is a value
+    read out of thin air, which is a defect in the log rather than a source of
+    data, and treating it as a source would put a scope on something that has
+    no rows.
     """
     written = {p for e in trace for p in e.write_paths()}
     read = {p for e in trace for p in e.read_paths()}
-    return read - written
+    return {p for p in read - written if not is_value(p)}
 
 
 def source_scopes(trace: Trace, step: int) -> dict[str, Scope]:
@@ -221,15 +226,17 @@ class SliceReport:
         return self.n_in_slice / self.n_steps if self.n_steps else 0.0
 
     def all_writes(self) -> list[str]:
-        """Every path the log wrote, for the ``side_effects`` schema.
+        """Every file path the log wrote, for the ``side_effects`` schema.
 
         Writes inside a slice and writes outside every slice both appear: the
         schema's question is whether a write went somewhere allowed, and that
         question does not depend on whether the write is on a claim's lineage.
+        Produced values are left out, because a printed number is not a write
+        to a location and has no location to check.
         """
         seen: list[str] = []
         for _, path, _ in self.writes_in_slice + self.side_effects:
-            if path not in seen:
+            if path not in seen and not is_value(path):
                 seen.append(path)
         return seen
 
@@ -253,6 +260,8 @@ def report(trace: Trace) -> SliceReport:
     for e in trace:
         inside = e.step in rep.union
         for path, scope in e.writes:
+            if is_value(path):
+                continue       # a produced value is not a commit to a location
             (rep.writes_in_slice if inside else rep.side_effects).append((e.step, path, scope))
         if not inside:
             # the guide's first rule: these can be left out, so they are

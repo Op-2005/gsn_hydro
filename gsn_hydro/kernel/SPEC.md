@@ -127,6 +127,23 @@ period implies (C11). A declared span wider than the data behind it is a
 **reject** — the agent claimed coverage it does not have, which is a false
 statement and not merely missing evidence.
 
+Only a series the evidence or justification **names** counts — `params.sim`,
+`params.obs`, `record["sim_path"]` or `record["obs_path"]`. C2's
+`<evidence id>.sim` fallback is the checker's own guess at a key, and `scope`'s
+`reject` is the strongest verdict any schema issues, so it must never rest on a
+key the evidence never stated. A `scope` justification written without those
+params simply skips this check; C0 is conditional by design.
+
+**More** data than the declared span is `unverifiable`, not a reject: the
+declared scope does not describe the array, so what the numbers cover cannot be
+confirmed, but nothing was overstated and R2 reserves `reject` for a claim shown
+false.
+
+Known limit: C0 closes the shape E2 found, not the whole fault class. An
+overstated **table** — one declaring a basin set it does not carry — has no array
+to count, and is caught by C10 in the per-basin schemas but not by `scope`
+itself. Recorded as the next arena case rather than patched by guesswork.
+
 Found by E2: a `scope` check that compared only the declared period against the
 context accepted an overstated claim (a record declaring four validation years
 with 183 days of data behind it), leaving `recompute_metric` to report

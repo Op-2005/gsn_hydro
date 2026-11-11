@@ -1,0 +1,32 @@
+E5 - how much of the work is routine?
+========================================================================
+Coverage over the E1 certificate as schemas are added in fixed order.
+A justification the kernel decides (accept/reject/unverifiable) is
+routine; one no schema implements is a judgment for a person.
+
+schemas enabled  added                decided  coverage   judgments
+------------------------------------------------------------------------
+ 0  (none)                0/8          0%   8 left
+ 1  type                  0/8          0%   8 left
+ 2  scope                 4/8         50%   4 left
+ 3  recompute_metric      5/8         62%   3 left
+ 4  threshold             5/8         62%   3 left
+ 5  paired_test           8/8        100%   0 left
+ 6  equivalence           8/8        100%   0 left
+ 7  agreement             8/8        100%   0 left
+ 8  side_effects          8/8        100%   0 left
+
+The judgment nodes at full coverage are the intervention points.
+  none: every justification in this certificate names an
+  implemented schema. The judgments in this case are not
+  justifications at all -- they are the wording of the top goal,
+  the context bindings and the assumptions, which no checker
+  decides (SPEC 'what no checker can establish').
+
+TRUSTED CODE, for the other half of the trade-off
+------------------------------------------------------------------------
+  schemas.py         550 lines
+  metrics.py         149 lines
+  agreement.py        97 lines
+  registry.py         84 lines
+  TOTAL              880 lines decide 8/8 justifications

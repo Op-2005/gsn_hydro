@@ -319,22 +319,34 @@ def _count_declared_coverage(just, ev, data: DataAccess
     if declared is None:
         return None
     _, days = declared
-    # The series is named exactly as the recomputation path names it (C2), so
-    # the two schemas agree about which array stands behind the claim.
-    for key in _series_keys(just, ev):
+
+    # SPEC AMBIGUITY (new, from C0): C0 fires when the evidence "names a series
+    # the checker can load", but C2's third fallback -- `<evidence id>.sim` --
+    # is the checker's own guess at a key, not something the evidence names.
+    # Chosen: C0 counts only EXPLICITLY named series (`params.sim`/`params.obs`
+    # or `record["sim_path"]`/`record["obs_path"]`), because the fallback would
+    # otherwise let an unrelated array registered under that key reject an
+    # honest span -- and `scope`'s rejection is the strongest verdict a schema
+    # issues. Alternative reading: include the fallback, which detects the E2
+    # fault in one more shape at the cost of false rejections on per-basin
+    # table evidence.
+    params, record = just.params or {}, ev.record or {}
+    keys = [v for v in (params.get("sim"), params.get("obs"),
+                        record.get("sim_path"), record.get("obs_path"))
+            if isinstance(v, str) and v]
+    for key in keys:
         try:
             arr = data.series(key)
         except (OSError, ValueError):
             continue
         if arr is None:
             continue
-        # SPEC AMBIGUITY (new, from C0): C0 says to verify "the array's length"
-        # when the evidence "names a series the checker can load", without
-        # saying which series when sim and obs are both loadable and differ in
-        # length. Chosen: check the first that loads, since C0's fault is an
-        # overstated span and either array evidences it; a genuine sim/obs
-        # length disagreement is already unverifiable in `recompute_metric`.
-        # Alternative reading: require every loadable series to agree.
+        # SPEC AMBIGUITY (new, from C0): C0 does not say which series to count
+        # when sim and obs are both loadable and differ in length. Chosen: the
+        # first that loads, since C0's fault is an overstated span and either
+        # array evidences it; a genuine sim/obs length disagreement is already
+        # unverifiable in `recompute_metric`. Alternative reading: require
+        # every loadable series to agree.
         return key, int(np.asarray(arr, float).ravel().size), days
     return None
 
@@ -376,6 +388,32 @@ def check_scope(just, cert, data: DataAccess) -> Verdict:
                         f"{digest!r}", **recomputed)
 
         scope = ev.scope or {}
+
+        # --- C0: count the data behind the declared span rather than trust it.
+        # This runs whenever a declared period and a loadable series are both
+        # present, independently of what the context constrains: an overstated
+        # span is a false statement about the evidence itself.
+        counted = _count_declared_coverage(just, ev, data)
+        if counted is not None:
+            key, n, days = counted
+            recomputed[f"{ev.id}.declared_days"] = days
+            recomputed[f"{ev.id}.array_length"] = n
+            if n < days:
+                return _reject(
+                    f"scope: evidence {ev.id!r} declares it covers "
+                    f"{days} day(s) but only {n} point(s) stand behind it in "
+                    f"{key!r}; the claimed coverage is overstated (C0)",
+                    **recomputed)
+            if n > days:
+                # More data than the declared span accounts for: the declared
+                # scope does not describe this array, so what the numbers cover
+                # cannot be confirmed. Not an overstatement, so not a reject.
+                return _unver(
+                    f"scope: evidence {ev.id!r} declares {days} day(s) but "
+                    f"{key!r} holds {n} point(s); the declared period does not "
+                    "describe the data, so its coverage cannot be confirmed "
+                    "(C0, C11)", **recomputed)
+
         extra_keys = {k for k in context if k in scope} - set(required)
 
         # --- coverage, key by key
@@ -841,18 +879,24 @@ def _restrict_basins(values: dict[str, float], context: dict[str, Any]
     answering a question about a different set of rows than the claim is about
     -- the scope error this project exists to catch. When the context does not
     bind `basins`, every basin present in the evidence is used.
+
+    Raises `_Unobtainable` when the context requires a basin the evidence does
+    not carry: C10 makes that unverifiable on its own, independent of the
+    min_pairs floor, so that each per-basin schema is safe by itself rather
+    than relying on a sibling `scope` justification to notice the gap.
     """
     want = _as_set(context.get("basins")) if "basins" in context else None
     if want is None:
         return values
-    # SPEC AMBIGUITY (new, from C10): C10 says to use "only those basins" but
-    # not what it means for the context to require a basin the table does not
-    # carry. Chosen: intersect, and let the min_pairs/min_points floor decide
-    # -- a thin intersection is unverifiable, which is the verdict C10 names
-    # for too little evidence. Alternative reading: a required basin missing
-    # from the table is itself unverifiable even when plenty remain; that
-    # duplicates what the `scope` schema already checks against
-    # `evidence.scope.basins`, so it is left to scope.
+    missing = want - set(values)
+    if missing:
+        shown = sorted(missing)
+        tail = "..." if len(shown) > 5 else ""
+        raise _Unobtainable(
+            f"the context requires {len(want)} basin(s) but the evidence does "
+            f"not carry {len(missing)} of them ({shown[:5]}{tail}); a claim "
+            "about the required set cannot rest on a test over the subset "
+            "that happens to be present (C10)")
     return {k: v for k, v in values.items() if k in want}
 
 
@@ -927,8 +971,12 @@ def check_paired_test(just, cert, data: DataAccess) -> Verdict:
     if _first_evidence(just, cert) is None:
         return _unver("paired_test: the justification cites no evidence (R3)")
 
-    # C10: when the context binds `basins`, only those are paired.
-    a, b = _paired_values(just, cert, data, context)
+    # C10: when the context binds `basins`, only those are paired, and a
+    # required basin the evidence does not carry is unverifiable on its own.
+    try:
+        a, b = _paired_values(just, cert, data, context)
+    except _Unobtainable as exc:
+        return _unver(f"paired_test: {exc.reason}")
     if a is None:
         return _unver("paired_test: a condition's per-basin values are missing "
                       "(C3: params.columns within one table, or params.column "
@@ -1034,8 +1082,12 @@ def check_equivalence(just, cert, data: DataAccess) -> Verdict:
         return _unver("equivalence: context['margin'] is unset or not a "
                       "positive number, so there is no equivalence region")
 
-    # C10: when the context binds `basins`, only those are paired.
-    a, b = _paired_values(just, cert, data, context)
+    # C10: when the context binds `basins`, only those are paired, and a
+    # required basin the evidence does not carry is unverifiable on its own.
+    try:
+        a, b = _paired_values(just, cert, data, context)
+    except _Unobtainable as exc:
+        return _unver(f"equivalence: {exc.reason}")
     if a is None:
         return _unver("equivalence: a condition's per-basin values are missing "
                       "(C3: params.columns within one table, or params.column "

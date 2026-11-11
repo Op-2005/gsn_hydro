@@ -1,0 +1,120 @@
+{
+ "what": "E5: kernel coverage as schemas are added",
+ "order": [
+  "type",
+  "scope",
+  "recompute_metric",
+  "threshold",
+  "paired_test",
+  "equivalence",
+  "agreement",
+  "side_effects"
+ ],
+ "curve": [
+  {
+   "n_schemas": 0,
+   "added": "(none)",
+   "decided": 0,
+   "total": 8,
+   "coverage": 0.0,
+   "judgments": [
+    "J_ga_scope",
+    "J_ga_selfQ",
+    "J_ga_upQ",
+    "J_gb_scope",
+    "J_gc_paired_all183",
+    "J_gc_scope",
+    "J_gd_lowflow",
+    "J_seeds"
+   ]
+  },
+  {
+   "n_schemas": 1,
+   "added": "type",
+   "decided": 0,
+   "total": 8,
+   "coverage": 0.0,
+   "judgments": [
+    "J_ga_scope",
+    "J_ga_selfQ",
+    "J_ga_upQ",
+    "J_gb_scope",
+    "J_gc_paired_all183",
+    "J_gc_scope",
+    "J_gd_lowflow",
+    "J_seeds"
+   ]
+  },
+  {
+   "n_schemas": 2,
+   "added": "scope",
+   "decided": 4,
+   "total": 8,
+   "coverage": 0.5,
+   "judgments": [
+    "J_ga_selfQ",
+    "J_ga_upQ",
+    "J_gc_paired_all183",
+    "J_gd_lowflow"
+   ]
+  },
+  {
+   "n_schemas": 3,
+   "added": "recompute_metric",
+   "decided": 5,
+   "total": 8,
+   "coverage": 0.625,
+   "judgments": [
+    "J_ga_selfQ",
+    "J_ga_upQ",
+    "J_gc_paired_all183"
+   ]
+  },
+  {
+   "n_schemas": 4,
+   "added": "threshold",
+   "decided": 5,
+   "total": 8,
+   "coverage": 0.625,
+   "judgments": [
+    "J_ga_selfQ",
+    "J_ga_upQ",
+    "J_gc_paired_all183"
+   ]
+  },
+  {
+   "n_schemas": 5,
+   "added": "paired_test",
+   "decided": 8,
+   "total": 8,
+   "coverage": 1.0,
+   "judgments": []
+  },
+  {
+   "n_schemas": 6,
+   "added": "equivalence",
+   "decided": 8,
+   "total": 8,
+   "coverage": 1.0,
+   "judgments": []
+  },
+  {
+   "n_schemas": 7,
+   "added": "agreement",
+   "decided": 8,
+   "total": 8,
+   "coverage": 1.0,
+   "judgments": []
+  },
+  {
+   "n_schemas": 8,
+   "added": "side_effects",
+   "decided": 8,
+   "total": 8,
+   "coverage": 1.0,
+   "judgments": []
+  }
+ ],
+ "trusted_lines": 880,
+ "note": "computed from the E1 certificate; no new runs"
+}

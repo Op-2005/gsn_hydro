@@ -230,10 +230,14 @@ def check_scope(j: Justification, cert: Certificate, data: DataAccess) -> Verdic
         want_days = _span_days(e.scope.get("period"))
         if want_days is not None:
             for key in ("sim", "obs"):
-                name = (j.params.get(key) or e.record.get(f"{key}_path")
-                        or f"{e.id}.{key}")
+                # Only series the evidence or justification NAMES count here.
+                # C2's `<evidence id>.sim` fallback is the checker's own guess,
+                # and a reject must not rest on a key nobody stated.
+                name = j.params.get(key) or e.record.get(f"{key}_path")
+                if not name:
+                    continue
                 arr = data.series(name)
-                if arr is not None and len(arr) != want_days:
+                if arr is not None and len(arr) < want_days:
                     rejects.append(
                         f"{e.id}: scope declares {want_days} days "
                         f"({e.scope['period'][0]}..{e.scope['period'][1]}) but "

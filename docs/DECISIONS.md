@@ -146,3 +146,162 @@ none of them reads `rb_min`, `hybrid_fraction` or `consistency_rel`.
 frozen file, closing the reproducibility seam where a future caller using
 defaults would silently get non-frozen thresholds. The 7 legacy tests pass
 before and after.
+
+## D6. CAMELS forcing arrived without streamflow, so E2 and E3 stay synthetic
+
+**Date:** 2026-11-11 (Phase 2 prerequisites)
+
+The full CAMELS set added to `data/` carries complete attributes (671 basins)
+and genuine full-span Daymet forcing (1980-2014, 12,788 days) for 122 basins in
+HUCs 01-02. It does **not** carry streamflow beyond the original four basins.
+
+Streamflow is the observed series every metric is recomputed against. Without
+it there is nothing for `recompute_metric` to check a claim against, so a basin
+with forcing but no streamflow cannot carry a justification at all.
+
+**What this changes:** Phase 2's CAMELS step (a pre-registered list of 100
+basins stratified by snow fraction and baseflow index) is not possible. Per
+REWIRE_PLAN Section 9, E2 and E3 run on synthetic basins only and the four real
+basins stay a descriptive check. 60 of the paper's 183 basins (HUCs 03-04) have
+no forcing either, which does not affect E1 since it reads stored metrics rather
+than re-running the model. Recorded in `data/README.md`. No work done now has to
+be redone when streamflow arrives.
+
+## D7. The arena found 14 spec ambiguities, not bugs, and the spec grew to 14 conventions
+
+**Date:** 2026-11-11 (Phase 1)
+
+Two implementations of `kernel/SPEC.md` were written independently:
+`schemas.py` by this session, `schemas_alt.py` by a separate agent given only
+the spec. It never read `schemas.py`, and the arena did not exist when it
+started, so it had no labels to calibrate against.
+
+They initially disagreed on **14 of 46** arena cases. Every disagreement traced
+to a convention the specification had left unstated — record-key and series-key
+defaults, per-basin table shapes, period restriction on unlabelled arrays,
+refinements as JSON-serialisable strings, absent-record versus missing-field,
+untagged fields, a lying report, a missing write policy. None was a bug in
+either implementation.
+
+The spec gained conventions C0-C13 and both implementations now agree on all 46
+cases.
+
+**Why this matters more than the agreement does.** A specification read by two
+parties is tested in a way a specification read by one is not. The second
+implementation's objections corrected the spec twice on substance:
+
+- **C10** as first written let a claim about twenty basins rest on a test over
+  eight: it intersected the context's basin set with the evidence and let the
+  `min_pairs` floor decide. That is the error R6 exists to catch, and it created
+  a cross-schema dependency the spec never stated — a goal supported by
+  `paired_test` alone had a hole. Now a context-required basin absent from the
+  evidence is unverifiable on its own.
+- **C0** as first written risked a false rejection: it looked for series using
+  C2's full fallback chain, including the checker's own guess at
+  `<evidence id>.sim`. A per-basin table with an honest declared period could be
+  rejected because an unrelated array happened to be registered under that key.
+  `scope`'s reject is the strongest verdict any schema issues, so it now counts
+  only series the evidence or justification explicitly names.
+
+**What this changes:** the two-implementation discipline is carrying real
+weight, not ceremony. It should be kept for any schema added later. One flag is
+deliberately left open — which context keys count as scope requirements — because
+both implementations were pushed to the same reading by the same force, so their
+agreement is weak evidence there. The discriminating arena case (a context
+binding something scope-like outside period/basins/seeds) is recorded as future
+work rather than invented now.
+
+## D8. E2's own design was wrong twice before its result was believed
+
+**Date:** 2026-11-11 (E2)
+
+Two measurement errors, both caught by the pre-registration's kill criteria
+rather than by inspection of the numbers.
+
+**A 365-day year against a calendar span.** The synthetic fixture built years of
+365 days while the declared period 2008-01-01..2011-12-31 spans 1,461 days
+including a leap day. Every clean trial came back unverifiable — a 100%
+false-positive rate, which hit the pre-registered criterion "broken if the clean
+condition fails above 10%". The fixture's calendar was wrong, not the kernel;
+the period restriction was refusing to proceed exactly as C11 specifies.
+
+**Counting unverifiable as caught.** The first detector counted
+`UNVERIFIABLE` as a detection, which conflated *finding a fault* with *being
+unable to check*. Invariant 7 exists to keep those apart. With the conflation in
+place, `scope` appeared to add nothing (+0.00 everywhere) because recomputation
+was already returning unverifiable on short arrays. With "caught" meaning
+rejected and unverifiable reported as its own column, scope's contribution is
++1.00 on two fault classes.
+
+**What this changes:** the kill criteria earned their place. Both errors would
+have produced a publishable-looking table. Any future experiment states its kill
+criteria before the run, and an experiment whose clean condition misbehaves is
+treated as broken rather than interpreted.
+
+## D9. E2 found a hole in the kernel it was testing
+
+**Date:** 2026-11-11 (E2 -> SPEC C0)
+
+A fault class came back undetected by every detector. `scope` compared only the
+*declared* period against the context and accepted a record claiming four
+validation years with 183 days of data behind it; `recompute_metric` then found
+the array too short and said unverifiable. Neither rejected.
+
+`evidence.scope` is written by the agent, so R1 applies to it: a declared scope
+is itself a reported value and must be counted, not trusted. This is the first
+place the kernel checks a claim about the *evidence* rather than about the world,
+which is a new capability for the trusted base.
+
+**What this changes:** SPEC C0; `scope` counts the stored array against the
+declared span; `tests/arena/reject/scope_overstated_coverage.json` pins it. The
+known limit is recorded in the spec: C0 closes the shape E2 found, not the whole
+class — an overstated *table* has no array to count, and is caught by C10 in the
+per-basin schemas but not by `scope` itself.
+
+## D10. The E1 result is a finding about reproducibility practice, not a clean pass
+
+**Date:** 2026-11-11 (E1)
+
+E1 returned 4 accept, 1 reject, 3 unverifiable, top goal refuted. Two
+pre-registered predictions failed and are recorded as misses.
+
+The plan expected damaged evidence (overwritten seed-11 folders, a truncated
+seed-13 `test_results.p`, both recorded in the paper's own `MULTISEED.md`).
+Neither is present: all 24 metrics files carry 183 rows and the pickle sizes are
+uniform within group. The unverifiable items have a different cause — missing
+subsets, not damaged files.
+
+Three subgoals cannot be checked from the stored metrics at all. Gb needs the 450
+distance-matched pairs, Gc the connected-150 subset, Gd a below-median-flow
+stratification; the files carry only `basin, NSE, KGE`.
+
+**What this changes:** the honest reading is that a certificate over stored
+per-basin metrics alone checks less of a paper than hoped, and analysis
+intermediates are part of the evidence a reproducible argument has to ship. The
+`unverifiable` count is the useful output: it names which claims currently rest
+on evidence nobody can re-examine.
+
+One construct-validity trap was avoided and is worth recording. Gc's first
+justification compared all 183 basins, because that is what the files hold, while
+the paper's +0.081 and +0.043 are connected-subset figures. Declaring the subset
+requirement turned a silent substitution into a visible `unverifiable`. The
+all-183 comparison is kept but labelled in the certificate as **not the paper's
+claim**: it finds nearest-2 and the network indistinguishable (median -0.0029,
+p=0.19), which would have been easy to report as a refutation of the paper and
+would have been wrong.
+
+## D11. The trace layer's W(s) includes produced values, not only files
+
+**Date:** 2026-11-11 (Phase 3)
+
+Notes-guide Part 2.2 defines W(s) as "files, printed values, variables passed
+on". A first implementation recorded only files, and the step computing the
+answer then fell *out* of its own claim's slice, because the saving step read no
+file it wrote. Values are now namespaced items the slicer tracks, excluded from
+the side-effect list and from source data.
+
+**What this changes:** the clean log's slice is 3 of 10 steps and the faulty
+log's 4 of 10, matching the guide's own figures; with values omitted the clean
+slice was 2 of 10. A printed number no later step cites stays out of W, which is
+why the guide's row count and missing-value check are left out while the BFI
+computation is not.

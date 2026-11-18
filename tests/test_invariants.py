@@ -217,3 +217,40 @@ def test_the_spec_documents_every_schema():
 def test_both_implementations_offer_the_same_schemas():
     from gsn_hydro.kernel.schemas_alt import SCHEMAS as B
     assert sorted(SCHEMAS) == sorted(B) == sorted(SCHEMA_ORDER)
+
+
+def test_no_sync_conflict_copies():
+    """No iCloud conflict copies anywhere in the repo.
+
+    This repo sits under ``~/Desktop``, which macOS syncs to iCloud Drive. When
+    the same file is written on two machines, or while a sync is in flight,
+    iCloud keeps both and renames one ``<name> 2.<ext>``. They are byte-identical
+    copies, never edits worth keeping, and they are not harmless here:
+
+    * a copy under ``tests/`` is collected by pytest as a second copy of the
+      same module, so every test in it runs twice and the suite's count is
+      wrong -- 378 where the truth was 272, on the day this test was written;
+    * a copy under ``tests/arena/`` becomes a second labelled case whose id is
+      ``"<case> 2"``, which is not in ``KNOWN_DEFECTS``, so a registered defect
+      reappears as an unexplained failure.
+
+    ``.gitignore`` keeps them out of commits, which is why this checks the
+    working tree rather than ``git ls-files``: the dangerous copy is precisely
+    the one git cannot see.
+    """
+    import re
+
+    pattern = re.compile(r" \d+\.[A-Za-z0-9]+$")
+    skip = {".git", ".venv", "__pycache__", "node_modules"}
+    found = []
+    for path in ROOT.rglob("*"):
+        if not path.is_file():
+            continue
+        if skip & set(path.parts):
+            continue
+        if pattern.search(path.name):
+            found.append(str(path.relative_to(ROOT)))
+    assert not found, (
+        "sync conflict copies in the working tree; delete them (they are "
+        "byte-identical duplicates) and check whether iCloud is still making "
+        "them:\n  " + "\n  ".join(sorted(found)))

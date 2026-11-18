@@ -61,3 +61,15 @@ neural_hydro_runs/**
 # `python3 -m gsn_hydro.viz`, and they churn on every rebuild. The viewer
 # template and exporter ARE committed, under gsn_hydro/viz/.
 results/viz/
+
+# iCloud conflict copies. This repo sits under ~/Desktop, which macOS syncs to
+# iCloud Drive (`defaults read com.apple.finder FXICloudDriveDesktop` -> 1). When
+# the same file is written on two machines, or while a sync is in flight, iCloud
+# keeps both and renames one "<name> 2.<ext>". These are byte-identical copies,
+# never edits worth keeping, and one under tests/ is collected by pytest as a
+# SECOND copy of the same module -- which inflates the test count and, for the
+# arena, produces failures whose case ids are not in KNOWN_DEFECTS.
+# `tests/test_invariants.py::test_no_sync_conflict_copies` fails if any appear.
+*[0-9] [0-9].*
+* 2.*
+* 3.*

@@ -1337,3 +1337,28 @@ an entry starts passing — verified by temporarily relabelling a case to match 
 defect, which the guard caught immediately. The registry must shrink
 deliberately; a defect list that can go quietly green is a place where failures
 go to be forgotten.
+
+**Which committed results the scope defects touch — measured, not assumed.**
+The question that matters for the write-up is whether any committed artifact was
+produced under the defective reading. Checked directly:
+
+- **The regime case is entirely unaffected.** Zero A/B disagreements on it, and
+  none of its five `scope` justifications passes `keys`, `only_keys` or
+  `union_keys` — they fall through to the core three, where both implementations
+  agree. So **E3's and E5's regime numbers stand** and need no re-run.
+- **E2 is unaffected.** It builds its own certificates and does not import
+  `topology_paper`.
+- **E1 is where the defect lives.** All four disagreements are its scope
+  justifications, and they disagree because of `union_keys`, not because of the
+  `forcing` reading — A honours the parameter and B has never heard of it. On the
+  spec's own words A is right about the *intent* (a requirement met across the
+  cited evidence is met) and wrong about the *mechanism* (the parameter is
+  undefined, so nothing constrains how it behaves).
+
+A consequence to carry: **E5 derives from E1's certificate**, so any change to
+E1's justification set changes E5's curve. That coupling is by design (D25) and
+is the reason E5 is specified as derived rather than as a run, but it means E5
+must be regenerated after E1 settles and never while E1 is mid-edit. Re-running
+E5 against a half-wired E1 during this session briefly overwrote its committed
+summary with a 37-justification curve; the artifact was restored from the commit
+rather than kept.

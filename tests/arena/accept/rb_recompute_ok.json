@@ -1,0 +1,78 @@
+{
+ "_case": "rb_recompute_ok",
+ "_expect": "accept",
+ "_schema": "recompute_metric",
+ "_reason": "a flashiness index recomputed from the stored series alone, with no observed counterpart to compare against (C14)",
+ "top": "G1",
+ "goals": {
+  "G1": {
+   "id": "G1",
+   "statement": "the model is adequate for the basin",
+   "choice_k": null
+  }
+ },
+ "contexts": {
+  "C1": {
+   "id": "C1",
+   "bindings": {
+    "period": [
+     "1999-01-01",
+     "2008-12-31"
+    ],
+    "tolerance": {
+     "RB_index": 0.001
+    }
+   }
+  }
+ },
+ "assumptions": {},
+ "demands": {
+  "D1": {
+   "id": "D1",
+   "statement": "compute the quantity",
+   "imports": [],
+   "produces": [
+    "e1"
+   ]
+  }
+ },
+ "evidence": {
+  "e1": {
+   "id": "e1",
+   "path": null,
+   "sha256": null,
+   "scope": {
+    "period": [
+     "1999-01-01",
+     "2008-12-31"
+    ]
+   },
+   "record": {
+    "rb_index": 1.31
+   }
+  }
+ },
+ "justifications": {
+  "J1": {
+   "id": "J1",
+   "demand": "D1",
+   "goal": "G1",
+   "schema": "recompute_metric",
+   "params": {
+    "metric": "RB_index",
+    "reports": "rb_index",
+    "sim": "series/q_flashy.npy"
+   },
+   "evidence": [
+    "e1"
+   ]
+  }
+ },
+ "supported_by": [],
+ "context_of": [
+  [
+   "C1",
+   "G1"
+  ]
+ ]
+}

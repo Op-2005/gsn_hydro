@@ -20,8 +20,8 @@
  },
  "counts": {
   "accept": 4,
-  "reject": 1,
-  "unverifiable": 3
+  "reject": 0,
+  "unverifiable": 4
  },
  "by_goal": {
   "Ga": {
@@ -36,8 +36,8 @@
   },
   "Gc": {
    "accept": 0,
-   "reject": 1,
-   "unverifiable": 1
+   "reject": 0,
+   "unverifiable": 2
   },
   "Gd": {
    "accept": 0,
@@ -51,14 +51,14 @@
   }
  },
  "goal_states": {
-  "G0": "refuted",
+  "G0": "unverifiable",
   "G_seeds": "supported",
   "Ga": "supported",
   "Gb": "unverifiable",
-  "Gc": "refuted",
+  "Gc": "unverifiable",
   "Gd": "unverifiable"
  },
- "top_goal_state": "refuted",
+ "top_goal_state": "unverifiable",
  "accepted": false,
  "coverage": {
   "total": 8,

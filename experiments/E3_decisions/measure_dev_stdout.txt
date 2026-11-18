@@ -1,0 +1,28 @@
+E3 development measurement
+seeds 3000-3299, B=2000, seed=20261117
+
+block length
+  L = 19  (median tau 9.28, multiple 2.0)
+  default in uncertainty.py = 30
+  per-basin tau percentiles (0/25/50/75/100): 1.0 / 4.8 / 9.3 / 14.3 / 162.2
+  basins whose 2*tau exceeds the pooled L: 146/300
+  a pooled L under-blocks those basins, so their intervals are
+  narrower than they should be, which biases toward committing.
+
+delta
+  rule: median paired bootstrap std of the top-two NSE difference
+        AMONG ELIGIBLE STRUCTURES, rounded to two decimals, then
+        raised above hybrid_margin if the rule returns less
+  basins with >=2 eligible structures: 136 of 300 measured
+  single-eligible basins (clause vacuous): 164
+  delta = 0.07   (rule gave 0.05; hybrid_margin = 0.05)
+  default in policy.py = 0.02
+  NOTE: the median rule returned a value at or below
+  hybrid_margin, which would make the identifiability clause
+  vacuous on the point estimates, so delta was raised. This is
+  a structural requirement, not a preference -- see DECISIONS D22.
+  paired-diff std percentiles (0/25/50/75/100): 0.0095 / 0.0289 / 0.0485 / 0.0680 / 0.2263
+  top-two point gap percentiles (0/10/25/50/75/90/100): 0.0506 / 0.0705 / 0.1111 / 0.1993 / 0.2860 / 0.3485 / 0.8920
+  basins whose top-two gap is below delta: 14/136 -- these are the basins
+  the margin alone will make unidentifiable.
+

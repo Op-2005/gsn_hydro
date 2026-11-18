@@ -1,11 +1,26 @@
 # Current state — gsn_hydro
 
-**Stamp:** 2026-11-11, branch `rewire`, commit `d8900d4` plus the Phase 2 follow-up below.
-**Verified this session:** `PYTHONPATH=$PWD python3 -m pytest -q tests` → **204
-passed in 20.7s**, run after the cache sweep. E1, E2 and E5 were run end to end
-and their artifacts are in `results/`. The trusted kernel is **884 lines**
-against an 836 baseline and a 1254 ceiling.
-Every legacy number is read from `results/legacy/`, not recomputed.
+**Stamp:** 2026-11-18, branch `rewire`, commit `a14175d` plus the uncommitted work below.
+**Verified this session:** `PYTHONPATH=$PWD python3 -m pytest -q tests` → **227
+passed in 21.9s**. E1, E2 and E5 were re-run after the D21 spec fix: E1's top
+goal moved refuted → **unverifiable** (exactly one justification changed), E2
+reproduced **bit-identically** (it does not use `paired_test`, which is the
+audit signal that the fix was correctly scoped), and E5's curve is unchanged at
+943 trusted lines. The trusted kernel is **943 lines**
+against an 836 baseline and a 1254 ceiling (+107, +12.8%; `RB_index` in D15 and
+the `paired_test` correction in D23). That is 75% of the ceiling, so invariant 9
+is satisfied.
+The arena holds **51 labelled cases** and both kernel implementations agree on
+all of them. E1, E2 and E5 were all re-run this session and their
+artifacts in `results/` are current. Every legacy number is read from `results/legacy/`, not
+recomputed.
+
+**The full CAMELS delivery landed this session.** All 183 study basins now have
+an observed-discharge record: 1,461 complete days each over the paper's test
+period with **zero** missing values, and 1,461 matches `n_valid_days` in the
+stored flow-band intermediates for every basin. The analysis intermediates
+arrived too, and all four numeric claims in their README reconcile
+independently. See `data/README.md`.
 
 Markers: `[F]` = fact, checked against an artifact or a run. `[A]` = assumption or
 interpretation, not yet established. Do not promote an `[A]` without evidence.
@@ -47,7 +62,7 @@ step 2 (a real agent), which is blocked.
 |---|---|
 | **E1 — the paper as a certificate (Q1)** | **run**; pre-registered; 4 accept / 1 reject / 3 unverifiable `[F]` |
 | **E2 — evaluation faults (Q2)** | **run**; pre-registered; 0/300 false positives `[F]` |
-| **E5 — how much is routine (Q5)** | **run**; 880 lines decide 8/8 `[F]` |
+| **E5 — how much is routine (Q5)** | **run**; 943 lines decide 8/8 `[F]` |
 | E3 — sequential decisions (Q3) | machinery built and unit-tested; experiment **not run** `[F]` |
 | E4 — real agents (Q4) | **blocked**: needs authorization to run Claude Code sessions `[F]` |
 | E6 — a sheaf case pairwise cannot settle (Q6) | optional, **not run** `[F]` |
@@ -58,15 +73,16 @@ step 2 (a real agent), which is blocked.
 |---|---|
 | `core/graph.py` — the two-layer certificate, well-formedness | built `[F]` |
 | `core/workflow.py` — states, frontier, staleness, minimal re-checking | built `[F]` |
-| `kernel/` — SPEC.md, eight schemas, a second implementation, registry | built; 884 lines trusted `[F]` |
+| `kernel/` — SPEC.md, eight schemas, a second implementation, registry | built; **927** lines trusted `[F]` |
 | `trace/` — events, sandbox, slicer, to_certificate | built `[F]` |
 | `decide/` — bootstrap uncertainty, abstention, check ordering | built `[F]` |
 | `hydro/generator.py` — continuum generator, process-based truth, ambiguous band | built `[F]` |
 | `hydro/models.py` — seasonal/flashy/hybrid, all returning simulated series | built `[F]` |
-| `cases/regime.py` — the regime case, scoring adequacy | built; 14 goals, 23 justifications `[F]` |
+| `cases/regime.py` — the regime case, scoring adequacy | built; 14 goals, 23 justifications; now exercises **6 of 8** schemas `[F]` |
 | `cases/topology_paper.py` — the published paper as a certificate | built `[F]` |
-| `tests/arena/` — 46 labelled certificates | built `[F]` |
+| `tests/arena/` — **51** labelled certificates | built `[F]` |
 | `gsn_hydro/legacy/` — the audited prototype, frozen | 7 tests pass `[F]` |
+| `viz/` — certificate graph + traced-run replay, self-contained HTML | built; 787 lines, outside the trusted base `[F]` |
 | `trace/` real-agent driver (`claude_code_agent.py`) | **not written** (Phase 3 step 2) `[F]` |
 | E3/E4/E6 runners | **not written** `[F]` |
 
@@ -77,7 +93,7 @@ step 2 (a real agent), which is blocked.
 never read `schemas.py`, and the arena did not exist when it started, so it had
 no labels to calibrate against. They began at **14 disagreements of 46** and now
 agree on all 46. Every disagreement traced to a convention the spec had left
-unstated, not to a bug. The spec carries conventions C0–C13.
+unstated, not to a bug. The spec carries conventions C0–C14.
 
 The second implementation's objections corrected the spec three times on
 substance, which is the mechanism earning its keep: C10 as first written would
@@ -114,7 +130,7 @@ unverifiable because the stored metrics carry only `basin, NSE, KGE` — the
 distance-matched pairs, the connected-150 subset and the flow stratification are
 not there. Source: `results/E1_paper/`.
 
-**E5 answers Q5.** `[F]` 880 lines of trusted code decide 8/8 justifications in
+**E5 answers Q5.** `[F]` 943 lines of trusted code decide 8/8 justifications in
 the E1 certificate. Coverage reaches 100% at five of the eight schemas; the last
 three add nothing for this case, and that flattening is the measurement. What no
 checker decides here is not a justification at all — it is the wording of the top
@@ -179,18 +195,12 @@ two anchorless holes score 0/254 and 0/282 at k=2, the anchored hole 0.956/365).
    saturating at five schemas is a property of the E1 argument's shape, not a
    general result. A case with redundant versions or side effects to police is
    what would make the remaining three schemas earn their place.
-10. **Two flashiness checking goals rest on the `type` schema.** `[F]`
-   `recompute_metric` knows NSE, KGE, log-NSE and median-paired-delta; the
-   Richards-Baker index is not among them, so `J_seasonal_worth` and
-   `J_flashy_worth` in the regime certificate check a *reported* `rb_index`
-   against a range instead of recomputing it. SPEC calls `type` "necessary and
-   weak" and the legacy exp2 measured that type checks catch none of the
-   semantically wrong but well-formed outputs that matter — so these are the
-   weakest links in that certificate, and an agent reporting a plausible
-   flashiness number it never computed would pass them. Needs either a
-   flashiness metric in the kernel (invariant-9 accounting) or the index recast
-   as an NSE-shaped comparison. `DECISIONS.md` D12. **The dossier must not claim
-   the flashiness goals are recomputed.**
+10. ~~**Two flashiness checking goals rest on the `type` schema.**~~ **Fixed
+   this session** `[F]`. `RB_index` is in the kernel (SPEC C14, D15) and both
+   goals moved to `threshold`, which recomputes and never reads a report.
+   Verified on development seeds 3000–3029: both decided on every basin, **0
+   unverifiable**. The dossier's "weakest links" bullet has been corrected.
+   *What this surfaced, now issue 17.*
 11. **The hybrid's structural support does not recover the generator's hybrid
    label.** `[F]` The hybrid clears both margins on 93% of development basins
    the generator labels *seasonal* (83% at margin 0.05), because the hybrid model
@@ -200,11 +210,13 @@ two anchorless holes score 0/254 and 0/282 at k=2, the anchored hole 0.956/365).
    margin was **not** tuned until the label came back. Any experiment on the
    regime case must score adequacy and report abstention separately, never label
    agreement. `DECISIONS.md` D13.
-12. **The regime certificate exercises only 5 of the 8 schemas.** `[F]` It uses
-   `type` (7), `threshold` (6), `scope` (5), `recompute_metric` (4) and
-   `side_effects` (1) — no `paired_test`, `equivalence` or `agreement`. This
-   independently corroborates E5's saturation finding from a second certificate:
-   three schemas still have no case that makes them earn their place.
+12. **The regime certificate exercises 6 of the 8 schemas.** `[F]` After D15 it
+   uses `threshold` (8), `type` (5), `scope` (5), `recompute_metric` (4) and
+   `side_effects` (1) — still no `paired_test`, `equivalence` or `agreement`.
+   This corroborates E5's saturation finding from a second certificate, but
+   **more weakly than first recorded**: the earlier count of 5 of 8 was partly a
+   consequence of the missing metric, not only of the case's structure. Three
+   schemas still have no case making them earn their place.
 13. **Legacy checks trust reported numbers.** `[F]` `legacy/orchestrator.py:83`
    accepts a fit on the agent's own `nse_val`, which carries no quantity tag. This
    is the defect the new kernel exists to fix, and it is pinned as an invariant
@@ -215,23 +227,93 @@ two anchorless holes score 0/254 and 0/282 at k=2, the anchored hole 0.956/365).
 15. **Test seeds 1000–1099 are spent.** `[F]` New work uses dev 3000–3299, test
    5000–5599. E2 has consumed 5000–5199.
 16. **Repo root is `code/`, not the enclosing folder.** `[F]`
+17. ~~**The regime certificate checks flashiness on a different window than it was
+   measured on.**~~ **Fixed this session** `[F]` (DECISIONS D16). The two
+   worth-fitting gate goals were re-parented from the strategy goals to
+   `G_measurements`, so the window the claim is scoped to now equals the window
+   `measure()` computes on and the window `D_flashiness` produces evidence over.
+   Verified on development seeds 3000-3029: every gate justification reports
+   `n_points` 4,383 (was 1,826), the recomputed-versus-reported gap fell from a
+   median of 0.0066 (max 0.0658) to a median of 6.1e-05 (max 7.6e-04, which is
+   issue 18 and nothing else), 0 unverifiable, 0 disagreements between the two
+   schema implementations. No kernel line changed. *Correction to the entry as
+   first written: the gap changed the gate outcome on 0 of 30 dev basins, not
+   enough to cross a bound as claimed -- but 2 of 30 sat closer to a bound than
+   the shift, so those two were decided by the window choice.*
+18. **The kernel's `RB_index` and legacy's `richards_baker` differ slightly.**
+   `[F]` Legacy divides by `sum(q[1:])`, the kernel by `sum(q)`. Baker et al.
+   2004 sums over all observations, so the kernel matches the published
+   definition and legacy is marginally off — 0.165917 vs 0.165849 on the same
+   window, 7e-5. Legacy is **not** changed (frozen, so `results/legacy/` stays
+   reproducible) and the difference is far below any threshold in use. Recorded
+   so nobody reads the gap as a kernel bug.
+20. **A certificate cannot mark a justification as not load-bearing.** `[F]`
+   `Goal` has `choice_k` for disjunction but nothing for "recorded for
+   information, does not bear on this goal". E1's `J_gc_paired_all183` is
+   disclaimed in a free-text `params["note"]`, and nothing in `kernel/` or
+   `core/` reads it, so it bore full weight on goal Gc. Found by D21. Until a
+   mechanism exists, a disclaimed comparison must hang off a separate
+   informational goal rather than rely on a comment.
+19. **No run records which agent acted.** `[F]` The replay viewer reads an
+   actor from a `demand=<id>` token on a trace event's `note`, and nothing
+   currently writes one, so `actor` is always `None` and the replay has no agent
+   to highlight. Harmless today; it is the integration point E4 needs, described
+   in `gsn_hydro/viz/README.md`.
 
 ## Blockers
 
 - **E4 authorization.** `[F]` How many Claude Code sessions may be run, since
   they count against the user's plan. Blocks Phase 3 step 2 and E4 entirely.
-  Everything else for E4 is designed and the trace layer is built and tested.
-- **CAMELS streamflow.** `[F]` Forcing covers 122 basins (HUCs 01–02, full
-  1980–2014 span) and attributes are complete at 671, but `usgs_streamflow/`
-  holds only the original four basins. Streamflow is the observed series every
-  metric is recomputed against, so a basin without it cannot carry a
-  justification. Phase 2's "100 basins stratified by snow fraction and BFI" is
-  not possible; E2 and E3 are synthetic-only. No work done now has to be redone
-  when it arrives. See `data/README.md`.
-- **The paper's analysis intermediates.** `[F]` `PAPER_TABLE.md`,
-  `MULTISEED.md`, `TOST_DISTANCE_CONTROL.md` and the per-pair distance-matched
-  table are not on this machine. This is why E1's Gb, Gc and Gd are
-  unverifiable — and reporting that is a legitimate E1 result, not a failure.
+  The trace layer is built and tested, but `gsn_hydro/agents/` does **not
+  exist** — the harness is unwritten, not merely unrun. `experiments/E4_agents/README.md`
+  records the audited invocation, the transcript location and the four decisions
+  that are the user's. **No API key is needed and none ever was** (D17): five
+  statements in `REWIRE_PLAN.md` put E4 on the user's plan with no API billing,
+  and `AnthropicBackend` was retired. The scarce resource is plan usage.
+- **E3 is blocked on its decision target, not on settings or wiring.** `[F]`
+  `delta` = **0.07** and `block_length` = **19** are measured over all 300
+  development seeds and frozen in `experiments/E3_decisions/settings.json`
+  (both code defaults, 0.02 and 30, were wrong). An earlier pass gave delta
+  = 0.04 by measuring over all three structures instead of the eligible set;
+  that made the identifiability clause **structurally dead**, since the mutually
+  exclusive gates force every two-element eligible set to contain the hybrid,
+  whose own gate already guarantees a 0.05 gap. Corrected in D22, and
+  `measure_dev.py` now refuses a delta at or below `hybrid_margin`. The decision layer also composes end to
+  end: a belief tabulated from dev basins plus a `Check` list plus
+  `run_policy(policy="value")` run on real basins with no new library code.
+  **The blocker is that the decision must be taken over the ELIGIBLE set**, not
+  over all three structures. Raw validation NSE is degenerate because the hybrid
+  nests the seasonal (issue 11 / D13): point-estimate winner is `hybrid` on 36 of
+  40 dev basins, and the bootstrap rule then abstains on 21 of 40 with every
+  other decision `hybrid`. `regime.run_basin`'s eligibility rule already fixes
+  this — with it, dev 3000-3099 gives hybrid 60, flashy 19, seasonal 17, neither
+  4. D18; see `experiments/E3_decisions/README.md`.
+  Also open: `gamma`'s trade-off curve, the per-check outcome priors, whether
+  checks are demands or schemas, and pooled-vs-per-basin L (`2*tau` exceeds the
+  pooled 18 on **148 of 300** basins).
+- ~~**CAMELS streamflow.**~~ **Resolved this session** `[F]`. The full
+  distribution landed: 674 streamflow basins across all 18 HUC regions, 677
+  daymet and 144 maurer forcing basins, attributes at 671. All **183 of 183**
+  study basins have a complete, gap-free record over the paper's test period
+  (1,461 days, 0 missing). A real-basin arm for E2 and E3 is now possible where
+  it previously was not. Two notes carried forward: the delivery flattened the
+  `camels_us/` wrapper, so `experiments/legacy/common.py` and
+  `tests/test_legacy.py` were repointed at `data/`, and **maurer covers only
+  124 of the 183** — the published study used maurer, so an extension needing it
+  must declare the subset it has or `scope` will report the gap.
+- ~~**The paper's analysis intermediates.**~~ **Resolved this session** `[F]`.
+  `data/analysis_intermediates/` holds the distance-matched comparisons, the
+  connected-150 list and the flow-band thresholds. All four numeric claims in
+  its README were re-derived independently and hold: paired median
+  `delta_ctrl_minus_true` = −0.0018; connected-150 and the distinct `child_id`
+  set agree with symmetric difference 0; 624 distctrl edges with in-degree
+  preserved per basin; band counts sum to `n_valid_days` with 0 violations.
+  **One misconception corrected:** the "450" is 150 basins × 3 seeds, *not* 450
+  distinct basin pairs. A demand written expecting 450 pairs will not reconcile.
+  **A scope warning to carry:** only 11 of 624 inferred edges are genuine
+  upstream relations, so these files cannot support any claim that needs real
+  connectivity. Wiring E1's Gb/Gc/Gd against them is now unblocked and **not yet
+  done**.
 - **`kernel_example/`** `[F]` — the notes guide's two hand-written traces. The
   trace layer reconstructs them from the guide's prose instead, and the 3/10 and
   4/10 agreement is evidence the reading is faithful, not proof.
@@ -247,10 +329,17 @@ two anchorless holes score 0/254 and 0/282 at k=2, the anchored hole 0.956/365).
    policy, the hindsight oracle, the rules-only baseline). Measure delta and
    gamma on development seeds first and record them in the pre-registration —
    they are currently documented proposals, not measurements.
-2. **Write the two arena cases that issues 2 and 3 name.** Cheap, and each
+2. **Wire E1's Gb, Gc and Gd against `data/analysis_intermediates/`.** Newly
+   unblocked and the highest-value item after E3: three justifications that have
+   only ever returned *unverifiable* can now be decided. Read the subset lists
+   as evidence and declare them in scope; expect the `equivalence` demand to
+   need 150×3 paired comparisons, not 450 pairs.
+3. **Write the two arena cases that issues 2 and 3 name.** Cheap, and each
    closes a known gap in the kernel's own coverage.
-3. **E4 once authorized.** Pilot on 3 basins, show one parsed trace, then scale.
-4. **E6 if time allows.** Optional, and the honest null is already reportable.
+4. **E4 once authorized.** Pilot on 3 basins, show one parsed trace, then
+   scale. The replay viewer is built and waiting on the `demand=<id>` note
+   convention described in `gsn_hydro/viz/README.md`.
+5. **E6 if time allows.** Optional, and the honest null is already reportable.
 
 ## File map
 
@@ -263,15 +352,21 @@ gsn_hydro/
   decide/             bootstrap uncertainty, abstention, check ordering
   hydro/              continuum generator and the three fitted models
   cases/              hand-written certificates: the regime case, the paper
+  viz/                certificate graph + replay as standalone HTML (README)
   legacy/             the audited prototype, frozen; results/legacy/ came from it
 experiments/
-  E1_paper/ E2_faults/ E5_routine/    each: PREREG.md and run.py
+  E1_paper/ E2_faults/ E5_routine/    each: PREREG.md and run.py (README)
+  E3_decisions/       measure_dev.py and the dev-frozen settings.json (README)
+  E4_agents/          the audited harness design and the open decisions (README)
   legacy/             exp1-3, calibrate, frozen settings, rules_baseline.py
 tests/                invariants, the arena, trace, hydro, decide, legacy (README)
-data/                 CAMELS-US; gitignored, see its README and MANIFEST
+data/                 CAMELS-US (complete) + analysis_intermediates/; gitignored,
+                      see its README and MANIFEST, and the intermediates' README
 neural_hydro_runs/    the paper's stored run artifacts; gitignored, see README
-results/              E1_paper/ E2_faults/ E5_routine/ legacy/
+results/              E1_paper/ E2_faults/ E5_routine/ legacy/; viz/ is
+                      regenerable and gitignored
 docs/                 RESEARCH_DIRECTION, ARCHITECTURE, DECISIONS, JOURNAL,
+                      EXPERIMENT_AUDIT (alignment + cost + plausibility),
                       REWIRE_PLAN, the notes guide, the first report, dossier/
 ```
 

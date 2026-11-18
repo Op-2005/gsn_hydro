@@ -26,7 +26,7 @@ The trusted base is then exactly
 
 $$\mathrm{TB} = \{c_\sigma : \sigma \in \Sigma\}\ \cup\ A\ \cup\ C\ \cup\ \{\text{the wording of } G_0\}.$$
 
-Every agent, tool call and model output lies outside it. **Measured here: 880
+Every agent, tool call and model output lies outside it. **Measured here: 943
 lines.**
 
 Why the layers are separated: justifications become the only place the two meet,
@@ -53,7 +53,7 @@ without reading its code — follows Lean's three mechanisms:
 |---|---|
 | typing rules written down (Carneiro 2019) | `kernel/SPEC.md`, one page |
 | independent kernels (nanoda, Lean4Lean) | `schemas.py` and `schemas_alt.py`, written from the spec alone |
-| the Kernel Arena | `tests/arena/`, 46 labelled certificates |
+| the Kernel Arena | `tests/arena/`, 51 labelled certificates |
 
 **Measured:** the two implementations disagreed on 14 of 46 cases initially.
 Every disagreement traced to a convention the specification had left unstated,

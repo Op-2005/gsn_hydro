@@ -38,6 +38,27 @@ def log_nse(sim: np.ndarray, obs: np.ndarray, offset: float = 0.01) -> float:
     return nse(np.log(np.maximum(sim, 0) + offset), np.log(np.maximum(obs, 0) + offset))
 
 
+def rb_index(q: np.ndarray) -> float:
+    """Richards-Baker flashiness index: sum |q_t - q_{t-1}| / sum q_t.
+
+    A property of ONE series, not a sim/obs comparison, so it is the only
+    metric here that `recompute_metric` reaches through its single-series
+    branch. Dimensionless and scale invariant: 0 for a constant series, and
+    larger the more day-to-day reversal the series carries.
+
+    NaN rather than a number when the index is undefined -- a non-positive sum
+    or fewer than two points -- so the schema reports *unverifiable* instead of
+    comparing against a value that does not mean anything.
+    """
+    q = np.asarray(q, dtype=float)
+    if len(q) < 2:
+        return float("nan")
+    total = float(np.sum(q))
+    if total <= 0.0:
+        return float("nan")
+    return float(np.sum(np.abs(np.diff(q)))) / total
+
+
 def median_paired_delta(a: Sequence[float], b: Sequence[float]) -> float:
     """Median of paired differences a - b."""
     return float(np.median(np.asarray(a, float) - np.asarray(b, float)))
@@ -45,16 +66,23 @@ def median_paired_delta(a: Sequence[float], b: Sequence[float]) -> float:
 
 METRICS = {"NSE": nse, "KGE": kge, "log_NSE": log_nse}
 
+#: Metrics that are a property of one series. `recompute_metric` resolves only
+#: the simulated series for these and never requires an observed one.
+SINGLE_SERIES_METRICS = {"RB_index": rb_index}
+
 
 def compute_metric(name: str, sim: np.ndarray, obs: np.ndarray,
                    context: dict[str, Any] | None = None) -> float:
     if name == "log_NSE":
         off = float((context or {}).get("log_offset", 0.01))
         return log_nse(sim, obs, off)
+    if name in SINGLE_SERIES_METRICS:
+        return SINGLE_SERIES_METRICS[name](sim)
     try:
         return METRICS[name](sim, obs)
     except KeyError:
-        raise KeyError(f"unknown metric {name!r}; known: {sorted(METRICS)}")
+        known = sorted(set(METRICS) | set(SINGLE_SERIES_METRICS))
+        raise KeyError(f"unknown metric {name!r}; known: {known}")
 
 
 # -------------------------------------------------------------- data access

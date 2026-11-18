@@ -193,6 +193,14 @@ quantity over basins by definition, so a justification naming it is treated as
 `per_basin` whether or not the flag is set. Every other metric requires
 `params.per_basin` explicitly.
 
+**C14. A single-series metric resolves `sim` only.** `RB_index` (Richards-Baker
+flashiness, `sum |q_t - q_{t-1}| / sum q_t`) is a property of one series rather
+than a comparison of two, so `recompute_metric` and `threshold` resolve the
+simulated series alone and never report `unverifiable` for a missing observed
+one. Every other metric requires both. The index is `unverifiable` when the
+series sums to zero or less, or has fewer than two points, because the ratio is
+undefined there; it is scale invariant, so no unit binding is required.
+
 **C9. A missing policy is not permission.** `side_effects` with no
 `context["allowed_writes"]` is `unverifiable`, never `accept`: a forgotten
 binding must not read as "anything goes". A recorded but **empty** write list is
@@ -288,10 +296,24 @@ t-test (`"t"`).
 
 - accept: p <= `context["alpha"]` (default 0.05) and the sign of the median
   difference matches `params.direction` (`"greater"`, `"less"`)
-- reject: p <= alpha with the opposite sign, or p > alpha when the
-  justification claims a significant difference
-- unverifiable: fewer than `params.min_pairs` (default 10) paired basins, or a
-  condition's values are missing
+- reject: p <= alpha with the **opposite** sign. A significant effect running
+  against the claimed direction is evidence against the claim.
+- unverifiable: fewer than `params.min_pairs` (default 10) paired basins; a
+  condition's values are missing; **or p > alpha**. Failing to reject the null
+  is the absence of evidence, not evidence against the claim, so it cannot be a
+  rejection without violating invariant 7. A non-significant result says this
+  evidence does not settle the claim either way, which is frequently a power
+  problem rather than a finding. To claim that two conditions are the same, use
+  the `equivalence` schema, which tests it directly.
+
+  This sentence previously read "reject: ... or p > alpha when the
+  justification claims a significant difference", and both implementations
+  followed it faithfully. That was a spec defect, not an implementation bug:
+  it propagated a refutation through `Workflow.goal_state`, which checks
+  REFUTED before UNVERIFIABLE, and refuted a top goal on the strength of a
+  comparison the certificate itself disclaimed. See `DECISIONS.md` D21, and
+  note that the `expect_null` branch below has always made this distinction
+  correctly, which is what exposed the asymmetry.
 
 ### `equivalence`
 

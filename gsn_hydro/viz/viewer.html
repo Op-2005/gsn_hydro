@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Certificate Viewer</title>
+<style>
+  :root{
+    --bg:#f7f7f6; --panel:#fff; --ink:#15171a; --muted:#5c6066; --line:#d9dadc;
+    --claim:#2f5fa8; --demand:#8a5a1a; --bridge:#5b4a8a;
+    --accept:#1c7a4a; --reject:#b02a2a; --unver:#8a7a1a;
+    --lit:#111; --shadow:0 1px 3px rgba(0,0,0,.09);
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#15171a; --panel:#1d2024; --ink:#e9eaec; --muted:#9aa0a8; --line:#33373d;
+      --claim:#7aa6e8; --demand:#d9a85a; --bridge:#a893d8;
+      --accept:#4fc98a; --reject:#f08a8a; --unver:#d8c45a; --lit:#fff;
+      --shadow:0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+  h1{margin:0;font-size:16px;font-weight:650;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:12px;margin-top:2px}
+  .wrap{display:grid;grid-template-columns:1fr 320px;gap:0;height:calc(100vh - 62px)}
+  @media (max-width:860px){.wrap{grid-template-columns:1fr;height:auto}}
+  #stage{position:relative;overflow:auto;padding:16px}
+  aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px 16px}
+  @media (max-width:860px){aside{border-left:0;border-top:1px solid var(--line)}}
+  svg{display:block}
+  .node rect{rx:6;ry:6;stroke-width:1.5;filter:drop-shadow(var(--shadow))}
+  .node text{font-size:11px;font-weight:600;pointer-events:none}
+  .node .stmt{font-weight:400;font-size:10px;fill:var(--muted)}
+  .node.goal rect{fill:color-mix(in srgb,var(--claim) 12%,var(--panel));stroke:var(--claim)}
+  .node.context rect{fill:color-mix(in srgb,var(--claim) 6%,var(--panel));stroke:var(--claim);stroke-dasharray:4 3}
+  .node.demand rect{fill:color-mix(in srgb,var(--demand) 12%,var(--panel));stroke:var(--demand)}
+  .node.assumption rect{fill:color-mix(in srgb,var(--demand) 6%,var(--panel));stroke:var(--demand);stroke-dasharray:4 3}
+  .node.evidence rect{fill:color-mix(in srgb,var(--demand) 9%,var(--panel));stroke:var(--demand)}
+  .node.justification rect{fill:color-mix(in srgb,var(--bridge) 12%,var(--panel));stroke:var(--bridge)}
+  .node.is_top rect{stroke-width:2.5}
+  .node.v-accept rect{stroke:var(--accept)}
+  .node.v-reject rect{stroke:var(--reject)}
+  .node.v-unverifiable rect{stroke:var(--unver);stroke-dasharray:5 3}
+  .node.dim{opacity:.28}
+  .node.lit rect{stroke:var(--lit);stroke-width:3}
+  .node.actor rect{stroke:var(--lit);stroke-width:3.5}
+  .node{cursor:pointer}
+  path.edge{fill:none;stroke:var(--line);stroke-width:1.4}
+  path.edge.bridge{stroke:var(--bridge);stroke-width:1.8}
+  path.edge.dim{opacity:.18}
+  path.edge.lit{stroke:var(--lit);stroke-width:2.4}
+  .bandlabel{font-size:10px;font-weight:700;letter-spacing:.08em;
+             text-transform:uppercase;fill:var(--muted)}
+  .band{fill:color-mix(in srgb,var(--ink) 3%,transparent);rx:8}
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+            padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+  button{font:inherit;padding:5px 11px;border:1px solid var(--line);border-radius:6px;
+         background:var(--panel);color:var(--ink);cursor:pointer}
+  button:hover{border-color:var(--muted)}
+  button[disabled]{opacity:.45;cursor:default}
+  input[type=range]{flex:1;min-width:140px;accent-color:var(--claim)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+  .frame{color:var(--muted);font-size:12px;min-width:92px}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);
+          padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;
+      vertical-align:baseline;border:1.5px solid}
+  h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+     margin:0 0 6px}
+  .card{border:1px solid var(--line);border-radius:7px;padding:10px;margin-bottom:10px}
+  .pill{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:9px;
+        border:1.5px solid;text-transform:uppercase;letter-spacing:.04em}
+  .pill.accept{color:var(--accept);border-color:var(--accept)}
+  .pill.reject{color:var(--reject);border-color:var(--reject)}
+  .pill.unverifiable{color:var(--unver);border-color:var(--unver)}
+  dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:11px}
+  dt{color:var(--muted)} dd{margin:0;word-break:break-word}
+  .empty{color:var(--muted);font-size:12px}
+  code{background:color-mix(in srgb,var(--ink) 7%,transparent);padding:1px 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Certificate Viewer</h1>
+  <div class="sub" id="sub">load a payload to begin</div>
+</header>
+
+<div class="controls">
+  <button id="play">▶ Play</button>
+  <button id="step">Step</button>
+  <button id="reset">Reset</button>
+  <input type="range" id="scrub" min="0" max="0" value="0">
+  <span class="frame" id="frame">no replay</span>
+  <button id="fit">Fit</button>
+</div>
+
+<div class="legend">
+  <span><i class="sw" style="border-color:var(--claim);background:color-mix(in srgb,var(--claim) 12%,transparent)"></i>claim layer</span>
+  <span><i class="sw" style="border-color:var(--demand);background:color-mix(in srgb,var(--demand) 12%,transparent)"></i>demand layer</span>
+  <span><i class="sw" style="border-color:var(--bridge);background:color-mix(in srgb,var(--bridge) 12%,transparent)"></i>justification (the only bridge)</span>
+  <span><i class="sw" style="border-color:var(--accept)"></i>accept</span>
+  <span><i class="sw" style="border-color:var(--reject)"></i>reject</span>
+  <span><i class="sw" style="border-color:var(--unver);border-style:dashed"></i>unverifiable</span>
+</div>
+
+<div class="wrap">
+  <div id="stage"><svg id="svg"></svg></div>
+  <aside id="panel"><p class="empty">Click a node for its statement, schema and the kernel's reason.</p></aside>
+</div>
+
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>
+(function(){
+  "use strict";
+  var NS="http://www.w3.org/2000/svg";
+  var raw=document.getElementById("payload").textContent.trim();
+  var data=null;
+  try{ if(raw && raw.charAt(0)==="{") data=JSON.parse(raw); }catch(e){}
+  if(!data){
+    document.getElementById("sub").textContent =
+      "No payload embedded. Generate one with gsn_hydro.viz.write_viewer().";
+    return;
+  }
+
+  var G=data.graph||{nodes:[],edges:[]}, V=data.verdicts||{}, R=data.replay||[];
+  var byId={}; G.nodes.forEach(function(n){ byId[n.id]=n; });
+
+  document.getElementById("title").textContent=data.title||"Certificate";
+  var counts={};
+  Object.keys(V).forEach(function(k){var s=V[k].status; counts[s]=(counts[s]||0)+1;});
+  var parts=Object.keys(counts).sort().map(function(k){return counts[k]+" "+k;});
+  document.getElementById("sub").textContent =
+    G.nodes.length+" nodes · "+G.edges.length+" edges"+
+    (parts.length?" · "+parts.join(", "):"")+
+    (R.length?" · "+R.length+" replay steps":" · no trace");
+
+  /* ---------------- layout: layered by kind, GSN reading order ------------- */
+  var BANDS=[
+    {kind:"context",      label:"context (claim layer)"},
+    {kind:"goal",         label:"goals (claim layer)"},
+    {kind:"justification",label:"justifications — the only bridge"},
+    {kind:"demand",       label:"demands (demand layer)"},
+    {kind:"assumption",   label:"assumptions (demand layer)"},
+    {kind:"evidence",     label:"evidence (demand layer)"}
+  ];
+  var NW=150, NH=46, GX=18, GY=74, PADX=18, PADY=34;
+
+  /* goals are ordered by depth from the top goal so the tree reads downward */
+  var depth={}; (function(){
+    var kids={};
+    (G.edges||[]).forEach(function(e){
+      if(e.kind==="supports"){ (kids[e.target]=kids[e.target]||[]).push(e.source); }
+    });
+    var q=[[G.top,0]], seen={};
+    while(q.length){
+      var it=q.shift(), id=it[0], d=it[1];
+      if(id==null||seen[id])continue; seen[id]=1; depth[id]=d;
+      (kids[id]||[]).forEach(function(c){ q.push([c,d+1]); });
+    }
+  })();
+
+  var rows=[], pos={};
+  BANDS.forEach(function(b){
+    var ns=G.nodes.filter(function(n){return n.kind===b.kind;});
+    if(b.kind==="goal") ns.sort(function(a,c){
+      return (depth[a.id]==null?99:depth[a.id])-(depth[c.id]==null?99:depth[c.id])
+             || a.id.localeCompare(c.id);
+    });
+    else ns.sort(function(a,c){return a.id.localeCompare(c.id);});
+    if(ns.length) rows.push({band:b,nodes:ns});
+  });
+
+  var maxPerRow=Math.max(1,Math.min(7,Math.ceil(Math.sqrt(G.nodes.length))+2));
+  var y=PADY, W=0;
+  rows.forEach(function(r){
+    r.y=y;
+    var lines=Math.ceil(r.nodes.length/maxPerRow);
+    r.nodes.forEach(function(n,i){
+      var li=Math.floor(i/maxPerRow), ci=i%maxPerRow;
+      var inLine=Math.min(maxPerRow, r.nodes.length-li*maxPerRow);
+      var lw=inLine*NW+(inLine-1)*GX;
+      pos[n.id]={x:PADX+ci*(NW+GX)+Math.max(0,(maxPerRow*NW+(maxPerRow-1)*GX-lw)/2),
+                 y:y+22+li*(NH+GY*0.42), w:NW, h:NH};
+      W=Math.max(W,pos[n.id].x+NW);
+    });
+    r.h=22+lines*(NH+GY*0.42);
+    y+=r.h+10;
+  });
+  var H=y+PADY, SW=W+PADX;
+
+  var svg=document.getElementById("svg");
+  svg.setAttribute("viewBox","0 0 "+SW+" "+H);
+  svg.setAttribute("width",SW); svg.setAttribute("height",H);
+
+  function el(t,a){var e=document.createElementNS(NS,t);
+    for(var k in a) if(a[k]!=null) e.setAttribute(k,a[k]); return e;}
+
+  /* bands */
+  rows.forEach(function(r){
+    svg.appendChild(el("rect",{class:"band",x:PADX-10,y:r.y,width:SW-2*PADX+20,height:r.h}));
+    var t=el("text",{class:"bandlabel",x:PADX-4,y:r.y+14}); t.textContent=r.band.label;
+    svg.appendChild(t);
+  });
+
+  /* edges */
+  var edgeEls=[];
+  (G.edges||[]).forEach(function(e){
+    var a=pos[e.source], b=pos[e.target]; if(!a||!b) return;
+    var x1=a.x+a.w/2, y1=a.y+a.h/2, x2=b.x+b.w/2, y2=b.y+b.h/2;
+    var my=(y1+y2)/2;
+    var d="M"+x1+","+y1+"C"+x1+","+my+" "+x2+","+my+" "+x2+","+y2;
+    var isBridge=(e.kind==="discharges"||e.kind==="justifies");
+    var p=el("path",{class:"edge"+(isBridge?" bridge":""),d:d});
+    p.__e=e; svg.appendChild(p); edgeEls.push(p);
+  });
+
+  /* nodes */
+  function wrap(s,n){ s=String(s||""); return s.length>n? s.slice(0,n-1)+"…" : s; }
+  var nodeEls={};
+  G.nodes.forEach(function(n){
+    var p=pos[n.id]; if(!p) return;
+    var v=V[n.id];
+    var cls="node "+n.kind+(n.is_top?" is_top":"")+(v?" v-"+v.status:"");
+    var g=el("g",{class:cls,transform:"translate("+p.x+","+p.y+")"});
+    g.appendChild(el("rect",{width:p.w,height:p.h}));
+    var t1=el("text",{x:8,y:17}); t1.textContent=wrap(n.label,22); g.appendChild(t1);
+    var second = n.kind==="justification" ? n.schema
+               : n.kind==="evidence" ? (n.path||"in memory")
+               : n.kind==="context" ? Object.keys(n.bindings||{}).join(" ")
+               : n.statement;
+    var t2=el("text",{class:"stmt",x:8,y:32}); t2.textContent=wrap(second,26); g.appendChild(t2);
+    if(v){
+      var t3=el("text",{class:"stmt",x:8,y:43});
+      t3.textContent=v.status.toUpperCase(); g.appendChild(t3);
+    }
+    g.addEventListener("click",function(){ select(n.id); });
+    svg.appendChild(g); nodeEls[n.id]=g;
+  });
+
+  /* ---------------- side panel ---------------- */
+  var panel=document.getElementById("panel");
+  function row(dl,k,v){
+    var dt=document.createElement("dt"); dt.textContent=k;
+    var dd=document.createElement("dd"); dd.textContent=v;
+    dl.appendChild(dt); dl.appendChild(dd);
+  }
+  function select(id){
+    var n=byId[id]; if(!n) return;
+    Object.keys(nodeEls).forEach(function(k){ nodeEls[k].classList.toggle("lit",k===id); });
+    panel.textContent="";
+    var card=document.createElement("div"); card.className="card";
+    var h=document.createElement("div"); h.className="mono";
+    h.style.fontWeight="700"; h.textContent=n.id; card.appendChild(h);
+    var kind=document.createElement("div"); kind.style.color="var(--muted)";
+    kind.style.fontSize="11px"; kind.textContent=n.kind+" · "+n.layer+" layer";
+    card.appendChild(kind);
+    if(n.statement){ var s=document.createElement("p"); s.style.margin="8px 0 0";
+      s.textContent=n.statement; card.appendChild(s); }
+    var v=V[id];
+    if(v){
+      var pill=document.createElement("span"); pill.className="pill "+v.status;
+      pill.textContent=v.status; pill.style.marginTop="8px";
+      pill.style.display="inline-block"; card.appendChild(pill);
+      var why=document.createElement("p"); why.style.margin="6px 0 0";
+      why.style.fontSize="12px"; why.textContent=v.reason; card.appendChild(why);
+      var keys=Object.keys(v.recomputed||{});
+      if(keys.length){
+        var dl=document.createElement("dl");
+        keys.forEach(function(k){
+          var val=v.recomputed[k];
+          row(dl,k,typeof val==="object"?JSON.stringify(val):String(val));
+        });
+        card.appendChild(dl);
+      }
+    }
+    var dl2=document.createElement("dl");
+    if(n.kind==="justification"){
+      row(dl2,"schema",n.schema); row(dl2,"demand",n.demand); row(dl2,"goal",n.goal);
+      if((n.evidence||[]).length) row(dl2,"evidence",n.evidence.join(", "));
+      Object.keys(n.params||{}).forEach(function(k){
+        row(dl2,"params."+k, typeof n.params[k]==="object"
+            ?JSON.stringify(n.params[k]):String(n.params[k]));
+      });
+    }
+    if(n.kind==="evidence"){
+      if(n.path) row(dl2,"path",n.path);
+      if(n.sha256) row(dl2,"sha256",n.sha256+"…");
+      Object.keys(n.scope||{}).forEach(function(k){
+        row(dl2,"scope."+k,JSON.stringify(n.scope[k]));});
+    }
+    if(n.kind==="context") Object.keys(n.bindings||{}).forEach(function(k){
+      row(dl2,k,JSON.stringify(n.bindings[k]));});
+    if(n.kind==="assumption"&&n.checked_by) row(dl2,"checked_by",n.checked_by);
+    if(n.kind==="demand"){
+      if((n.imports||[]).length) row(dl2,"imports",n.imports.join(", "));
+      if((n.produces||[]).length) row(dl2,"produces",n.produces.join(", "));
+    }
+    if(dl2.children.length) card.appendChild(dl2);
+    panel.appendChild(card);
+  }
+
+  /* ---------------- replay ---------------- */
+  var scrub=document.getElementById("scrub"), frameLab=document.getElementById("frame");
+  var playBtn=document.getElementById("play"), stepBtn=document.getElementById("step");
+  var timer=null, at=0;
+  if(!R.length){
+    [playBtn,stepBtn,scrub].forEach(function(b){b.disabled=true;});
+  } else {
+    scrub.max=R.length; scrub.value=0;
+  }
+
+  function clearReplay(){
+    Object.keys(nodeEls).forEach(function(k){
+      nodeEls[k].classList.remove("dim","actor","lit");});
+    edgeEls.forEach(function(p){p.classList.remove("dim","lit");});
+  }
+
+  function render(i){
+    at=i;
+    scrub.value=i;
+    if(!R.length){ frameLab.textContent="no replay"; return; }
+    if(i===0){
+      clearReplay(); frameLab.textContent="0 / "+R.length+" — start";
+      return;
+    }
+    var f=R[i-1];
+    frameLab.textContent=i+" / "+R.length+" — "+f.kind;
+    /* nodes touched so far: the acting demand, plus evidence it produced */
+    var live={};
+    for(var k=0;k<i;k++){
+      var fr=R[k];
+      if(fr.actor) live[fr.actor]=1;
+      (fr.writes||[]).forEach(function(w){ if(byId[w]) live[w]=1; });
+    }
+    Object.keys(nodeEls).forEach(function(id){
+      var g=nodeEls[id];
+      g.classList.toggle("dim", !live[id]);
+      g.classList.toggle("actor", f.actor===id);
+    });
+    edgeEls.forEach(function(p){
+      var e=p.__e;
+      p.classList.toggle("dim", !(live[e.source]&&live[e.target]));
+      p.classList.toggle("lit", f.actor!=null&&(e.source===f.actor||e.target===f.actor));
+    });
+    /* panel shows the step */
+    panel.textContent="";
+    var card=document.createElement("div"); card.className="card";
+    var h=document.createElement("div"); h.className="mono"; h.style.fontWeight="700";
+    h.textContent="step "+f.step+" · "+f.kind; card.appendChild(h);
+    var dl=document.createElement("dl");
+    row(dl,"effect",f.effect);
+    row(dl,"actor",f.actor||"—");
+    if((f.reads||[]).length) row(dl,"reads",f.reads.join(", "));
+    if((f.writes||[]).length) row(dl,"writes",f.writes.join(", "));
+    Object.keys(f.values||{}).forEach(function(k){
+      row(dl,"values."+k,String(f.values[k]));});
+    if(f.claim) row(dl,"claim",JSON.stringify(f.claim));
+    if(f.note) row(dl,"note",f.note);
+    card.appendChild(dl);
+    if(Object.keys(f.values||{}).length){
+      var warn=document.createElement("p");
+      warn.style.cssText="margin:8px 0 0;font-size:11px;color:var(--muted)";
+      warn.textContent="Reported values are the agent's own. Invariant 2 forbids "+
+        "any schema treating them as fact.";
+      card.appendChild(warn);
+    }
+    panel.appendChild(card);
+  }
+
+  function stop(){ if(timer){clearInterval(timer); timer=null; playBtn.textContent="▶ Play";} }
+  playBtn.addEventListener("click",function(){
+    if(timer){ stop(); return; }
+    if(at>=R.length) at=0;
+    playBtn.textContent="❙❙ Pause";
+    timer=setInterval(function(){
+      if(at>=R.length){ stop(); return; }
+      render(at+1);
+    },700);
+  });
+  stepBtn.addEventListener("click",function(){ stop(); if(at<R.length) render(at+1); });
+  document.getElementById("reset").addEventListener("click",function(){ stop(); render(0); });
+  scrub.addEventListener("input",function(){ stop(); render(Number(scrub.value)); });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="ArrowRight"&&at<R.length){stop();render(at+1);}
+    if(e.key==="ArrowLeft"&&at>0){stop();render(at-1);}
+    if(e.key===" "){e.preventDefault();playBtn.click();}
+  });
+  document.getElementById("fit").addEventListener("click",function(){
+    var st=document.getElementById("stage");
+    var s=Math.min(1,(st.clientWidth-32)/SW);
+    svg.setAttribute("width",SW*s); svg.setAttribute("height",H*s);
+  });
+
+  render(0);
+  if(G.top) select(G.top);
+})();
+</script>
+</body>
+</html>

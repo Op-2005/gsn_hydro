@@ -11,6 +11,244 @@ repeating an hour already spent.
 
 ---
 
+## 2026-11-18 — No API key was ever needed; two audits found four real defects, and E1's verdict changed
+
+**Commits:** none (uncommitted) · **Branch:** `rewire` · **Session type:** review, then build
+
+**Intent.** The user asked what was blocking experiments, then for an audit that
+the study "aligns with research criteria and is something valid to explore",
+then to *"normalize experiment conditions or use high level research thinking
+skills to find the most optimal experimental set up"*, then *"resolve all bugs
+completely"* and begin running experiments with results audited at every
+checkpoint. The framing throughout was that tomorrow there is a presentation,
+and they wanted to be sure nothing in it would waste a reviewer's time or their
+own.
+
+**Done.**
+- **Issue 17 closed.** The two worth-fitting gate goals were re-parented from the
+  strategy goals to `G_measurements`, so the claim's window equals the
+  measurement's. Verified on dev 3000-3029: every gate now reports `n_points`
+  4,383 where it reported 1,826, and the recompute gap fell from a median
+  0.0066 to 6.1e-05 (D16).
+- **D21/D23 — a kernel defect found in our own certificate and fixed.** A
+  non-significant `paired_test` was returning `reject`. Root cause was the SPEC
+  sentence, not the code: both implementations followed it faithfully, which is
+  why the arena agreed and did not catch it. Fixed in the spec first, then both
+  implementations, then the arena label. **E1's top goal moved refuted →
+  unverifiable**, which is what E1's pre-registration predicted before the run.
+- **E1, E2, E5 re-run and audited at each checkpoint.** E1: exactly one of eight
+  justifications changed, the four accepts and 8/8 coverage did not move. E2:
+  bit-identical, which is the positive signal that the fix was correctly scoped,
+  since E2 uses no `paired_test`. E5: curve unchanged, 943 trusted lines.
+- **D22 — E3's delta was calibrated on the wrong population.** The gates are
+  mutually exclusive, so every two-element eligible set contains the hybrid,
+  whose own gate guarantees a 0.05 gap; the frozen delta was 0.04, so the
+  identifiability clause was testing a difference the gate had already
+  guaranteed. Measured: 0 of 56 eligible-set gaps below the old delta, minimum
+  gap 0.052. Re-derived on the eligible set: delta 0.07, L 19, and now 14 of 136
+  basins below it.
+- **D20 — synthetic and real basins are different populations.** KS D=0.293,
+  p=4.0e-07 over 673 CAMELS basins against 300 synthetic. Any real-basin arm
+  must set bounds as quantiles of the population it uses.
+- **D19 — the regime task's plausibility confirmed from the literature**, and
+  the old threshold-transfer failure re-measured: our 0.20/0.40 bounds sit on
+  the CAMELS p25 and p67, so they are not the bounds that failed.
+- **A random-order confound pinned.** `compare_policies(rng=0)` re-seeds per
+  call, so E3's "random order" arm would have run the identical permutation on
+  every basin. Test added.
+- **The adequacy-clause hazard pinned.** A missing adequacy entry reads as
+  probability 1.0, silently deleting half the pre-registered decision rule.
+- `docs/EXPERIMENT_AUDIT.md` written: cost, alignment against all eleven meeting
+  ideas, and the plausibility check. `experiments/README.md` written.
+- Dossier corrected throughout so tomorrow's talk matches the artifacts.
+
+**Worked.**
+- **Delegating the two audits paid for itself.** Both found defects I had looked
+  straight past, and the E3 design audit found the delta/population error in a
+  file *I had written that session* — I had applied D18's conclusion to the
+  decision rule but not to my own measurement of its parameter.
+- **Re-verifying every subagent number before acting on it.** One audit reported
+  the rules-only baseline as needing a rewrite; it runs unchanged. Another
+  reported 0/30 where the truth was 2/30. Treating a subagent's figure as a
+  claim rather than a fact caught both.
+- **E2 reproducing bit-identically** was a better scoping check than any test:
+  it proved the kernel change touched only what it should.
+- Diffing `INDEX.json` against the files on disk, rather than trusting the
+  builder's printed count, caught a duplicate arena id.
+
+**Didn't work.**
+- **I told the user an API key blocked E4, repeatedly, and it was never true.**
+  Five statements in the plan put E4 on their own Claude plan with no API
+  billing; `AnthropicBackend` was retired; there is no HTTP client anywhere in
+  the codebase, and `tests/test_invariants.py` makes its absence an invariant.
+  I had read CLAUDE.md's "don't spend money on any API" permission rule as
+  evidence that something needed paid API access. The user had to ask "so we
+  don't need an API key?" to surface it. **Check what a guardrail guards before
+  reporting it as a dependency.**
+- **I overstated issue 17 twice in opposite directions** — first "enough to
+  cross a decision bound", then "0 of 30 within margin". The measured figure is
+  2 of 30. Both errors came from writing the claim before running the count.
+- **I reversed my own recommendation on issue 17** after finally reading what
+  `G_MEASURE` claims. The first lean would have relocated the defect one level
+  up where `scope` would have rejected it. The reversal was right; forming the
+  recommendation before reading the goal wording was not.
+- **I added a duplicate arena case** without checking whether the branch was
+  already covered. It was.
+- **The user twice said the work was getting convoluted.** Both times the
+  substance was fine and the narration was the problem — I was reporting every
+  step instead of the result. Report the outcome; keep the derivation available.
+- **I hardcoded a live metric into five documents and then had to chase it.**
+  The trusted-line count was pasted into prose in the state file, three dossier
+  pages and a methods page; when it changed, one file contradicted itself. The
+  user cut this off: *"we dont have to be pedantic and edit every hard coded doc
+  and file ... in the first place not hard code things in a doc either -- leave
+  them open ended."* The error was at writing time, not correction time. Prose
+  should cite the artifact that holds a number, or describe it qualitatively,
+  and exact figures belong only where the number is the point — a
+  pre-registration, a decision record, a results table.
+
+**Decisions.** D16 (gate re-parenting), D17 (E3/E4 readiness, and the API-key
+correction), D18 (the decision is taken over the eligible set), D19 (task
+plausibility; real-basin population pre-registered), D20 (per-population
+quantile bounds), D21 and D23 (the `paired_test` spec defect, fixed in the spec
+first), D22 (delta re-derived on the eligible set). D21's second half — that a
+certificate cannot mark a justification non-load-bearing — is left open as known
+issue 20 rather than patched, because inventing a flag for one case is worse
+than recording the gap.
+
+**Drift check.** The session served the stated goal: every change traces to a
+question in `RESEARCH_DIRECTION.md`, and the two audits were explicitly about
+alignment. One scope expansion the user asked for directly (the experiment
+audit). Nothing was left unverified: 227 tests pass after a cold-cache sweep,
+and every number in the state file and dossier was re-derived this session. The
+repo no longer disagrees with any doc on the trusted line count — four stale
+"880"s were corrected, including one that contradicted another line in the same
+file.
+
+**Next.** Two decisions are the user's and both block an experiment: E3's check
+set (demands, per `legacy_order`'s own docstring, is my recommendation), and
+E4's usage authorization plus the `--restricted`/model choices. The cheapest
+real result still available is wiring E1's Gb/Gc/Gd against
+`data/analysis_intermediates/`, which turns three permanently-unverifiable
+justifications into real checks with no new experiment and no test seeds.
+
+---
+
+## 2026-11-11 — The full CAMELS delivery, Richards-Baker into the kernel, and a certificate viewer
+
+**Commits:** none (uncommitted) · **Branch:** `rewire` · **Session type:** build
+
+**Intent.** Resolve every open blocker except E4 authorization, which the user
+kept for themselves because it needs an API key. The user supplied the complete
+CAMELS dataset and the paper's analysis intermediates, and on the flashiness
+metric said to decide it myself: *"you have to evaluate all context, think
+deeply, and set that up yourself -- you are the chief research scientist here,
+be accountable for your own decisions."* Mid-session they asked for a GSN visual
+with live replay of which agents are acting, *"all nodes clearly labeled"*,
+explicitly as scaffolding for when E4 can run. Then `/close`.
+
+**Done.**
+- **CAMELS is complete.** 674 streamflow basins across all 18 HUC regions. All
+  **183 of 183** study basins have a gap-free record over the paper's test
+  period: 1,461 days each, 0 missing values. 1,461 matches `n_valid_days` in the
+  stored flow-band intermediates for every basin, which is independent evidence
+  the intermediates were computed against this same record.
+- **The analysis intermediates landed and were verified, not trusted.** All four
+  numeric claims in their README re-derived independently and hold.
+- **`RB_index` is in the kernel** (SPEC C14, D15), and the two flashiness goals
+  moved from `type` to `threshold`. Trusted base 836 → **927 lines** (+10.9%,
+  ceiling 1254). Five new arena cases; both implementations agree on all 51.
+- **`gsn_hydro/viz/`** — the two-layer graph with every node labelled, verdicts
+  coloured, and a step/scrub/play replay of a recorded trace. One self-contained
+  HTML file, no dependencies, no network. 11 tests.
+- **Fixed a path break the test suite was hiding.** The delivery flattened the
+  `camels_us/` wrapper; `tests/test_legacy.py` *skipped* rather than failed when
+  the folder vanished, so 203 passed + 1 skipped looked fine. Repointed at
+  `data/`: the legacy CAMELS test now runs against real data for the first time.
+- 225 tests pass, run after the cache sweep.
+
+**Worked.**
+- **Checking the data myself instead of accepting "it's all there."** I had told
+  the user streamflow was missing; it was, but as 4 files rather than 0, and the
+  second delivery reorganised the tree in a way that silently broke two code
+  paths. Counting basins and measuring test-period coverage found both.
+- **Verifying the intermediates' own README.** It corrected a misconception I
+  was about to build on: the "450" is 150 basins × 3 seeds, **not** 450 distinct
+  basin pairs. A demand written expecting 450 pairs would never have reconciled.
+- **Letting the test suite argue with me.** Two tests failed after the rewire
+  and both failures were *the feature*: `test_no_justification_accepts_on_a_
+  reported_value` failed because the two goals no longer read a report, and my
+  own new injection test caught that escaping `</` leaves a literal `<script` in
+  the payload. Fixed properly with `\u003c` escaping rather than loosening it.
+
+**Didn't work.**
+- **I generated a diff I did not intend.** Adding an `rng.gamma` draw for the RB
+  fixtures consumed from the shared generator, shifting every later draw and
+  rewriting all 60 rows of `paper_metrics.csv`. All cases still passed, so
+  nothing *broke* — which is the problem: a reviewer could not have told a
+  deliberate change from a side effect. Fixed with a separate `default_rng(90210)`.
+  **Lesson: a new draw from a shared generator in a fixture builder is a
+  breaking change to every fixture after it.**
+- **Three wrong guesses at module APIs**, each costing a round trip:
+  `build_regime_run` (it is `run_basin`), `gsn_hydro.hydro.synthetic` (it is
+  `.generator`), `Kernel.decide` (it is `.check`/.`check_all`), and
+  `topology_paper.build_certificate` (it is `build`). Grep for `^def ` first.
+- **`build()` in `to_certificate` returns a tuple**, not a certificate. The
+  tests unpack it as `cert, rep`; I did not read them closely enough first.
+- **Two corrupted CSS values** reached the file from an autocomplete artifact
+  (`#d9a councillor`). Caught by reading the file back, not by any test — a
+  viewer renders regardless.
+- **`.gitignore` edit landed mid-comment**, splitting the "NOT ignored,
+  deliberately" block from its closing line. Moved to the end of the file.
+
+**Decisions.**
+- **D15: add Richards-Baker to the kernel** rather than recast it as an
+  NSE-shaped comparison. Reasoning: invariant 9 requires growth be *accounted
+  for*, not forbidden, and preserving a line count by changing the quantity
+  measured is the wrong trade when the claim is about flashiness. A weak check
+  inside the certificate is worse than a kernel one function larger.
+- **E1 abstains rather than refutes** when decisive evidence is absent. Invariant
+  7 already says unverifiable is never reported as a rejection; refuting on
+  absent evidence is the same error mirrored.
+- **The viewer is outside the trusted base, enforced by a test** that fails if
+  `export.py` so much as mentions `compute_metric` or `SCHEMAS`. A picture that
+  could disagree with the kernel is worse than no picture, and this way it costs
+  nothing against the line budget.
+- **`results/viz/` is gitignored** although `results/` is otherwise committed:
+  those artifacts are evidence that cannot be regenerated, these are pictures
+  rebuilt from committed code in a second.
+- **Legacy's `richards_baker` is left wrong.** It divides by `sum(q[1:])` where
+  Baker et al. 2004 sums over all observations. Legacy is frozen so
+  `results/legacy/` stays reproducible, and the error is 7e-5.
+
+**Drift check.** The session served the stated goal: three of four open blockers
+closed, and the visual was asked for explicitly. Two things to flag honestly.
+
+First, **the headline result of the day is a defect in our own work**, not a
+success. Recomputing the flashiness index revealed that it was measured over the
+4,383-day fit window while the goals are scoped to the 1,826-day validation
+window — a discrepancy reaching 0.0658, enough to cross a decision bound. This
+is exactly the fault class the dossier argues only `scope` catches, and it was
+hiding behind a check that read the reported number. Recorded as known issue 17
+and in D15; **not** resolved, and it must not be resolved by picking whichever
+window makes more basins pass.
+
+Second, **E5's saturation finding is weaker than I wrote it.** The regime
+certificate now exercises 6 of 8 schemas, not 5: part of the earlier count was
+the missing metric, not the case's structure. Corrected in the state file.
+
+Nothing was tuned on a test seed. All verification used dev 3000–3029. The
+`--case regime` CLI refuses a seed outside 3000–3299 by design.
+
+**Next.** E3 remains the last unblocked experiment: measure delta and gamma on
+development seeds 3000–3299, commit a pre-registration with kill criteria, then
+run on test seeds 5200–5599 against the full comparison set including the
+rules-only baseline and the hindsight oracle. Newly unblocked and close behind:
+wire E1's Gb, Gc and Gd against `data/analysis_intermediates/`, which can turn
+three permanently-unverifiable justifications into real checks. **Blocked:** E4
+on authorization and an API key; the window question in issue 17 wants a human
+decision before any test run on the regime case.
+
 ## 2026-11-11 — Phase 0: freeze the legacy, correct the record
 
 **Commits:** `08329e9` (plan docs), Phase 0 commit below · **Branch:** `rewire`

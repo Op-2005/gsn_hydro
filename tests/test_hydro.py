@@ -527,11 +527,23 @@ def test_no_justification_accepts_on_a_reported_value():
     reads_record = {j.id for j in cert.justifications.values() if j.schema == "type"}
     assert reads_record == {
         "J_wb_type", "J_flash_type", "J_seas_type", "J_neither",
-        "J_signature_tol", "J_seasonal_worth", "J_flashy_worth"}, sorted(reads_record)
+        "J_signature_tol"}, sorted(reads_record)
+    # J_seasonal_worth and J_flashy_worth were in the set above through Phase 2,
+    # because no schema could recompute the Richards-Baker index. RB_index in
+    # the kernel (SPEC C14, D15) moved them to `threshold`, so the two
+    # flashiness goals are now recomputed rather than read.
+    for jid in ("J_seasonal_worth", "J_flashy_worth"):
+        j = cert.justifications[jid]
+        assert j.schema == "threshold", jid
+        assert j.params["metric"] == "RB_index", jid
     for j in cert.justifications.values():
         if j.schema == "threshold":
-            assert "sim" in j.params and "obs" in j.params, j.id
-            assert j.params["metric"] in ("NSE", "KGE", "log_NSE"), j.id
+            assert j.params["metric"] in ("NSE", "KGE", "log_NSE", "RB_index"), j.id
+            # A single-series metric resolves `sim` only (C14); every other
+            # threshold metric needs both series.
+            assert "sim" in j.params, j.id
+            if j.params["metric"] != "RB_index":
+                assert "obs" in j.params, j.id
 
 
 # ------------------------------------------------- one basin, end to end

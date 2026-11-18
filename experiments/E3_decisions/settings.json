@@ -1,0 +1,43 @@
+{
+  "written_by": "experiments/E3_decisions/measure_dev.py",
+  "dev_seeds": [
+    3000,
+    3299
+  ],
+  "n_resamples": 2000,
+  "seed": 20261117,
+  "block_length": 19,
+  "block_length_rule": "2 * median initial-positive-sequence tau, clipped to [5, 120]",
+  "block_length_detail": {
+    "median_tau": 9.2849284035667,
+    "tau_p0": 1.0,
+    "tau_p25": 4.76379475250979,
+    "tau_p50": 9.2849284035667,
+    "tau_p75": 14.29879899327294,
+    "tau_p100": 162.20259766484176,
+    "n_series": 300
+  },
+  "delta": 0.07,
+  "delta_raw_from_rule": 0.05,
+  "hybrid_margin": 0.05,
+  "delta_rule": "median paired bootstrap std of the top-two NSE difference AMONG ELIGIBLE STRUCTURES, rounded to 2 decimals, raised above hybrid_margin if needed",
+  "delta_detail": {
+    "std_p50": 0.04847750087650814,
+    "std_p25": 0.02893541129695442,
+    "std_p75": 0.06803026934060837,
+    "n_basins": 136,
+    "gap_p25": 0.11112685244980147,
+    "gap_p50": 0.1992999900967664
+  },
+  "gamma_grid": [
+    0.02,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "gamma": null,
+  "gamma_note": "chosen in PREREG.md from the trade-off curve; the curve needs the belief/check wiring and is not measured here yet",
+  "n_basins_measured": 136,
+  "n_single_eligible": 164,
+  "n_two_eligible": 136
+}

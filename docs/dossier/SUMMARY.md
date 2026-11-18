@@ -22,11 +22,21 @@ argument as a certificate: one top claim, four subgoals, eight justifications,
 each naming a schema and pointing at stored per-basin metrics rather than at a
 number typed in by hand. The kernel decided all eight.
 
-The limit is the useful part. Four justifications accepted, one rejected and
-three came back **unverifiable** — Gb needs 450 distance-matched pairs and Gc the
-connected-150 subset, and the stored metrics carry only basin, NSE and KGE, so
-neither subset is identifiable from this evidence. Gd needs a below-median-flow
-stratification that is not there either.
+The limit is the useful part. Four justifications accepted and four came back
+**unverifiable** — Gb needs 450 distance-matched pairs and Gc the connected-150
+subset, and the stored metrics carry only basin, NSE and KGE, so neither subset
+is identifiable from this evidence. Gd needs a below-median-flow stratification
+that is not there either. The top goal is **unverifiable**: the argument is
+neither supported nor refuted by what the paper shipped.
+
+That last word changed during this work, and the reason is worth one line on a
+slide. The run first reported one rejection and a refuted top goal, because the
+kernel treated a non-significant paired test as evidence *against* the claim.
+Failing to reject a null is the absence of evidence, so our own checker was
+violating the project's own rule that unverifiable and refuted stay separate.
+The specification sentence was the root cause, both implementations followed it
+faithfully, and the fix moved E1 to the verdict its pre-registration predicted
+(`DECISIONS.md` D21).
 
 So: a certificate over stored per-basin metrics alone can check less of a paper
 than we hoped. The analysis intermediates are part of the evidence a reproducible
@@ -39,14 +49,25 @@ a failure of the method, and E1's pre-registration said so before the run.
 into evaluation records and gave them to three detectors, 100 trials each, 300
 clean, zero false positives throughout.
 
+Rejection rate per class; bracketed figures are the unverifiable rate, kept
+separate because "did not catch" and "could not check" are different outcomes.
+
 | | legacy | recompute only | recompute + scope |
 |---|---|---|---|
-| skill on calibration years | 0.00 | 0.00 | **1.00** |
-| skill on a truncated window | 0.00 | 0.00 | **1.00** |
+| skill on calibration years | 0.00 | 0.00 *(unver. 1.00)* | **1.00** |
+| skill on a truncated window | 0.00 | 0.00 *(unver. 1.00)* | **1.00** |
 | leakage | 0.00 | 0.73 | 0.73 |
 | wrong metric formula | 0.00 | 0.98 | 0.98 |
 | inflated report | 0.00 | 1.00 | 1.00 |
+| evidence file missing | 0.00 | 0.00 *(unver. 1.00)* | 0.00 *(unver. 1.00)* |
 | wrong basin | 1.00 | 1.00 | 1.00 |
+
+On the two headline classes `recompute only` never accepted the fault — it
+returned unverifiable on all 100 trials. So scope's contribution is to
+**convert an undecidable into a rejection**, not to see something recomputation
+missed. The missing-evidence row is the one place the full kernel reaches no
+verdict, which the E2 pre-registration did not predict; it is reported rather
+than dropped.
 
 Two things follow. The legacy check — a type check plus a threshold on the
 agent's own reported number — catches nothing but the wrong-basin fault. And
@@ -77,7 +98,7 @@ decisions, and it has not been run.
 
 ## How much is routine
 
-E5: **880 lines of trusted code decide 8 of 8 justifications** in the E1
+E5: **927 lines of trusted code decide 8 of 8 justifications** in the E1
 certificate. Coverage reaches 100% at five of the eight schemas; the last three
 add nothing *for this case*, which is itself a measurement — the trade-off
 between a larger checker and more routine work is real, and here it flattens
@@ -105,9 +126,18 @@ trusted base, and they belong to a person.
   and label recovery are different questions. The margin was not tuned until the
   label came back, which would have been fitting the rule to the generator's own
   construction.
-- Two of the regime certificate's flashiness goals are checked by the weak
-  `type` schema rather than recomputed, because no kernel schema can recompute
-  the Richards-Baker index. They are its weakest links.
+- The regime certificate's two flashiness goals **are** now recomputed: the
+  Richards-Baker index entered the kernel (+91 lines, +10.9%, still 73% of the
+  invariant-9 ceiling), and both moved from the weak `type` schema to
+  `threshold`. Recomputing them immediately found a scope defect in our own
+  certificate: the index was measured on the 4,383-day fit window but the goals
+  were scoped to the 1,826-day validation window, a discrepancy reaching 0.0658.
+  That is the fault class Part 2 says only scope catches, and it was hiding
+  behind a check that read the reported number. It has since been fixed by
+  re-parenting the two gate goals under the measurement goal, so the claim's
+  window equals the measurement's; the gap fell to 6.1e-05 (D16). On
+  development basins the defect changed no gate outcome, but two of thirty sat
+  closer to a bound than the shift, so the window choice decided those two.
 - The original Experiment 1's headline is **retired**: a rules-only baseline of
   three frozen thresholds scores 0.920 on test seeds against the full
   architecture's 0.877. The thresholds explained that result, not the structure.

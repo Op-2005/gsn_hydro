@@ -4,14 +4,14 @@ The only component allowed to accept a justification (invariant 1). Everything
 an agent does lies outside it. Keep it small and readable: a reader should be
 able to check the checker.
 
-**884 lines of trusted code** (`schemas.py`, `metrics.py`, `agreement.py`,
+**927 lines of trusted code** (`schemas.py`, `metrics.py`, `agreement.py`,
 `registry.py`), measured against an 836-line Phase 1 baseline and a 1254-line
 ceiling. `tests/test_invariants.py::test_the_kernel_stays_small` fails if it
 grows past that without an entry in `docs/DECISIONS.md`.
 
 | file | what it is |
 |---|---|
-| `SPEC.md` | **read this first.** The page a reader reads instead of the code: what each of the eight schemas accepts, in plain language, plus conventions C0–C13. |
+| `SPEC.md` | **read this first.** The page a reader reads instead of the code: what each of the eight schemas accepts, in plain language, plus conventions C0–C14. |
 | `schemas.py` | implementation A of the eight schemas. Each a pure function `check(justification, certificate, data) -> Verdict`. |
 | `schemas_alt.py` | implementation B, written from `SPEC.md` alone by an agent that never read `schemas.py`. **Not trusted base** — it is a verification artifact whose job is to disagree. |
 | `metrics.py` | NSE, KGE, log-NSE, and `DataAccess` (read-only data, paths confined to a root). Shared by both implementations so a disagreement is about the *rule*, never about arithmetic. |

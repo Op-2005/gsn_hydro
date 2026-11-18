@@ -16,8 +16,8 @@ verdicts by justification
       recomputed: {'p_value': 0.0, 'median_difference': 0.04002, 'n_pairs': 183}
   J_gb_scope       Gb       scope             UNVERIFIABLE 
       E_L_selfQ_knn2_s11: scope does not state 'n_paired_comparisons', so it cannot be confirmed; E_L_selfQ_upQ_s11: scope doe
-  J_gc_paired_all183 Gc       paired_test       REJECT       
-      p=0.19 > 0.05: no significant difference to support the claim
+  J_gc_paired_all183 Gc       paired_test       UNVERIFIABLE 
+      p=0.19 > 0.05: this evidence cannot settle the claim (median -0.0029, n=183). Absence of a detectable difference is not 
       recomputed: {'p_value': 0.19305, 'median_difference': -0.00286, 'n_pairs': 183}
   J_gc_scope       Gc       scope             UNVERIFIABLE 
       E_L_selfQ_knn2_s11: scope does not state 'basin_subset', so it cannot be confirmed; E_L_selfQ_upQ_s11: scope does not st
@@ -28,7 +28,7 @@ verdicts by justification
       evidence covers seeds
 
 ========================================================================
-PRIMARY METRIC  accept=4  reject=1  unverifiable=3
+PRIMARY METRIC  accept=4  reject=0  unverifiable=4
 
 by subgoal
 ------------------------------------------------------------------------
@@ -38,12 +38,12 @@ by subgoal
            -> supported
   Gb       at matched distance, an upstream neighbour and a non-u   a=0 r=0 u=1
            -> unverifiable
-  Gc       the two nearest gauges outperform the inferred network   a=0 r=1 u=1
-           -> refuted
+  Gc       the two nearest gauges outperform the inferred network   a=0 r=0 u=2
+           -> unverifiable
   Gd       the reliable gain is concentrated below median flow, a   a=0 r=0 u=1
            -> unverifiable
 
-top goal G0: REFUTED
+top goal G0: UNVERIFIABLE
 certificate accepted: False
 
 SECONDARY  kernel decided 8/8 justifications (100%) - the Q5 coverage point for this case
@@ -51,6 +51,6 @@ SECONDARY  kernel decided 8/8 justifications (100%) - the Q5 coverage point for 
 TABLE: every justification that did not accept
 ------------------------------------------------------------------------
   J_gb_scope       unverifiable  E_L_selfQ_knn2_s11: scope does not state 'n_paired_comparisons', so it cannot be confirmed; E_L
-  J_gc_paired_all183 reject        p=0.19 > 0.05: no significant difference to support the claim
+  J_gc_paired_all183 unverifiable  p=0.19 > 0.05: this evidence cannot settle the claim (median -0.0029, n=183). Absence of a dete
   J_gc_scope       unverifiable  E_L_selfQ_knn2_s11: scope does not state 'basin_subset', so it cannot be confirmed; E_L_selfQ_u
   J_gd_lowflow     unverifiable  no evidence reports 'nse' to compare against

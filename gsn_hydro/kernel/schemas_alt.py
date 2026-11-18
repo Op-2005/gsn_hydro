@@ -38,7 +38,7 @@ from typing import Any, Callable
 import numpy as np
 
 from .agreement import gluing
-from .metrics import DataAccess, compute_metric
+from .metrics import SINGLE_SERIES_METRICS, DataAccess, compute_metric
 from .schemas import Status, Verdict
 
 # --------------------------------------------------------------- shorthands
@@ -661,8 +661,28 @@ def _recompute_quantity(just, cert, data: DataAccess,
         return metric, value, extra
 
     # C13 routes `median_paired_delta` above, so anything reaching here is a
-    # series metric needing sim and obs.
+    # series metric. A single-series metric (RB_index, C14) is a property of one
+    # series: resolve `sim` only, because there is no observed counterpart that
+    # could be missing and requiring one would report unverifiable for a reason
+    # that has nothing to do with the evidence.
     sim_key, obs_key = _series_keys(just, ev)
+    if metric in SINGLE_SERIES_METRICS:
+        one = data.series(sim_key)
+        if one is None:
+            raise _Unobtainable(f"series {sim_key!r} is missing")
+        one = np.asarray(one, float).ravel()
+        one = _restrict(one, context, ev)
+        one = one[np.isfinite(one)]
+        if one.size < min_points:
+            raise _Unobtainable(
+                f"the restriction leaves {one.size} point(s); params.min_points "
+                f"is {min_points}")
+        value = compute_metric(metric, one, one, context)
+        if not np.isfinite(value):
+            raise _Unobtainable(f"{metric} recomputed to {value} (undefined)")
+        extra["n_points"] = int(one.size)
+        return metric, float(value), extra
+
     sim, obs = data.series(sim_key), data.series(obs_key)
     if sim is None:
         raise _Unobtainable(f"simulated series {sim_key!r} is missing")
@@ -1048,11 +1068,16 @@ def check_paired_test(just, cert, data: DataAccess) -> Verdict:
     sign = 0.0 if median == 0.0 else (1.0 if median > 0 else -1.0)
 
     if p > alpha:
-        # The justification claims a significant difference and there is none.
-        return _reject(
+        # SPEC.md: p > alpha is UNVERIFIABLE, not a rejection. Failing to
+        # reject the null is the absence of evidence, and invariant 7 keeps
+        # that separate from a refuted claim. The spec sentence formerly said
+        # "reject" here and both implementations followed it; it was corrected
+        # as a spec defect (DECISIONS D21), not as an implementation bug.
+        return _unver(
             f"paired_test: {test} p = {p:.4g} > alpha {alpha:.4g} over "
-            f"{len(a)} pairs; the claimed {direction} difference is not "
-            "significant", **rec)
+            f"{len(a)} pairs, so this evidence does not settle the claimed "
+            f"{direction} difference either way (median {median:.6g}); to "
+            "claim sameness use the equivalence schema", **rec)
     if sign == wanted:
         return _accept(
             f"paired_test: {test} p = {p:.4g} <= alpha {alpha:.4g} and the "

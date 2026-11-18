@@ -581,3 +581,83 @@ def test_unknown_policy_is_refused():
     outcomes = {c.name: True for c in CHECKS}
     with pytest.raises(ValueError, match="unknown policy"):
         P.run_policy(CHECKS, outcomes, belief, policy="greedy-lookahead")
+
+
+def test_missing_adequacy_silently_deletes_the_second_clause_of_the_rule():
+    """The permissive adequacy default is a documented hazard, pinned here.
+
+    Appendix A's rule has two conjuncts: separation by delta, AND
+    P(adequate) >= 1 - gamma. `decide_with_abstention` treats a strategy with
+    no adequacy entry as probability 1.0 (policy.py, `adq.get(best, 1.0)`).
+    That is the documented permissive reading, not a bug -- but it means an
+    experiment that forgets to pass adequacy probabilities silently runs a
+    DIFFERENT rule than the one it pre-registered, with no error raised.
+
+    This test fails if that behaviour ever changes, and exists so that E3's
+    runner cannot omit adequacy without a test pinning what omission costs.
+    """
+    rng = np.random.default_rng(4242)
+    # A clearly separated winner, so the identifiability clause always passes.
+    dists = {
+        "winner": rng.normal(0.80, 0.01, 4000),
+        "loser": rng.normal(0.40, 0.01, 4000),
+    }
+
+    # Omitting adequacy commits.
+    omitted = P.decide_with_abstention(dists, delta=0.02, gamma=0.10)
+    assert omitted.committed is True
+    assert omitted.choice == "winner"
+    assert omitted.adequacy == {"winner": 1.0}, (
+        "omitting adequacy must read as 1.0; if this changed, E3's "
+        "pre-registered rule changed with it")
+
+    # Supplying a failing adequacy probability for the SAME distributions
+    # abstains instead -- so the two runs differ only in whether the second
+    # clause was supplied at all.
+    supplied = P.decide_with_abstention(
+        dists, adequacy={"winner": 0.50}, delta=0.02, gamma=0.10)
+    assert supplied.committed is False
+    assert supplied.choice == P.NOT_IDENTIFIABLE
+    assert "adequacy" in supplied.reason.lower()
+
+    # And a passing adequacy probability commits, so abstention above was
+    # caused by the adequacy value and not by supplying the argument.
+    passing = P.decide_with_abstention(
+        dists, adequacy={"winner": 0.99}, delta=0.02, gamma=0.10)
+    assert passing.committed is True
+
+
+def test_random_order_must_be_given_a_shared_generator_across_basins():
+    """`compare_policies(rng=0)` re-seeds per call: a confound, pinned here.
+
+    E3 compares check ORDERINGS, so the random-order arm has to actually
+    vary across basins. Passing an int (or relying on the default `rng=0`)
+    constructs a fresh `default_rng(0)` inside every call, which makes the
+    "random" arm run the IDENTICAL permutation on every basin -- a second
+    fixed order wearing a random label, which would silently invalidate one
+    of E3's six comparisons.
+
+    The fix is to thread ONE generator across basins. This test fails if the
+    re-seeding behaviour changes, so E3's runner can rely on it.
+    """
+    checks = [P.Check(n) for n in ("a", "b", "c")]
+
+    def belief(results):
+        return ("X", 1.0 if len(results) == 3 else 0.4)
+
+    truth = {"a": True, "b": True, "c": True}
+
+    # An int seed re-seeds every call: every basin gets the same order.
+    reseeded = {tuple(P.compare_policies(checks, truth, belief, rng=0)["random"].order)
+                for _ in range(8)}
+    assert len(reseeded) == 1, (
+        "an int rng must re-seed per call; if this changed, E3's runner no "
+        "longer needs to thread a generator and this test should be updated")
+
+    # One shared generator varies, which is what E3 must use.
+    shared = np.random.default_rng(12345)
+    varied = {tuple(P.compare_policies(checks, truth, belief, rng=shared)["random"].order)
+              for _ in range(24)}
+    assert len(varied) > 1, (
+        "a shared generator must produce more than one ordering across "
+        "basins, or the random-order arm is not random")

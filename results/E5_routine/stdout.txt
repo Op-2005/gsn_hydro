@@ -25,8 +25,8 @@ The judgment nodes at full coverage are the intervention points.
 
 TRUSTED CODE, for the other half of the trade-off
 ------------------------------------------------------------------------
-  schemas.py         550 lines
-  metrics.py         149 lines
+  schemas.py         585 lines
+  metrics.py         177 lines
   agreement.py        97 lines
   registry.py         84 lines
-  TOTAL              880 lines decide 8/8 justifications
+  TOTAL              943 lines decide 8/8 justifications

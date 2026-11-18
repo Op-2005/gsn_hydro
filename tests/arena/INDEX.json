@@ -1,18 +1,18 @@
 {
- "n": 46,
+ "n": 51,
  "by_verdict": {
-  "accept": 13,
-  "reject": 18,
-  "unverifiable": 15
+  "accept": 14,
+  "reject": 19,
+  "unverifiable": 18
  },
  "by_schema": {
   "agreement": 4,
   "equivalence": 4,
   "paired_test": 5,
-  "recompute_metric": 9,
+  "recompute_metric": 13,
   "scope": 9,
   "side_effects": 4,
-  "threshold": 5,
+  "threshold": 6,
   "type": 6
  },
  "cases": [
@@ -137,6 +137,36 @@
    "reason": "the same rule holds for a second metric: KGE recomputes correctly"
   },
   {
+   "case": "rb_recompute_ok",
+   "expect": "accept",
+   "schema": "recompute_metric",
+   "reason": "a flashiness index recomputed from the stored series alone, with no observed counterpart to compare against (C14)"
+  },
+  {
+   "case": "rb_recompute_overstated",
+   "expect": "reject",
+   "schema": "recompute_metric",
+   "reason": "the record reports a flashiness the series does not show: this is the fault the `type` schema could not catch"
+  },
+  {
+   "case": "rb_flat_series_is_not_flashy",
+   "expect": "reject",
+   "schema": "threshold",
+   "reason": "a constant series has RB_index 0 and cannot clear a flashiness floor, however the record describes it"
+  },
+  {
+   "case": "rb_undefined_on_zero_series",
+   "expect": "unverifiable",
+   "schema": "recompute_metric",
+   "reason": "the series sums to zero, so the ratio is undefined: unverifiable, never a rejection (invariant 7)"
+  },
+  {
+   "case": "rb_series_missing",
+   "expect": "unverifiable",
+   "schema": "recompute_metric",
+   "reason": "no stored series, so the reported flashiness cannot stand in for a recomputation (invariant 2)"
+  },
+  {
    "case": "recompute_no_tolerance",
    "expect": "unverifiable",
    "schema": "recompute_metric",
@@ -204,9 +234,9 @@
   },
   {
    "case": "paired_no_difference",
-   "expect": "reject",
+   "expect": "unverifiable",
    "schema": "paired_test",
-   "reason": "a significant gain is claimed where there is none to find"
+   "reason": "a gain is claimed and the test cannot detect one: p > alpha is the ABSENCE of evidence, not evidence against the claim, so invariant 7 makes this unverifiable rather than a rejection. Relabelled from 'reject' when the SPEC sentence was corrected (DECISIONS D21); to claim sameness a certificate must use the equivalence schema"
   },
   {
    "case": "paired_expect_null_ok",

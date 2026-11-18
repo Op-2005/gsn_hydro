@@ -1,8 +1,8 @@
 {
- "_case": "paired_no_difference",
+ "_case": "rb_flat_series_is_not_flashy",
  "_expect": "reject",
- "_schema": "paired_test",
- "_reason": "a significant gain is claimed where there is none to find",
+ "_schema": "threshold",
+ "_reason": "a constant series has RB_index 0 and cannot clear a flashiness floor, however the record describes it",
  "top": "G1",
  "goals": {
   "G1": {
@@ -15,7 +15,11 @@
   "C1": {
    "id": "C1",
    "bindings": {
-    "alpha": 0.05
+    "period": [
+     "1999-01-01",
+     "2008-12-31"
+    ],
+    "rb_min": 0.2
    }
   }
  },
@@ -33,10 +37,17 @@
  "evidence": {
   "e1": {
    "id": "e1",
-   "path": "series/paper_metrics.csv",
+   "path": null,
    "sha256": null,
-   "scope": {},
-   "record": {}
+   "scope": {
+    "period": [
+     "1999-01-01",
+     "2008-12-31"
+    ]
+   },
+   "record": {
+    "rb_index": 0.55
+   }
   }
  },
  "justifications": {
@@ -44,14 +55,12 @@
    "id": "J1",
    "demand": "D1",
    "goal": "G1",
-   "schema": "paired_test",
+   "schema": "threshold",
    "params": {
-    "columns": [
-     "NSE_same",
-     "NSE"
-    ],
-    "direction": "greater",
-    "per_basin": true
+    "metric": "RB_index",
+    "bound": "rb_min",
+    "direction": "min",
+    "sim": "series/q_flat.npy"
    },
    "evidence": [
     "e1"

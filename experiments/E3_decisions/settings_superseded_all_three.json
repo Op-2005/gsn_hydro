@@ -1,0 +1,39 @@
+{
+  "written_by": "experiments/E3_decisions/measure_dev.py",
+  "dev_seeds": [
+    3000,
+    3299
+  ],
+  "n_resamples": 2000,
+  "seed": 20261117,
+  "block_length": 18,
+  "block_length_rule": "2 * median initial-positive-sequence tau, clipped to [5, 120]",
+  "block_length_detail": {
+    "median_tau": 8.905137274717703,
+    "tau_p0": 1.0,
+    "tau_p25": 4.163708459792059,
+    "tau_p50": 8.905137274717703,
+    "tau_p75": 14.350680094755646,
+    "tau_p100": 159.83694778703517,
+    "n_series": 300
+  },
+  "delta": 0.04,
+  "delta_rule": "median paired bootstrap std of the top-two NSE difference, rounded to 2 decimals",
+  "delta_detail": {
+    "std_p50": 0.038063627054414115,
+    "std_p25": 0.015659433659231226,
+    "std_p75": 0.06769477467532747,
+    "n_basins": 300,
+    "gap_p25": 0.022964454255582828,
+    "gap_p50": 0.09551810532841531
+  },
+  "gamma_grid": [
+    0.02,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "gamma": null,
+  "gamma_note": "chosen in PREREG.md from the trade-off curve; the curve needs the belief/check wiring and is not measured here yet",
+  "n_basins_measured": 300
+}

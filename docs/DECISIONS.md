@@ -382,3 +382,659 @@ committed runs.
 in question. The legacy copy stays unfixed because legacy is frozen so those
 results remain reproducible. Recorded so that a future session reading the new
 fix does not infer that the old results are suspect — they are not.
+
+## D15. Richards-Baker enters the kernel, closing the certificate's weakest links
+
+**Date:** 2026-11-11
+
+The regime certificate's two flashiness goals, `J_seasonal_worth` and
+`J_flashy_worth`, were checked by the `type` schema against the agent's
+*reported* `rb_index`, because no kernel metric could recompute the
+Richards-Baker index. SPEC.md calls `type` "necessary and weak", and the first
+report measured that type checks catch none of the semantically wrong but
+well-formed outputs that matter: an agent reporting a plausible flashiness it
+never computed passed both goals. That is the defect invariant 2 exists to
+prevent, surviving inside the certificate because the kernel could not do the
+arithmetic.
+
+**Decision: add `RB_index` to the kernel** (`metrics.py:rb_index`, SPEC C14) and
+move both justifications to `threshold`, which recomputes and never reads a
+report.
+
+**The alternative, rejected.** The other exit was to recast flashiness as an
+NSE-shaped comparison, keeping the trusted base frozen. That preserves a line
+count by changing the quantity being measured, and the regime claim is about
+flashiness. A weak check inside the certificate is worse than a kernel one
+function larger.
+
+**Invariant 9 accounting, measured not estimated.** Trusted kernel
+(`schemas.py`, `metrics.py`, `agreement.py`, `registry.py`): **836 to 927
+lines, +91, +10.9%**, against a ceiling of 1254. `KERNEL_BASELINE_LINES` is left
+at 836 so the ceiling stays measured from Phase 1. RB adds no tuning surface: it
+is a parameter-free ratio, scale invariant, and 0 on a constant series.
+
+**C14, the one structural novelty.** RB is a property of *one* series, not a
+sim/obs comparison, so `recompute_metric` and `threshold` resolve `sim` alone
+for it. Requiring an observed counterpart would report `unverifiable` for a
+reason having nothing to do with the evidence. Both kernel implementations got
+the branch independently and agree on all 51 arena cases, including the five new
+RB cases.
+
+**A real finding this surfaced, recorded rather than smoothed over.** The
+recomputed index does not equal the reported one, for two separate reasons:
+
+1. *The windows differ.* `measure()` computes on `basin.Q[cal | val]` (4383
+   days), while the goals descend from `C_measured`, whose period is the
+   validation window (1826 days). The kernel correctly recomputes on the window
+   the *claim* is scoped to. Across development seeds 3000-3029 the gap has
+   median 0.0066 and reaches **0.0658**, which is large enough to cross a 0.2 or
+   0.4 bound. This is the fault class E2 showed only scope catches, found inside
+   our own certificate.
+2. *The formulas differ.* `legacy/hydro/signatures.py:richards_baker` divides by
+   `sum(q[1:])`; the kernel divides by `sum(q)`. Baker et al. 2004 sums over all
+   observations, so the kernel matches the published definition and legacy is
+   slightly off (0.165917 vs 0.165849 on the same window, a 7e-5 difference).
+   Legacy is **not** changed: it is frozen so `results/legacy/` stays
+   reproducible, and the discrepancy is far below any threshold in use.
+
+**Verified on development seeds only** (3000-3029, 30 basins): both goals are
+decided on every basin, **0 unverifiable**, so the schema change did not trade
+one unverifiable verdict for another. No test seed was touched.
+
+**What this changes:** the regime certificate now exercises 6 of 8 schemas
+(`type` 7 to 5, `threshold` 6 to 8). E5's saturation finding should be re-read
+with this in mind — the earlier count of 5 of 8 was partly a consequence of the
+missing metric, not only of the case's structure.
+
+## D16. The worth-fitting gates move under the measurement goal, closing issue 17
+
+**Date:** 2026-11-17
+
+Issue 17, found by D15's recomputation: `measure()` computes `rb_index` over the
+calibration-plus-validation window (4,383 days), but `G_seasonal_assumption_holds`
+and `G_flashy_assumption_holds` descended from `G_structure`, which carries
+`C_measured`, whose `period` is the validation window (1,826 days). The kernel
+correctly recomputes on the window the *claim* is scoped to, so it was checking a
+1,826-day number against a quantity produced from 4,383 days. This is the fault
+class E2 showed only `scope` catches, found inside our own certificate.
+
+**Decided:** re-parent both gate goals from `G_seasonal_strategy` /
+`G_flashy_strategy` to `G_measurements`.
+
+**Why this and not the two options first considered.** The gates claim that this
+basin's flashiness makes a structure "worth fitting", and the demand that
+discharges them, `D_flashiness`, produces `E_flash` over the measurement window.
+The claim side was the misplaced one, not the measurement.
+
+Moving the *measurement* to the validation window instead was considered and
+rejected: `G_measurements` claims the measurements are recomputable "over the
+calibration and validation years" and carries `C_measure_period` = 4,383 days, so
+that change would have relocated the identical defect one level up, where `scope`
+would correctly reject it. Carrying it properly would need two separately named
+flashiness quantities threaded through the context chain — new surface area in the
+case for no change in what is claimed. The bounds 0.20 / 0.40 were also fixed on
+the 4,383-day window, so applying them there is applying them where they were
+calibrated.
+
+Attaching `C_measure_period` to the gates while leaving them under `G_structure`
+is not available: both contexts bind `period`, and `Certificate.effective_context`
+raises `WellFormednessError` on a conflicting binding rather than picking a
+winner. That is the invariant-3 machinery working as intended, and it is what
+forced the structural fix rather than a context patch.
+
+**Invariant 4 is unchanged.** Each strategy still imports its assumption, and each
+assumption still names its checking goal through `checked_by`, so a refuted gate
+still invalidates the fit demand before it runs. Only the window the claim is
+scoped to changed. No kernel line changed, so the trusted base stays at 927 lines.
+
+**Verified on development seeds 3000–3029 only.** Both gates resolve `period` to
+1990-01-01..2001-12-31; every gate justification reports `n_points` 4,383, where
+before the fix it was 1,826. The recomputed-versus-reported gap fell from a median
+of 0.0066 (max 0.0658) to a median of **6.1e-05** (max 7.6e-04); the residual is
+issue 18's `sum(q)` versus `sum(q[1:])` divisor difference and nothing else. 60
+gate justifications checked: **0 unverifiable**, **0 disagreements** between
+`schemas.py` and `schemas_alt.py`; 230/230 agreement across full certificates on
+ten basins. Suite: 225 passed, 0 skipped. Well-formedness: 0 warnings.
+
+**What was decided from, and what was not.** The choice was made from the goals'
+wording and from scope agreement, before looking at any pass rate — issue 17's own
+text says not to pick whichever option makes more basins pass. The resulting gate
+distribution over dev 3000–3029 (19 seasonal-only, 7 flashy-only, 4 neither, none
+passing both) is recorded as a diagnostic only.
+
+**A correction to the record.** Issue 17 as written said the discrepancy was
+"large enough to cross a 0.2 or 0.4 bound". On dev 3000–3029 the gate outcome
+changed on **0 of 30** basins, so no decision actually moved. But **2 of 30**
+basins sit closer to a bound than the window shift, so those two were decided by
+the window choice and were not margin-safe. An earlier note in this session
+claiming 0 of 30 within margin was wrong; 2 of 30 is the measured figure, and it
+is why this was fixed rather than deferred.
+
+## D17. E3 and E4 readiness: what the audits found, and the four decisions they force
+
+**Date:** 2026-11-17
+
+Two audits were run against the E3 and E4 specifications. Their load-bearing
+numeric claims were re-derived here before being acted on (invariant 2 applies to
+a subagent's reported number exactly as it applies to an agent's). What follows
+separates confirmed measurements from the decisions they force.
+
+**Confirmed by re-measurement.**
+
+1. `uncertainty.DEFAULT_BLOCK_LENGTH = 30` is not supported by the data.
+   `choose_block_length` on dev seeds 3000-3059 returns **L = 19** (median tau
+   9.70). The audit's 30-basin run gave 17, so the figure moves with sample size
+   and must be computed over all 300 dev seeds and frozen. The per-basin tau
+   spread is **1.0 to 118.7**, p75 = 28, so a single pooled L under-blocks the
+   upper quartile and will understate uncertainty there, biasing toward
+   over-committing. Pooled-versus-per-basin is a pre-registration decision.
+2. `DEFAULT_DELTA = 0.02`'s stated justification is wrong. The comment at
+   `policy.py:45-53` derives it from a bootstrap std of "about 0.04 on the toy
+   basins in `uncertainty.synthetic_basin`" -- a fixture, not the real generator.
+   Delta must be re-derived on dev 3000-3299 against the real generator and the
+   derivation rule stated.
+3. **The adequacy clause can vanish silently.** `decide_with_abstention` reads a
+   missing adequacy entry as probability 1.0 (`policy.py:182`,
+   `adq.get(best, 1.0)`). This is documented and deliberate, but it means an
+   experiment that omits adequacy probabilities runs a *different rule* than the
+   one it pre-registered, with no error raised. **Closed this session** by
+   `tests/test_decide.py::test_missing_adequacy_silently_deletes_the_second_clause_of_the_rule`,
+   which pins all three behaviours (omitted commits; failing probability abstains;
+   passing probability commits). No API change: the default is documented, and a
+   test is the right guard for a trap rather than a bug.
+4. **The rules-only baseline is NOT unrunnable.** The audit reported three
+   incompatibilities and concluded a rewrite was needed. Two of the three hold
+   (`main()` hardcodes the spent legacy seed ranges `common.py:22-23`; the output
+   vocabulary is `S1/S2/S3/none`), but the third is wrong: `rules_baseline.measure`
+   and `rules_baseline.classify` are generator-agnostic pure functions, and both
+   run unchanged on continuum basins from `generator.generate_basin`. Verified on
+   dev 3000-3029: `{S1: 19, none: 6, S2: 1, S3: 4}`. Only the caller needs
+   replacing, and `frozen_thresholds.json` is not touched. The baseline stays as
+   the standing comparison CLAUDE.md requires.
+   *Of interest for E3 rather than a problem:* against the kernel's gate
+   distribution on the same basins (19 seasonal, 7 flashy, 4 neither), S1 agrees
+   exactly at 19 while S2 is 1 against 7. That divergence is a measurement E3
+   should report, not a defect to fix.
+
+**What this means for E3, stated plainly.** The decision layer is a tested
+library of parts with no experiment wired to it. Nothing outside `policy.py` and
+`tests/` calls `decide_with_abstention`, `run_policy`, `compare_policies`,
+`hindsight_oracle` or `point_estimate_decision`. `Belief` is a bare type alias
+with no estimator; its only two implementations are test fixtures. So E3's real
+blocker is not delta, gamma or L -- those are measurements with existing
+functions -- but that **nothing constructs a belief function or a check set from
+a real basin**. That is the new code E3 needs, and it must be written before a
+pre-registration can state a procedure precisely enough to be pre-registered.
+
+**What this means for E4.** No API key is needed and none ever was: five
+independent statements in REWIRE_PLAN.md put E4 on the user's plan with no API
+billing, and `AnthropicBackend` was retired. An earlier claim in this session
+that an API key blocked E4 was wrong and is corrected here. What E4 needs is
+authorization to spend plan usage, plus a harness that does not exist:
+`gsn_hydro/agents/` is absent entirely. Three corrections to Phase 3 step 2's
+assumptions, from the real `claude --help` at v2.1.318:
+- `claude -p` is still the right non-interactive invocation.
+- **`--bare` must not be used.** It looks like the minimal-environment flag E4
+  wants, but its auth is "strictly ANTHROPIC_API_KEY or apiKeyHelper (OAuth and
+  keychain are never read)", which would either fail to authenticate or force API
+  billing. **`--safe-mode`** is the flag that does what `--bare` appears to do:
+  it disables CLAUDE.md discovery, skills, plugins, hooks and MCP while leaving
+  auth normal. This matters for validity, not convenience -- without it a session
+  launched in a task folder could auto-discover this repo's own CLAUDE.md and be
+  contaminated by the rules under test.
+- Transcripts are at `~/.claude/projects/<cwd-with-/-and-_-both-replaced-by-->/<session-uuid>.jsonl`.
+  The mangling collapses `_` and `/` to `-`, so two distinct paths can collide;
+  passing `--session-id` and reading that exact file is more reliable than
+  globbing for the newest.
+- One genuine measurement limit to declare in E4's pre-registration rather than
+  discover at analysis time: `Scope.columns` is never recoverable from a
+  transcript, and row scope for anything read through `Bash` is not either --
+  that is what the audit hook exists for. Every ambiguity in the parser resolves
+  *wide*, which inflates slices and therefore biases E4's primary metric
+  ("fraction of steps outside every slice") **downward, against its own
+  prediction**. That is the safe direction, and it must be stated.
+
+**The four decisions these force, which are the user's and not mine.** Recorded
+here as open: (1) how many Claude Code sessions E4 may spend, pilot and full;
+(2) whether E4 confines the agent with `--restricted` plus an explicit `--tools`
+list, which changes the tool surface and therefore changes what E4 measures;
+(3) which model, pinned by full name rather than a drifting alias; (4) whether
+E3's "checks" are kernel schemas or the regime case's demands -- the audit argues
+demands, because `policy.legacy_order`'s own docstring defines the fixed order as
+`Workflow.frontier()`'s sorted demand order, and that reading is better supported
+by the code.
+
+**Sequencing note worth keeping.** All of E4's harness can be written and
+unit-tested without spending a single session, provided one real transcript is
+captured first and frozen as a fixture. The honest order is therefore: settle the
+decisions above, spend **one** session to capture a fixture, write the parser
+against it for free, then spend the pilot. That inverts build-then-test and saves
+the scarce resource.
+
+## D18. No experiment needs an API key, and E3's real blocker is a decision target, not missing code
+
+**Date:** 2026-11-17
+
+**The API-key question, settled at the source.** Four independent checks agree:
+every `Cost:` line in `REWIRE_PLAN.md` Section 7 says "no API" or "on the user's
+plan, no API billing"; `grep` for `anthropic|openai|ANTHROPIC_API_KEY|requests.post|httpx|urllib.request`
+across `gsn_hydro/`, `experiments/` and `tests/` returns **no HTTP or API client
+anywhere in the codebase**; the only two hits are a comment about the retired
+`AnthropicBackend` and the test that bans such imports; and
+`tests/test_invariants.py:160` makes the ban an **invariant** — invariant 6
+asserts no module in `core/` or `kernel/` may reach for `anthropic`, `openai`,
+`requests.post` or `urllib.request`. An API key in this project would be an
+architecture violation, not a missing input. Earlier statements in this session
+that an API key blocked E4 were wrong; corrected in D17 and again here.
+
+**What E4 actually needs** is authorization to spend plan usage plus a harness
+that does not exist (`gsn_hydro/agents/` is absent). See
+`experiments/E4_agents/README.md`.
+
+**E3's blocker, diagnosed.** D17 recorded the blocker as "nothing constructs a
+belief function or a check set from a real basin". That is true but was the wrong
+emphasis. The decision layer composes end to end today: a belief function
+tabulated from development basins, a `Check` list over the three structures, and
+`run_policy(policy="value")` all run on real basins without new library code.
+Verified on dev 3000-3039.
+
+The real blocker is **what the decision target is**, and it is a conceptual
+choice that changes E3's primary metric. Measured on dev 3000-3039, taking the
+point-estimate winner by raw validation NSE:
+
+| rule | distribution |
+|---|---|
+| raw validation NSE | hybrid **36**, flashy 2, seasonal 2 |
+| with eligibility (dev 3000-3099) | hybrid 60, flashy 19, seasonal 17, neither 4 |
+
+Raw NSE is degenerate because **the hybrid model nests the seasonal one**, so it
+can never score worse and almost always wins outright. That is known issue 11 /
+D13 reappearing in a new place. Feeding raw NSE to `decide_with_abstention` gave
+21 of 40 basins `not identifiable` and every remaining decision `hybrid` — an
+experiment measuring nothing.
+
+`regime.run_basin` already solves this and the solution must be reused rather
+than reinvented: a structure is **eligible** only when the support its goal
+claims is actually there (a single-regime structure needs its own gate to hold;
+the hybrid must clear *both* component margins), and the certified structure is
+the best-validating *eligible* one. With eligibility all four outcomes are
+populated. So E3's decision rule must apply `decide_with_abstention` **over the
+eligible set**, not over all three structures — the bootstrap replaces the
+point-estimate comparison, it does not replace eligibility.
+
+**A prediction already under strain, recorded before any test run.** E3 predicts
+"abstention rate inside the ambiguous band substantially higher than outside".
+On dev 3000-3099 the eligibility rule's `NEITHER` outcome is nearly uncorrelated
+with the band: of 4 neither-identifiable basins, **3 are outside** the band, and
+of 29 in-band basins only 1 is neither. If that holds under the bootstrap rule,
+E3's secondary prediction fails and the honest reading is that the band tracks
+the generator's parameter box while identifiability tracks the fits — a negative
+result to report, not to design around. Noted now so that it cannot be
+discovered after the test run and reframed.
+
+**Still genuinely open before E3's pre-registration can be written:** gamma's
+trade-off curve (needs the belief wiring, which now exists in sketch), the
+per-check outcome priors, whether the check set is demands or schemas (the audit
+argues demands, and `legacy_order`'s docstring supports that), and whether the
+block length is pooled at 18 or per-basin given that `2*tau` exceeds the pooled
+value on 148 of 300 basins.
+
+## D19. The regime task is hydrologically sound; the real-basin population is an open choice
+
+**Date:** 2026-11-17
+
+Prompted by a question about whether the testbed tasks are plausible, since the
+seasonal-versus-flashy decision came from the professor as a heuristic for other
+tasks to build on.
+
+**The task design is published practice, not a contrivance.** Per
+`math199_gsn_report.md` Section 5.1: competing hypotheses from Clark, Kavetski
+and Fenicia (2011); signature profiles predicted per regime in advance;
+assumption-checking before fitting from Gupta's diagnostic logic and Beven's
+limits of acceptability; and post-fit signature consistency from Euser et al.
+(2013), which the report names as the verifier's template. Baker et al. (2004)
+for the index, Ladson et al. (2013) for the baseflow filter. Nothing here needs
+defending as a research object.
+
+**A documented transfer failure that no longer applies, re-measured.** The report
+records that on the four bundled CAMELS basins none was judged flashy, because
+their RB indices (0.17-0.40) fell below the **0.5** threshold calibrated on
+synthetic data, and prescribes setting real-basin thresholds from the CAMELS
+distribution as quantiles. That prescription is now checkable. Measured over
+**673 of 674** CAMELS basins with >=10 years of usable record: p25 = 0.190,
+p50 = 0.322, p75 = 0.481.
+
+Our bounds are **not** the ones that failed. `rb_seasonal_max` = 0.20 sits on
+p25; `rb_flashy_min` = 0.40 at about p67; together they split the 673 basins
+27/35/39 percent. The retired 0.5 would be p77. So the current calibration
+already satisfies the report's prescription approximately, which is a point in
+its favour and was worth measuring rather than assuming.
+
+**The finding that does constrain us.** Restricted to the paper's own 183 study
+basins the distribution is much narrower — p25 0.281, p50 0.348, p75 0.423 —
+and our bounds give **10 seasonal, 56 flashy, 117 ambiguous**. Sixty-four
+percent land in the middle band.
+
+An experiment run there would spend most of its effort on basins whose correct
+verdict is "neither identifiable". That is the right verdict and it does exercise
+`G_NEITHER` as a first-class outcome, but **an experiment whose modal result is
+abstention measures abstention, not regime selection.**
+
+**Decided: the population question is pre-registered before any real-basin run,
+and not after.** Three admissible options, in preference order:
+1. Run the real-basin arm on a **CAMELS-wide sample**, where the split is
+   27/35/39 and all outcomes are populated. The 183 are the topology paper's
+   population, selected for network structure; the regime case does not inherit
+   it by necessity.
+2. Keep the 183 and pre-register that the expected modal outcome is abstention,
+   reporting that as a finding about the population.
+3. Set bounds as quantiles of whichever population is used, which is the
+   report's literal prescription, recorded before the run.
+
+What is **not** admissible is choosing the population after seeing which gives a
+better split. Recorded now so that constraint is in place before the choice.
+
+**Nothing is blocked by this.** The synthetic arms of E2, E3 and E5 are
+unaffected; the bounds were fixed on development seeds and the synthetic
+generator populates all four outcomes (dev 3000-3099: hybrid 60, flashy 19,
+seasonal 17, neither 4 under the eligibility rule, D18). This affects only a
+real-basin arm, which is optional in every experiment spec that mentions it
+("CAMELS basins if available").
+
+## D20. Synthetic and real basins are different populations; bounds must be per-population quantiles
+
+**Date:** 2026-11-18
+
+Measured while normalizing experiment conditions. The Richards-Baker index
+distributions of the three populations an experiment might use are not the same,
+so one fixed pair of bounds does not carry one meaning across them.
+
+| population | p25 | p50 | p75 | split under 0.20 / 0.40 |
+|---|---|---|---|---|
+| synthetic dev (300 basins) | 0.123 | 0.187 | 0.347 | **55%** seasonal / 24% flashy / 21% middle |
+| CAMELS (673 basins, >=10y record) | 0.190 | 0.322 | 0.481 | 27% / 35% / 39% |
+| the 183 study basins | 0.281 | 0.348 | 0.423 | 5% / 31% / **64%** |
+
+Two-sample Kolmogorov-Smirnov, synthetic dev versus CAMELS: **D = 0.293,
+p = 4.0e-07**. Medians 0.195 against 0.322. These are not draws from one
+population, and the difference is not marginal.
+
+**What this means, stated carefully.** It is not a defect in the generator: the
+generator is a conceptual HBV-like model whose purpose is ground-truth regime
+labels, not distributional fidelity to CAMELS, and `RESEARCH_DIRECTION.md` is
+explicit that hydrology is the testbed and not the subject. But it does mean a
+bound calibrated on synthetic development basins is a **different experimental
+condition** when applied to real ones. Reporting a detection rate or an
+abstention rate across both without saying so would compare arms that are not
+normalized.
+
+**Decided.** Any experiment arm that uses real basins sets its bounds as
+**quantiles of the population that arm actually uses**, fixed and recorded before
+the run. This is the prescription `math199_gsn_report.md` Section 6 already made
+("For real basins they should be set from the CAMELS-671 distribution, as
+quantiles, before any run") and D19 restated; this entry makes it a requirement
+rather than a preference, and adds the measurement that justifies it.
+
+The synthetic arms keep the bounds already fixed on development seeds
+(`rb_seasonal_max` 0.20, `rb_flashy_min` 0.40). They are not re-derived, because
+re-deriving a bound after seeing a split is tuning.
+
+**A caution that follows for cross-population comparison.** With per-population
+quantile bounds, a detection or abstention rate is comparable across populations
+only as "rate at the same quantile", never as "rate at the same threshold". Any
+figure that puts a synthetic and a real arm on one axis must say which it is.
+The honest framing is that the synthetic arm measures the method with
+ground-truth labels available, and the real arm measures it where they are not;
+these answer different questions and the dossier should not blend them.
+
+**Not a blocker for anything currently planned.** E2 and E5 are run and are
+synthetic-only. E3's test arm is synthetic (seeds 5200-5599). A real-basin arm is
+optional in every spec that mentions it ("CAMELS basins if available"), so this
+constrains a future choice rather than stopping current work.
+
+## D21. A non-significant `paired_test` is being propagated as a refutation — kernel defect, found in our own certificate
+
+**Date:** 2026-11-18
+
+Found by a statistical-validity audit of the committed runs, and verified
+here against the artifacts rather than taken on the auditor's word.
+
+**The defect.** `gsn_hydro/kernel/schemas.py:462-464`:
+
+```python
+if not significant:
+    return _reject(f"p={p:.2g} > {alpha}: no significant difference to support the claim", **rec)
+```
+
+Failing to reject a null hypothesis is the **absence of evidence**, not evidence
+against the claim. Under this project's own invariant 7 that maps to
+`unverifiable`, not `reject`. The adjacent `expect_null` branch handles the
+distinction with care (`schemas.py:460-461`, "This is not equivalence; use the
+equivalence schema for that"), and the branch below it correctly reports a
+*different* rejection when a result is significant but in the wrong direction
+(`schemas.py:465-467`) — which genuinely is contrary evidence. Only this branch
+conflates the two.
+
+**What it cost.** E1's `J_gc_paired_all183` is a comparison the certificate
+itself disclaims. Its params carry
+`note: "all 183 basins, NOT the paper's connected-150 claim; recorded to show
+what the available evidence supports"` (`topology_paper.py:249-253`), and
+`docs/dossier/streamflow.md:56-63` states that the certificate "labels that
+comparison as *not the paper's claim* so it cannot be mistaken for a refutation
+of it."
+
+**It was being mistaken for exactly that.** Verified: `grep` finds **nothing**
+in `kernel/` or `core/` that reads `params["note"]` — the disclaimer is inert
+free text. The justification hangs off goal `Gc` with full weight, returns
+`reject` on p=0.19, `Gc` goes REFUTED, and because `workflow.py:118-119` checks
+REFUTED before UNVERIFIABLE, the **top goal** — "the gain from the inferred
+river network comes from proximity, not upstream connectivity" — came back
+REFUTED on the strength of a comparison the authors disclaimed.
+
+**Measured consequence of the fix**, by replaying the committed verdicts through
+`Workflow` with that one justification set to UNVERIFIABLE:
+
+| | top goal |
+|---|---|
+| as run | **REFUTED** |
+| with the fix | **UNVERIFIABLE** |
+
+and `Ga` SUPPORTED, `Gb`/`Gc`/`Gd` UNVERIFIABLE, `G_seeds` SUPPORTED. The fixed
+result is what E1's own pre-registration predicted ("come back unverifiable, not
+refuted"), and it is what the project's epistemics call for.
+
+**Two design gaps this exposes, worth stating rather than patching silently.**
+1. **There is no mechanism for a non-load-bearing justification.** `Goal` has
+   `choice_k` for disjunction but nothing for "recorded for information, does
+   not bear on this goal". Either the disclaimed comparison belongs on a
+   separate informational goal, or `Justification` needs an advisory flag that
+   propagation honours. A disclaimer in a free-text field is not a mechanism.
+2. **`paired_test` needs the same care in both directions.** Non-significance
+   should return `unverifiable` with a reason naming the power problem, not
+   `reject`.
+
+**Not fixed in this session, and deliberately so.** Changing the schema changes a
+committed E1 result, and `CLAUDE.md` requires reporting a negative rather than
+redesigning around it — but this is not a negative result, it is a defect in the
+checker that produced the result. The two readings pull in opposite directions
+and the call is the user's:
+- **Fix and re-run E1.** Permitted on its own terms: E1 reads only stored
+  artifacts and consumes no test seeds. The top goal becomes UNVERIFIABLE, which
+  matches the pre-registration.
+- **Present it as a found defect.** "Running our own kernel over our own
+  certificate found a non-significant paired test propagating as a refutation"
+  is a de Bruijn-criterion success of the same shape as the scope hole the
+  dossier already reports, and it costs nothing to tell.
+
+Either way the dossier sentence at `streamflow.md:56-63` is currently falsified
+by the artifact it describes and must change.
+
+**Fixed in this session, from the same audit** (cheap, no code, no re-run):
+`880 lines` corrected to **927** in `SUMMARY.md:80` and `agentic.md:75` — a
+numeric self-contradiction, since `agentic.md:137` already said 927 and
+`results/E5_routine/summary.json` records 927 (invariant 8). Both dossier E2
+tables now carry the unverifiable rates, restore the omitted
+`evidence file missing` row (where the full kernel scores **0.00**, contrary to
+E2's prediction), and state the 65/100 representative-sample figure as the
+counterfactual it is rather than as a description of what the
+recompute-only arm did. The clean false-positive claim now reports the Wilson
+upper bound **0.0126**, the 200-distinct-seed caveat, and that the fault
+conditions used only seeds 5000-5099.
+
+## D22. E3's delta was calibrated on the wrong population; the identifiability clause was structurally dead
+
+**Date:** 2026-11-18
+
+Found by an experimental-design audit and verified here analytically and by
+measurement before being acted on.
+
+**The defect.** `measure_dev.py` derived `delta` from the top-two NSE difference
+over **all three structures**, but D18 established that the decision is taken
+over the **eligible** set. Those are different populations, and the difference is
+not incidental:
+
+- The seasonal and flashy gates are **mutually exclusive**
+  (`rb_seasonal_max` 0.20 < `rb_flashy_min` 0.40), so `{seasonal, flashy}` is
+  unreachable and every two-element eligible set contains `hybrid`.
+- The hybrid gate requires `nse_h >= nse_s + 0.05` **and**
+  `nse_h >= nse_f + 0.05` (`hybrid_margin`), so for any two-element eligible set
+  the top-two gap **exceeds 0.05 by construction**.
+- The old `delta` was **0.04 < 0.05**. The identifiability clause
+  `P(NSE_best - NSE_other > delta) >= 1 - gamma` was therefore testing a
+  difference the gate had already guaranteed.
+
+Measured over dev 3000-3119 to confirm the argument is not a sampling accident:
+
+| population | min gap | p25 | fraction below 0.04 |
+|---|---|---|---|
+| all three structures | 0.0000 | 0.0284 | 0.308 |
+| eligible set, >=2 eligible | **0.0520** | 0.0955 | **0.000** |
+
+Eligible-set composition, 120 basins: `{hybrid,seasonal}` 47, `{flashy}` 21,
+`{hybrid}` 20, `{seasonal}` 19, `{flashy,hybrid}` 9, `{}` 4. No three-element
+set and no `{seasonal,flashy}`, exactly as the gate algebra predicts.
+
+So the earlier figure "98 of 300 basins have a top-two gap below delta", recorded
+in `settings.json` and the E3 README, described a population the rule never sees.
+
+**Fixed.** `measure_dev.py` now reads eligibility the same way
+`regime.run_basin` computes it, derives `delta` from the eligible-set top-two
+difference, and **refuses a delta at or below `hybrid_margin`** — raising it to
+the p75 of the paired-difference standard deviations, and failing that to
+`hybrid_margin + 0.01`. The guard is a structural requirement, not a preference:
+below the margin the clause cannot fire on point estimates at all, only on
+bootstrap spread.
+
+Re-derived over all 300 development seeds:
+
+| setting | was | now |
+|---|---|---|
+| `delta` | 0.04 (all-three population) | **0.07** |
+| `block_length` | 18 | **19** (eligible-best residuals) |
+| basins below delta | 98/300 (wrong population) | **14/136** two-eligible |
+| single-eligible (clause vacuous) | not measured | **164/300** |
+
+The median rule returned **exactly 0.05**, equal to `hybrid_margin`, so the
+guard fired and delta became 0.07. Without the guard the correction would have
+re-created the defect at a different value. The superseded file is kept as
+`settings_superseded_all_three.json` rather than deleted, so the correction is
+auditable.
+
+**What this does not change.** The rule stated in the script is the same rule;
+only the population it is applied to is corrected. No test seed was touched. The
+synthetic bounds in `regime.MARGINS` are untouched.
+
+**A consequence worth pre-registering rather than discovering.** 164 of 300
+development basins are **single-eligible**, where the identifiability clause is
+vacuous by definition (`policy.py:160-167` short-circuits). So E3's abstention is
+driven mainly by the **adequacy** clause, not by identifiability, and the
+pre-registration must say so instead of implying the two contribute equally.
+
+**Four further design findings from the same audit, recorded for the
+pre-registration and not yet acted on:**
+
+1. **`frontier()` already prunes checks**, because `D_fit_seasonal` and
+   `D_fit_flashy` import assumptions checked by the mutually-exclusive
+   flashiness gates (`regime.py:352-358`), so a frontier walk already skips an
+   ineligible structure's fit on every basin. A "fixed order" arm built on
+   `frontier()` is therefore not a neutral baseline — it is already doing
+   assumption-driven pruning. The fixed arm should use the static
+   `legacy_order` over all demands, with the frontier-pruned version reported
+   as a separate arm, and the gap between them is itself a measurement.
+2. **`D_water_balance` cannot affect the decision.** Its outputs `q_mean` and
+   `runoff_ratio` appear only in a `type` justification's fields and never touch
+   a gate, the eligibility rule, the NSE comparison or adequacy. So every
+   early-stopping policy drops it for free — about 14% of the check budget is a
+   gift to all arms, not cleverness by any of them. Keep it in the set (curating
+   it out would flatter the result) and report mean checks over both the full
+   and the decision-relevant subsets.
+3. **The belief function is estimated on dev and applied to test**, and only the
+   value arm's *selection* depends on it, so its advantage is partly an
+   estimate-quality artefact. The bound is measurable: report the value arm's
+   mean checks under the dev-estimated belief and under a test-derived oracle
+   belief, and count negative `check_value` evaluations.
+4. **E3 replays stored outcomes**, so a check's result does not depend on the
+   order it was run in. That is correct for this experiment but means E3 cannot
+   speak to real ordering effects, and part of the value policy's freedom to
+   reorder is an artefact — a real orchestrator cannot run `D_fit_hybrid` before
+   `D_seasonality`, which supplies its `period`. State as a scope limitation.
+
+## D23. The `paired_test` spec defect is fixed in the spec first, and E1/E2/E5 re-run
+
+**Date:** 2026-11-18
+
+Closes D21. The sequence matters and is recorded because `REWIRE_PLAN.md`
+Section 9 asks which of the two it was: "If the second schema implementation
+disagrees with the first: the arena case is either a bug or a spec ambiguity.
+Fix the bug or rewrite the spec sentence, record which, and re-run both."
+
+**It was the spec.** `SPEC.md`'s `paired_test` section read "reject: p <= alpha
+with the opposite sign, **or p > alpha** when the justification claims a
+significant difference". Both `schemas.py` and `schemas_alt.py` implemented that
+faithfully and independently — which is why they agreed, and why the arena did
+not catch it. A second implementation checks fidelity to the spec, not the
+spec's own correctness, and this is the first case in the project where that
+distinction had teeth.
+
+**Fixed, in order:** the SPEC sentence (p > alpha is now `unverifiable`, with
+the reasoning and a pointer to `equivalence` for claiming sameness); then
+`schemas.py`; then `schemas_alt.py`; then the arena case `paired_no_difference`,
+relabelled from `reject` to `unverifiable` with the reason recorded in the case
+itself. The genuine-rejection branch is untouched and still covered by
+`paired_wrong_direction` — a significant result in the wrong direction *is*
+contrary evidence, and keeping the two apart is the point.
+
+One self-inflicted error worth recording: I first added a second
+`paired_wrong_direction` case, not having checked that one already existed. The
+builder reported 52 cases while only 51 files were on disk, because the
+duplicate id overwrote its own file. Caught by diffing `INDEX.json` against the
+files rather than trusting the printed count. Removed; arena is 51 cases, 51
+files, no duplicate ids.
+
+**Trusted base:** 927 → **943 lines** (+16, all comments and a longer
+`unverifiable` reason string). Still 75% of the 1254 ceiling, so invariant 9 is
+satisfied and recorded.
+
+**Re-run and audited at each step:**
+
+| | before | after | audit |
+|---|---|---|---|
+| E1 | 4 accept, 1 reject, 3 unver., top goal **refuted** | 4 accept, 0 reject, 4 unver., top goal **unverifiable** | exactly **one** justification changed (`J_gc_paired_all183`); the four accepts and 8/8 coverage did not move |
+| E2 | — | **bit-identical** | E2 uses `recompute_metric`/`threshold`/`scope` and no `paired_test`, so identity is the positive signal that the fix was correctly scoped |
+| E5 | 927 lines | 943 lines | curve unchanged: saturation at 5 schemas, 8/8 decided, zero judgment nodes |
+
+E1's new verdict is what its own pre-registration predicted before the run
+("come back unverifiable, not refuted"), so this is a pre-registration being
+vindicated by fixing the checker rather than by adjusting the claim.
+
+**Dossier corrected** so tomorrow's presentation matches the artifacts:
+`streamflow.md`'s result block and defect passage, and `SUMMARY.md` Part 1,
+which still said "one rejected and three unverifiable". The historical sentence
+in `streamflow.md` keeps the old numbers deliberately, in past tense, because
+the correction is itself the more interesting result.
+
+**Left open and now known issue 20:** a certificate still cannot mark a
+justification present-but-not-load-bearing. `Goal` has `choice_k` for
+disjunction and nothing for "informational", so a disclaimed comparison either
+bears full weight or must hang off a separate goal. A disclaimer in a free-text
+`note` is not a mechanism — nothing in `kernel/` or `core/` reads it.

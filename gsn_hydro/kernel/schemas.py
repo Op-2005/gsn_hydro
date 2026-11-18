@@ -20,7 +20,7 @@ from typing import Any, Callable
 import numpy as np
 
 from ..core.graph import Certificate, Justification
-from .metrics import DataAccess, compute_metric, median_paired_delta
+from .metrics import SINGLE_SERIES_METRICS, DataAccess, compute_metric, median_paired_delta
 
 
 class Status(enum.Enum):
@@ -308,6 +308,21 @@ def _recompute(j: Justification, cert: Certificate, data: DataAccess,
         return got, "", {"n_basins": len(vals), "aggregate": agg}
 
     sim = data.series(j.params.get("sim") or e.record.get("sim_path") or f"{e.id}.sim")
+
+    # A single-series metric (RB_index) is a property of one series, so there is
+    # no observed counterpart to require. Restrict and compute on `sim` alone;
+    # demanding an `obs` here would make every such justification unverifiable
+    # for a reason that is not about the evidence.
+    if metric in SINGLE_SERIES_METRICS:
+        if sim is None:
+            return None, "the series is unavailable", {}
+        s1 = _restrict(sim, ctx, e.scope)
+        if s1 is None:
+            return None, "the series does not cover the context's period", {}
+        if len(s1) < int(j.params.get("min_points", 2)):
+            return None, f"only {len(s1)} points after restriction", {}
+        return float(compute_metric(metric, s1, s1, ctx)), "", {"n_points": len(s1)}
+
     obs = data.series(j.params.get("obs") or e.record.get("obs_path") or f"{e.id}.obs")
     if sim is None or obs is None:
         return None, "simulated or observed series is unavailable", {}
@@ -445,8 +460,24 @@ def check_paired_test(j: Justification, cert: Certificate, data: DataAccess) -> 
         return _accept(f"no detectable difference: p={p:.2g} > {alpha}. This is "
                        "not equivalence; use the equivalence schema for that", **rec)
     if not significant:
-        return _reject(f"p={p:.2g} > {alpha}: no significant difference to support "
-                       "the claim", **rec)
+        # Failing to reject the null is the ABSENCE of evidence, not evidence
+        # against the claim, so this is `unverifiable` and not `reject`
+        # (invariant 7). The distinction is the same one the `expect_null`
+        # branch above already makes, and the branch below reports a genuine
+        # rejection: a significant result in the wrong direction IS contrary
+        # evidence. A non-significant result only says this evidence cannot
+        # settle the claim either way -- which may be a power problem, and
+        # with n pairs at this spread it usually is.
+        #
+        # Calling it a rejection propagated a refutation through
+        # `Workflow.goal_state`, which checks REFUTED before UNVERIFIABLE, and
+        # refuted a top goal from a comparison the certificate disclaimed
+        # (DECISIONS D21).
+        return _unver(f"p={p:.2g} > {alpha}: this evidence cannot settle the "
+                      f"claim (median {med:+.4f}, n={n}). Absence of a "
+                      "detectable difference is not evidence against the "
+                      "claim; use the equivalence schema to claim sameness",
+                      **rec)
     if (want == "greater" and med <= 0) or (want == "less" and med >= 0):
         return _reject(f"significant (p={p:.2g}) but the median difference is "
                        f"{med:+.4f}, the opposite of {want!r}", **rec)

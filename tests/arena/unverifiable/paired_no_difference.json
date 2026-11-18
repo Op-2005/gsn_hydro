@@ -1,0 +1,68 @@
+{
+ "_case": "paired_no_difference",
+ "_expect": "unverifiable",
+ "_schema": "paired_test",
+ "_reason": "a gain is claimed and the test cannot detect one: p > alpha is the ABSENCE of evidence, not evidence against the claim, so invariant 7 makes this unverifiable rather than a rejection. Relabelled from 'reject' when the SPEC sentence was corrected (DECISIONS D21); to claim sameness a certificate must use the equivalence schema",
+ "top": "G1",
+ "goals": {
+  "G1": {
+   "id": "G1",
+   "statement": "the model is adequate for the basin",
+   "choice_k": null
+  }
+ },
+ "contexts": {
+  "C1": {
+   "id": "C1",
+   "bindings": {
+    "alpha": 0.05
+   }
+  }
+ },
+ "assumptions": {},
+ "demands": {
+  "D1": {
+   "id": "D1",
+   "statement": "compute the quantity",
+   "imports": [],
+   "produces": [
+    "e1"
+   ]
+  }
+ },
+ "evidence": {
+  "e1": {
+   "id": "e1",
+   "path": "series/paper_metrics.csv",
+   "sha256": null,
+   "scope": {},
+   "record": {}
+  }
+ },
+ "justifications": {
+  "J1": {
+   "id": "J1",
+   "demand": "D1",
+   "goal": "G1",
+   "schema": "paired_test",
+   "params": {
+    "columns": [
+     "NSE_same",
+     "NSE"
+    ],
+    "direction": "greater",
+    "per_basin": true
+   },
+   "evidence": [
+    "e1"
+   ]
+  }
+ },
+ "supported_by": [],
+ "context_of": [
+  [
+   "C1",
+   "G1"
+  ]
+ ]
+}

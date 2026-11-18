@@ -24,15 +24,23 @@ files of exactly 183 basins each, all hash-pinned.
 
 ## Result
 
-**4 accept, 1 reject, 3 unverifiable. Top goal: refuted. Kernel decided 8/8.**
+**4 accept, 0 reject, 4 unverifiable. Top goal: unverifiable. Kernel decided 8/8.**
 
 | subgoal | state | why |
 |---|---|---|
 | Ga — the network helps only as a daily signal | **supported** | recomputes and accepts |
 | Gb — at matched distance, upstream and non-upstream are indistinguishable | **unverifiable** | needs the 450 distance-matched pairs |
-| Gc — the two nearest gauges outperform the network | **refuted / unverifiable** | needs the connected-150 subset |
+| Gc — the two nearest gauges outperform the network | **unverifiable** | needs the connected-150 subset |
 | Gd — the gain is below median flow | **unverifiable** | needs a flow stratification |
 | three seeds suffice | **supported** | the cited evidence together covers 11, 13, 17 |
+
+This is what the certificate says **after** a defect in our own checker was
+fixed. The run first reported 1 reject and a **refuted** top goal; the reject
+came from a non-significant paired test being treated as evidence against the
+claim. Failing to reject a null is the absence of evidence, so it is now
+`unverifiable`, which is what E1's pre-registration predicted. The correction
+was to the specification first and then to both implementations
+(`DECISIONS.md` D21); the four accepts and the 8/8 coverage did not move.
 
 Ga is the subgoal the stored evidence can actually carry, and it holds.
 Upstream discharge over the baseline recomputes to a median paired **+0.0400**
@@ -58,9 +66,35 @@ first version of Gc's justification compared all 183 basins, because that is
 what the stored files hold. The paper's +0.081 and +0.043 are
 connected-subset figures. Declaring the requirement made the gap visible;
 recorded separately, the all-183 comparison finds nearest-2 and the network
-**indistinguishable** (median -0.0029, p = 0.19), and the certificate labels
-that comparison as *not the paper's claim* so it cannot be mistaken for a
-refutation of it.
+**indistinguishable** (median -0.0029, p = 0.19).
+
+**That label did not hold, and finding out why is the more useful result.** The
+certificate marks the comparison "not the paper's claim" in a free-text `note`
+field, and nothing in the kernel or the propagation reads it. So the
+justification bore on goal Gc at full weight; `paired_test` returned *reject*
+on p = 0.19; and the top goal came back **refuted** on the strength of a
+comparison we had disclaimed. Two defects behind one symptom: a non-significant
+test is absence of evidence and should return *unverifiable* rather than
+*reject* (invariant 7 applied to our own checker), and there is no mechanism for
+a justification that is recorded but not load-bearing — a disclaimer in a
+comment is not one.
+
+**The first defect is fixed; the second is open and stated as a limitation.**
+`SPEC.md`'s `paired_test` sentence was the root cause — it read "reject: ... or
+p > alpha when the justification claims a significant difference", and both
+implementations followed it faithfully, so this was a specification defect
+rather than a coding error. The sentence now makes p > alpha `unverifiable`,
+both implementations were corrected, the arena case that encoded the old rule
+was relabelled, and E1 was re-run: the top goal is **unverifiable**, which is
+what the pre-registration predicted. The genuine-rejection branch is unchanged
+and still covered by its own arena case — a significant result in the wrong
+direction *is* evidence against a claim.
+
+What remains open is that a certificate still has no way to record a
+justification as present-but-not-load-bearing. `Goal` has `choice_k` for
+disjunction and nothing for "informational". Until it does, a disclaimed
+comparison either bears full weight or must hang off a separate goal. Recorded
+as `DECISIONS.md` D21 and known issue 20.
 
 **The depth definition is pinned as a versioned context binding.** The paper's
 own analysis files used two different definitions of graph depth (shortest path,

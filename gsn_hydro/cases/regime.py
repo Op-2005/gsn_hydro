@@ -229,8 +229,26 @@ def build_regime_certificate(basin: Basin | None = None,
         (G_MEASURE, G_WB),
         (G_MEASURE, G_FLASH),
         (G_MEASURE, G_SEAS_STAT),
-        (G_SEASONAL, G_SEASONAL_OK),
-        (G_FLASHY, G_FLASHY_OK),
+        # The two worth-fitting gates hang off the MEASUREMENT goal, not off
+        # the strategy goals. They are claims about the record over the window
+        # the measurement was made on, and `D_flashiness` -- the demand that
+        # discharges them -- produces `E_flash` over exactly that window. Each
+        # strategy still imports the corresponding assumption, and the
+        # assumption still names its checking goal via `checked_by`, so
+        # invariant 4 is unchanged: the fit demand is invalidated before it
+        # runs if the gate is refuted. What changed is only the window the
+        # claim is scoped to.
+        #
+        # Hanging them under G_STRUCTURE instead put them under `C_measured`,
+        # whose `period` is the validation window, while `measure()` computes
+        # the index over calibration-plus-validation. The kernel then
+        # recomputed on 1,826 days a number produced from 4,383 (issue 17,
+        # DECISIONS D16). They cannot simply import `C_measure_period` while
+        # staying under G_STRUCTURE: both contexts bind `period`, and
+        # `effective_context` raises on a conflicting binding rather than
+        # picking a winner.
+        (G_MEASURE, G_SEASONAL_OK),
+        (G_MEASURE, G_FLASHY_OK),
     ]
 
     # ----------------------------------------------------------- contexts
@@ -436,32 +454,27 @@ def build_regime_certificate(basin: Basin | None = None,
 
     # -- the two checking goals, on the recomputed flashiness index.
     #
-    # A conflict between the plan's intent and the kernel, recorded here
-    # rather than resolved by weakening anything. The flashiness index is not
-    # one of `recompute_metric`'s four metrics (NSE, KGE, log_NSE,
-    # median_paired_delta), so no schema can recompute it from the stored
-    # series, and a `threshold` justification naming it comes back
-    # unverifiable. REWIRE_PLAN Section 9 says what to do: mark the
-    # justification unverifiable and add the missing evidence to the task's
-    # output requirements, and do not weaken the schema.
+    # These were the certificate's weakest links through Phase 2. The
+    # Richards-Baker index was not one of `recompute_metric`'s metrics, so no
+    # schema could recompute it and both goals fell back to the `type` schema
+    # over the agent's *reported* `rb_index`. SPEC.md calls `type` "necessary
+    # and weak", and the first report measured that type checks catch none of
+    # the semantically wrong but well-formed outputs that matter: an agent
+    # reporting a plausible flashiness it never computed passed them.
     #
-    # What is used instead is the `type` schema with a refinement over the
-    # reported index. SPEC.md states plainly what that buys: `type`
-    # recomputes nothing and is "necessary and weak", and the first report
-    # measured that type checks catch none of the semantically wrong but
-    # well-formed outputs that matter. So these two justifications are a
-    # well-formedness check on the agent's report, not a verification of it,
-    # and they are the weakest links in this certificate. Closing them needs
-    # either a flashiness metric in `recompute_metric` -- a kernel change with
-    # its own entry in DECISIONS.md -- or the index recast as an NSE-shaped
-    # comparison. Neither belongs in Phase 2.
-    add("J_seasonal_worth", "D_flashiness", G_SEASONAL_OK, "type",
-        {"fields": {"rb_index": {"type": "float", "lo": 0.0,
-                                 "hi": m["rb_seasonal_max"]}}},
+    # Closed by adding `RB_index` to the kernel (SPEC C14, DECISIONS D15). The
+    # index is a property of ONE series, so it runs on the observed record
+    # alone -- there is no simulated counterpart, which is why it needed the
+    # single-series branch rather than a fifth sim/obs metric. `threshold` now
+    # puts the kernel's own number against the bound, and a reported value can
+    # no longer stand in for it (invariant 2).
+    add("J_seasonal_worth", "D_flashiness", G_SEASONAL_OK, "threshold",
+        {"metric": "RB_index", "bound": "rb_seasonal_max", "direction": "max",
+         "sim": f"{bid}.obs"},
         ["E_flash"])
-    add("J_flashy_worth", "D_flashiness", G_FLASHY_OK, "type",
-        {"fields": {"rb_index": {"type": "float", "lo": m["rb_flashy_min"],
-                                 "hi": 5.0}}},
+    add("J_flashy_worth", "D_flashiness", G_FLASHY_OK, "threshold",
+        {"metric": "RB_index", "bound": "rb_flashy_min", "direction": "min",
+         "sim": f"{bid}.obs"},
         ["E_flash"])
 
     # -- the three strategies' fits. recompute_metric compares the reported

@@ -89,7 +89,21 @@ def main() -> None:
     np.save(SERIES / "sim_short.npy", sim_good[:400])
     np.save(SERIES / "obs_short.npy", obs[:400])
 
-    from gsn_hydro.kernel.metrics import nse
+    # single-series fixtures for RB_index (C14): a flashy series, a flat one,
+    # and an all-zero series on which the ratio is undefined.
+    # A SEPARATE generator on purpose: drawing from `rng` here would shift
+    # every later draw and rewrite the unrelated per-basin table, making a
+    # diff impossible to read.
+    rng_rb = np.random.default_rng(90210)
+    q_flashy = np.maximum(rng_rb.gamma(0.45, 1.1, n), 0.01)
+    q_flat = np.full(n, 2.0)
+    np.save(SERIES / "q_flashy.npy", q_flashy)
+    np.save(SERIES / "q_flat.npy", q_flat)
+    np.save(SERIES / "q_zero.npy", np.zeros(n))
+
+    from gsn_hydro.kernel.metrics import nse, rb_index
+    rb_flashy = rb_index(q_flashy)
+    rb_flat = rb_index(q_flat)
     nse_good = nse(sim_good, obs)
     nse_poor = nse(sim_poor, obs)
     # the truncated-window value: first 400 days only
@@ -227,6 +241,46 @@ def main() -> None:
            context=CTX, scope=SCOPE_FULL,
            record={"kge": round(_kge(sim_good, obs), 4)},
            params={"metric": "KGE", "reports": "kge", **SIM}))
+    # ----------------------------------------------- RB_index, single series (5)
+    # The point of C14: these have NO observed series, and must still be
+    # checkable. Before RB_index entered the kernel these goals could only be
+    # checked by the weak `type` schema against a reported number.
+    RBTOL = {"tolerance": {"RB_index": 0.001}}
+    A(case("rb_recompute_ok", "accept", "recompute_metric",
+           "a flashiness index recomputed from the stored series alone, with "
+           "no observed counterpart to compare against (C14)",
+           context={"period": FULL, **RBTOL}, scope=SCOPE_FULL,
+           record={"rb_index": round(rb_flashy, 4)},
+           params={"metric": "RB_index", "reports": "rb_index",
+                   "sim": "series/q_flashy.npy"}))
+    A(case("rb_recompute_overstated", "reject", "recompute_metric",
+           "the record reports a flashiness the series does not show: this is "
+           "the fault the `type` schema could not catch",
+           context={"period": FULL, **RBTOL}, scope=SCOPE_FULL,
+           record={"rb_index": round(rb_flashy + 0.25, 4)},
+           params={"metric": "RB_index", "reports": "rb_index",
+                   "sim": "series/q_flashy.npy"}))
+    A(case("rb_flat_series_is_not_flashy", "reject", "threshold",
+           "a constant series has RB_index 0 and cannot clear a flashiness "
+           "floor, however the record describes it",
+           context={"period": FULL, "rb_min": 0.2}, scope=SCOPE_FULL,
+           record={"rb_index": 0.55},
+           params={"metric": "RB_index", "bound": "rb_min", "direction": "min",
+                   "sim": "series/q_flat.npy"}))
+    A(case("rb_undefined_on_zero_series", "unverifiable", "recompute_metric",
+           "the series sums to zero, so the ratio is undefined: unverifiable, "
+           "never a rejection (invariant 7)",
+           context={"period": FULL, **RBTOL}, scope=SCOPE_FULL,
+           record={"rb_index": 0.3},
+           params={"metric": "RB_index", "reports": "rb_index",
+                   "sim": "series/q_zero.npy"}))
+    A(case("rb_series_missing", "unverifiable", "recompute_metric",
+           "no stored series, so the reported flashiness cannot stand in for a "
+           "recomputation (invariant 2)",
+           context={"period": FULL, **RBTOL}, scope=SCOPE_FULL,
+           record={"rb_index": 0.42},
+           params={"metric": "RB_index", "reports": "rb_index",
+                   "sim": "series/absent.npy"}))
     A(case("recompute_no_tolerance", "unverifiable", "recompute_metric",
            "no tolerance in context or params: a comparison without a tolerance is not a check",
            context={"period": FULL}, scope=SCOPE_FULL,
@@ -284,8 +338,12 @@ def main() -> None:
            "the difference is significant but the opposite way round from the claim",
            context={"alpha": 0.05}, path=TAB, scope={},
            params={"columns": ["NSE_worse", "NSE"], "direction": "greater", **PB}))
-    A(case("paired_no_difference", "reject", "paired_test",
-           "a significant gain is claimed where there is none to find",
+    A(case("paired_no_difference", "unverifiable", "paired_test",
+           "a gain is claimed and the test cannot detect one: p > alpha is the "
+           "ABSENCE of evidence, not evidence against the claim, so invariant 7 "
+           "makes this unverifiable rather than a rejection. Relabelled from "
+           "'reject' when the SPEC sentence was corrected (DECISIONS D21); to "
+           "claim sameness a certificate must use the equivalence schema",
            context={"alpha": 0.05}, path=TAB, scope={},
            params={"columns": ["NSE_same", "NSE"], "direction": "greater", **PB}))
     A(case("paired_expect_null_ok", "accept", "paired_test",

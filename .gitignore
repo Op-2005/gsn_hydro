@@ -47,9 +47,17 @@ neural_hydro_runs/**
 #               provenance records for the ignored data; small, and the only
 #               way a reader knows what the certificates point at.
 #   experiments/legacy/frozen_*.json — the frozen thresholds and tolerances.
+
 # Do not add any of the above. If a sweep or ignore rule would catch them,
 # the rule is wrong.
 !data/README.md
 !data/MANIFEST.sha256
 !neural_hydro_runs/README.md
 !neural_hydro_runs/MANIFEST.sha256
+
+# Regenerable pictures, not run evidence. `results/` is otherwise committed
+# because those artifacts cannot be regenerated and the write-up cites them;
+# these are rebuilt from committed code in a second by
+# `python3 -m gsn_hydro.viz`, and they churn on every rebuild. The viewer
+# template and exporter ARE committed, under gsn_hydro/viz/.
+results/viz/

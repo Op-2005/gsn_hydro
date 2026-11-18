@@ -107,9 +107,45 @@ def test_the_unrun_experiments_are_marked_unrun_and_say_why(payload):
     assert by["E3"]["status"] == "settings-frozen"
     assert by["E4"]["status"] == "not-written"
     for eid in ("E3", "E4"):
-        assert by[eid]["has_results"] is False
-        assert by[eid]["headline"] == []
+        assert by[eid]["status"] != "run", eid
         assert by[eid]["blocked_on"], f"{eid} must say what blocks it"
+    assert by["E4"]["has_results"] is False
+    assert by["E4"]["headline"] == []
+
+
+def test_a_development_seed_validation_is_never_shown_as_the_result(payload):
+    """E3 has a dev validation and no test-seed run.
+
+    The seed discipline is the project's loudest rule, and the way a view
+    breaks it is by printing development numbers under the experiment's name
+    as though they answered the question. So: E3 is flagged ``dev_only``, its
+    status is not ``run``, and its first headline row says in words that this
+    is not the answer to its question.
+    """
+    e3 = [e for e in payload["experiments"] if e["id"] == "E3"][0]
+    if not e3["has_results"]:
+        pytest.skip("no E3 summary committed at all")
+
+    # `dev_only` is derived from the disk, not declared, so this test has to
+    # hold in BOTH states: before the test-seed run, and after it. Asserting
+    # only the first state would turn this guard into a failure the moment E3
+    # legitimately finishes, and a guard that fails on success gets deleted.
+    if e3["dev_only"]:
+        assert e3["status"] != "run"
+        assert "dev_validation" in (e3["summary_path"] or "")
+        first = e3["headline"][0]
+        assert "NOT" in first["k"] or "not" in first["v"], first
+        assert "dev" in first["v"], first
+    else:
+        # A real run must be reading the folder root, never the validation.
+        assert e3["status"] == "run"
+        assert "dev_validation" not in (e3["summary_path"] or "")
+        assert e3["headline"], "a finished E3 must carry a headline"
+
+    # and no experiment whose numbers are real is marked dev_only
+    for eid in ("E1", "E2", "E5"):
+        got = [e for e in payload["experiments"] if e["id"] == eid][0]
+        assert got["dev_only"] is False, eid
 
 
 def test_the_run_experiments_carry_real_headlines(payload):
@@ -221,6 +257,20 @@ def test_every_named_results_folder_exists():
     for spec in EXPERIMENTS:
         if spec.get("results"):
             assert (ROOT / spec["results"]).is_dir(), spec["results"]
+
+
+def test_every_named_summary_actually_resolves():
+    """A caption pointing at a summary that is not there would be a lie.
+
+    The experiment may legitimately have no summary (``summary`` is None).
+    What must not happen is a path that names one and misses.
+    """
+    for spec in EXPERIMENTS:
+        name = spec.get("summary")
+        if not name:
+            continue
+        p = RESULTS / name / "summary.json"
+        assert p.is_file(), f"{spec['id']} names {p} and it is not there"
 
 
 def test_e5_is_derived_and_runs_nothing(payload):

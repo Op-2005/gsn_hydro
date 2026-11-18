@@ -334,7 +334,45 @@ def _headline_e5(s: dict[str, Any]) -> list[dict[str, str]]:
     return out
 
 
-_HEADLINES = {"E1": _headline_e1, "E2": _headline_e2, "E5": _headline_e5}
+def _headline_e3(s: dict[str, Any]) -> list[dict[str, str]]:
+    """E3's development-seed validation, labelled as such on every line.
+
+    These are **not** an answer to Q3. The experiment's pre-registration puts
+    its measurement on test seeds 5200-5599 and that run has not happened, so
+    reporting these as the result would be exactly the error the seed
+    discipline exists to prevent. The first row says so, and the view renders
+    an experiment with ``dev_only`` set with its status pill still reading
+    "settings frozen".
+    """
+    arms = s.get("arms", {}) or {}
+    split = str(s.get("split", "?"))
+    seeds = s.get("seeds", []) or []
+    out = [
+        {"k": "NOT the answer to Q3",
+         "v": f"{split} seeds {seeds[0] if seeds else '?'}"
+              f"-{seeds[-1] if seeds else '?'}, "
+              f"n={s.get('n_basins', '?')} basins. The pre-registered run on "
+              f"test seeds has not happened."},
+    ]
+    for name in sorted(arms):
+        a = arms[name] or {}
+        agree = a.get("agreement")
+        checks = a.get("mean_checks")
+        err = a.get("committed_error_rate")
+        out.append({
+            "k": name,
+            "v": f"agreement {agree:.2f}" if isinstance(agree, (int, float))
+                 else "agreement ?",
+        })
+        out[-1]["v"] += (f", {checks:.1f} checks" if isinstance(checks, (int, float))
+                         else ", checks n/a")
+        out[-1]["v"] += (f", committed error {err:.2f}"
+                         if isinstance(err, (int, float)) else "")
+    return out
+
+
+_HEADLINES = {"E1": _headline_e1, "E2": _headline_e2, "E3": _headline_e3,
+              "E5": _headline_e5}
 
 
 # ------------------------------------------------------------ coverage curve
@@ -464,11 +502,36 @@ def architecture_payload(results_root: str | Path,
         summaries[spec["id"]] = s
         e = {k: v for k, v in spec.items() if k != "summary"}
         e["question_text"] = QUESTIONS.get(spec["question"], "")
+        # "has results" means a summary was found, not that the experiment has
+        # run its pre-registered measurement. E3 has a development-seed
+        # validation and no test-seed run, so it has results and is not run.
         e["has_results"] = s is not None
+
+        # `dev_only` is DERIVED, never declared. An experiment whose spec
+        # points at a development validation stops being dev-only the moment a
+        # real summary appears at its folder root, and the flag has to follow
+        # the disk or the view will keep calling a finished experiment
+        # "development seeds only". The seed discipline is this project's
+        # loudest rule and a stale boolean is exactly how a picture breaks it.
+        dev_only = bool(spec.get("dev_only"))
+        if dev_only:
+            # The experiment's own folder, derived from its dev-validation
+            # path: "E3_decisions/dev_validation" -> "E3_decisions".
+            root_name = str(spec.get("summary") or "").split("/")[0]
+            real = _read_summary(results_root, root_name) if root_name else None
+            if real is not None:
+                s, dev_only = real, False
+                e["status"] = "run"
+                e["summary"] = root_name
+        e["dev_only"] = dev_only
+
         fn = _HEADLINES.get(spec["id"])
         e["headline"] = fn(s) if (fn and s) else []
-        e["summary_path"] = (f"{spec['results']}summary.json"
-                             if spec.get("results") else None)
+        # The path the caption prints must be the file actually read, which for
+        # a dev-only experiment is nested under dev_validation/ rather than at
+        # the folder root.
+        shown = e.get("summary") or spec.get("summary")
+        e["summary_path"] = (f"results/{shown}/summary.json" if shown else None)
         experiments.append(e)
 
     return {

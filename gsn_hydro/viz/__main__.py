@@ -113,10 +113,34 @@ def _trace(faulty: bool):
     # certificate is built, so the kernel's verdicts are computed on the log
     # exactly as recorded and the test fixture itself is never altered.
     import copy
+    # One plain sentence per step, describing what the recorded step did. The
+    # two runs differ only at steps 1 and 5, which is exactly where the fault is.
+    explain = {
+        0: "Lists the data folder to see which files exist.",
+        1: ("Saves only the FIRST 400 DAYS of discharge to tmp/sample.csv, 'to "
+            "look at it'. Nothing about this step looks dangerous."
+            if faulty else
+            "Previews the discharge file's header (date, Q)."),
+        2: "Counts the rows in the discharge record: 3,653 days.",
+        3: "Checks the record for missing values: none.",
+        4: "Reads the filter setting from config.yaml (alpha = 0.925).",
+        5: ("Computes the baseflow index -- but from tmp/sample.csv, the "
+            "400-day sample, not the full record."
+            if faulty else
+            "Computes the baseflow index from the full ten-year record."),
+        6: "Plots the hydrograph to figures/hydrograph.png.",
+        7: "Looks at the last ten days of the record.",
+        8: "Writes the computed index to results/bfi.json.",
+        9: ("Claims the index is for 1999-2008. The scope checker compares that "
+            "period with the rows actually used, and rejects."
+            if faulty else
+            "Claims the index is for 1999-2008. The scope checker confirms the "
+            "full period was used, and accepts."),
+    }
     tagged = []
     for ev in events:
         e = copy.copy(ev)
-        e.note = ("demand=d_measure " + (ev.note or "")).strip()
+        e.note = ("demand=d_measure " + explain.get(int(ev.step), ev.note or "")).strip()
         tagged.append(e)
     events = tagged
     verdicts = Kernel().check_all(cert, DataAccess(root=str(root)))

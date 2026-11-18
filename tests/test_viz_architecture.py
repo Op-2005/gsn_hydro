@@ -475,3 +475,13 @@ def test_every_results_note_points_at_files_that_exist():
         for ref in re.findall(r"`(experiments/[^`]+)`", body):
             assert (ROOT / ref).exists(), f"{note}: {ref} does not exist"
         assert "README.md" in body, f"{note} does not point at the experiment"
+
+
+def test_every_experiment_says_how_it_uses_the_kernel(payload):
+    """The de Bruijn kernel is the subject; each experiment must say its role."""
+    from gsn_hydro.viz.architecture import SCHEMA_ORDER
+    for a in payload["actors"]:
+        k = a.get("kernel", "")
+        assert len(k) > 40, f"{a['id']} does not say how it uses the kernel"
+        named = [s for s in SCHEMA_ORDER if s in k]
+        assert named, f"{a['id']}'s kernel line names no checker"

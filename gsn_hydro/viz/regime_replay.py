@@ -61,6 +61,55 @@ def _obs_path(run: Any) -> str:
     return "observed discharge"
 
 
+def _f(x: Any, nd: int = 3) -> str:
+    try:
+        return f"{float(x):.{nd}f}"
+    except (TypeError, ValueError):
+        return "not measured"
+
+
+def _explain(did: str, what: str, meas: dict[str, Any],
+             nse_by: dict[str, Any]) -> str:
+    """One specific sentence for a step, built from what the run measured.
+
+    The thresholds quoted are the case's own MARGINS, read at call time, so a
+    sentence cannot state a bound the checkers do not use.
+    """
+    from ..cases.regime import MARGINS as M
+    if did == "D_water_balance":
+        return (f"Measures the water balance: mean flow {_f(meas.get('q_mean'), 2)} "
+                f"mm/day, runoff ratio {_f(meas.get('runoff_ratio'), 2)}. A sanity "
+                "check that the record is physically plausible.")
+    if did == "D_flashiness":
+        rb = meas.get("rb_index")
+        verdict = ("flashy" if rb is not None and rb >= M["rb_flashy_min"] else
+                   "seasonal" if rb is not None and rb <= M["rb_seasonal_max"] else
+                   "neither clearly flashy nor clearly seasonal")
+        return (f"Measures flashiness with the Richards-Baker index: {_f(rb)}. "
+                f"Flashy needs at least {M['rb_flashy_min']}, seasonal at most "
+                f"{M['rb_seasonal_max']}, so this basin measures as {verdict}.")
+    if did == "D_seasonality":
+        return (f"Measures the annual cycle: seasonal strength "
+                f"{_f(meas.get('seasonal_strength'), 2)}, recession constant "
+                f"{_f(meas.get('recession_k'), 1)} days.")
+    fit = _FIT_OF.get(did)
+    if fit is not None:
+        nse = nse_by.get(fit)
+        extra = (f" It must also beat both single models by "
+                 f"{M['hybrid_margin']} to count." if fit == "hybrid" else "")
+        ok = (nse is not None and nse >= M["adequacy_nse_min"])
+        return (f"Fits the {fit} model. Validation NSE {_f(nse)} (1 is perfect, 0 "
+                f"is no better than the average flow); the bound is "
+                f"{M['adequacy_nse_min']}, so this fit is "
+                f"{'adequate' if ok else 'NOT adequate'}.{extra}")
+    if did == "D_adequacy":
+        return (f"Re-tests the certified model ({meas.get('certified_structure')}) "
+                "on held-out years it never saw: flashiness error "
+                f"{_f(meas.get('rb_abs_error_adequacy'))}, baseflow error "
+                f"{_f(meas.get('bfi_abs_error_adequacy'))}.")
+    return what
+
+
 def regime_trace(run: Any) -> list[Event]:
     """The event log implied by a finished ``run_basin`` result."""
     meas = dict(getattr(run, "measurements", {}) or {})
@@ -107,7 +156,7 @@ def regime_trace(run: Any) -> list[Event]:
             # `demand=<id>` is the convention replay_payload reads to set the
             # acting node. It is what makes this replay highlight WHO is doing
             # the work, which the baseflow replay cannot do.
-            note=f"demand={did} {what}",
+            note=f"demand={did} {_explain(did, what, meas, nse_by)}",
         ))
         step += 1
 
@@ -125,6 +174,8 @@ def regime_trace(run: Any) -> list[Event]:
             claim={"statement": f"The certified structure for this basin is "
                                 f"{structure}.",
                    "certified_structure": structure},
-            note="the decision the argument supports",
+            note=(f"The decision. Structures whose evidence is present: "
+                  f"{', '.join(map(str, eligible or [])) or 'none'}. Certified: "
+                  f"{structure} -- the best-validating of those."),
         ))
     return events

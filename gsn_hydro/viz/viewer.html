@@ -140,6 +140,20 @@
   .kern .k.used{border-color:var(--bridge);
     background:color-mix(in srgb,var(--bridge) 8%,var(--bg))}
   .kernrule{font-size:12px;color:var(--ink);margin:8px 0 0;font-weight:600}
+  .card p.what{margin:8px 0 6px;font-size:13px;line-height:1.5;color:var(--ink)}
+  .chk{margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+  .chkh{font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--muted);
+    text-transform:uppercase;margin-bottom:5px}
+  .chkl{font-size:12px;margin:0 0 7px}
+  .chkr{font-size:11.5px;color:var(--muted);margin:2px 0 0 2px;line-height:1.4}
+  .ktab{border-collapse:collapse;margin:6px 0 0;font-size:12px;width:100%;max-width:960px}
+  .ktab th{text-align:left;font-size:10.5px;color:var(--muted);font-weight:700;
+    padding:4px 8px;border-bottom:1px solid var(--line)}
+  .ktab td{padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  .ktab td.ids{font-size:11px;color:var(--muted)}
+  .ktab td.n.accept{color:var(--accept);font-weight:700}
+  .ktab td.n.reject{color:var(--reject);font-weight:700}
+  .ktab td.n.unverifiable{color:var(--unver);font-weight:700}
 </style>
 </head>
 <body>
@@ -445,6 +459,33 @@
     det2.appendChild(el("p",null,"\u25cf marks the "+Object.keys(used).length+" of "+
       K.n+" this certificate exercises. The same "+K.n+
       " are the only checkers used anywhere in the project."));
+
+    /* The kernel ON THIS CERTIFICATE: for each checker, how many claims it
+       decided and how. The de Bruijn point made concrete -- a handful of
+       checkers, each reused across many claims. */
+    var tab=el("table","ktab");
+    var hr=el("tr");
+    ["checker","claims it decided","accept","reject","unverifiable","which claims"].forEach(function(hd){
+      hr.appendChild(el("th",null,hd)); });
+    tab.appendChild(hr);
+    K.checkers.forEach(function(c){
+      var js=(G.nodes||[]).filter(function(n){ return n.kind==="justification" && n.schema===c.name; });
+      if(!js.length) return;
+      var tl={accept:0,reject:0,unverifiable:0};
+      js.forEach(function(j){ var s=(V[j.id]||{}).status; if(s in tl) tl[s]++; });
+      var tr=el("tr");
+      tr.appendChild(el("td","mono",c.name));
+      tr.appendChild(el("td",null,String(js.length)));
+      ["accept","reject","unverifiable"].forEach(function(s){
+        var td=el("td",tl[s]?("n "+s):null,String(tl[s])); tr.appendChild(td); });
+      tr.appendChild(el("td","ids",js.map(function(j){return j.id;}).join(", ")));
+      tab.appendChild(tr);
+    });
+    var njs=(G.nodes||[]).filter(function(n){return n.kind==="justification";}).length;
+    det2.appendChild(el("p","kernrule","On this certificate: "+njs+" claims, decided by "+
+      Object.keys(used).length+" checkers."));
+    det2.appendChild(tab);
+    det2.open=true;
     host.appendChild(det2);
   })();
 
@@ -609,6 +650,40 @@
         ws.textContent=wn.statement; card.appendChild(ws);
       }
     }
+    /* What this step did, in a sentence. The note carries it after the
+       `demand=<id>` token that names the acting node. */
+    var said=String(f.note||"").replace(/^demand=\S+\s*/,"");
+    if(said){
+      var wh=document.createElement("p");
+      wh.className="what"; wh.textContent=said; card.appendChild(wh);
+    }
+    /* The checks that test this task's output, with the kernel's verdict and
+       reason. This is where the de Bruijn kernel meets the step: the worker
+       did the work above, and these checkers decided whether it holds. */
+    var checks=(G.nodes||[]).filter(function(n){
+      return n.kind==="justification" && firing[n.id];
+    });
+    if(checks.length){
+      var ch=document.createElement("div"); ch.className="chk";
+      var hh=document.createElement("div"); hh.className="chkh";
+      hh.textContent="checked by the kernel ("+checks.length+")";
+      ch.appendChild(hh);
+      checks.forEach(function(j){
+        var vv=V[j.id]||{};
+        var line=document.createElement("div"); line.className="chkl";
+        var pill=document.createElement("span");
+        pill.className="pill "+(vv.status||""); pill.textContent=vv.status||"?";
+        line.appendChild(pill);
+        var nm=document.createElement("b"); nm.textContent=" "+j.schema;
+        line.appendChild(nm);
+        line.appendChild(document.createTextNode(" \u2192 "+(j.goal||"")));
+        var rs=document.createElement("div"); rs.className="chkr";
+        rs.textContent=vv.reason||"";
+        line.appendChild(rs);
+        ch.appendChild(line);
+      });
+      card.appendChild(ch);
+    }
     var dl=document.createElement("dl");
     row(dl,"effect",f.effect);
     if(!f.actor) row(dl,"acting node","not recorded (no agent label)");
@@ -618,7 +693,6 @@
     Object.keys(f.values||{}).forEach(function(k){
       row(dl,"values."+k,String(f.values[k]));});
     if(f.claim) row(dl,"claim",JSON.stringify(f.claim));
-    if(f.note) row(dl,"note",f.note);
     card.appendChild(dl);
     if(Object.keys(f.values||{}).length){
       var warn=document.createElement("p");

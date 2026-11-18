@@ -255,6 +255,7 @@ PIPELINE: list[dict[str, Any]] = [
 ACTORS: list[dict[str, Any]] = [
     {
         "id": "E1",
+        "kernel": "Checkers used: scope, paired_test, recompute_metric. Each of the paper's claims is recomputed from the files its authors stored. Where a file the claim needs was never saved, the kernel returns unverifiable rather than guessing -- which is what happened to three of the paper's sub-goals.",
         "actor": "no agent — a hand-written certificate over stored artifacts",
         "sandbox": "none; evidence is read from files the paper's own runs left "
                    "behind",
@@ -276,6 +277,7 @@ ACTORS: list[dict[str, Any]] = [
     },
     {
         "id": "E2",
+        "kernel": "Three detectors assembled from the kernel's checkers. Legacy: type plus a threshold on the agent's REPORTED value, so it trusts the agent. Kernel without scope: type, recompute_metric, threshold. Full kernel: the same plus scope. The last two differ by exactly one checker, and that difference is the measurement.",
         "actor": "a fault injector — a script that corrupts evidence in seven "
                  "named ways",
         "sandbox": "synthetic basins from the continuum generator; the injector "
@@ -300,6 +302,7 @@ ACTORS: list[dict[str, Any]] = [
     },
     {
         "id": "E3",
+        "kernel": "Every basin's flashy/seasonal certificate is checked by five of the eight checkers: threshold, type, scope, recompute_metric, side_effects. The six decision policies consume those verdicts. A policy chooses which checks to look at and when to stop; it never decides what a verdict is.",
         "actor": "an orchestrator — six decision policies over a shared, "
                  "pre-computed check outcome table",
         "sandbox": "400 synthetic basins, test seeds 5200-5599; outcomes stored "
@@ -324,6 +327,7 @@ ACTORS: list[dict[str, Any]] = [
     },
     {
         "id": "E4",
+        "kernel": 'All eight checkers, unchanged, applied to certificates derived from real agent traces instead of written by hand. This is where scope stops being fed hand-declared ranges and starts checking the rows an agent actually touched, as recorded by the sandbox. Not run.',
         "actor": "a real Claude Code session, one per task — the only experiment "
                  "where a language model acts",
         "sandbox": "gsn_hydro/trace/sandbox.py wrapping file and dataframe "
@@ -342,6 +346,7 @@ ACTORS: list[dict[str, Any]] = [
     },
     {
         "id": "E5",
+        "kernel": "All eight checkers, switched on one at a time in a fixed order -- type, scope, recompute_metric, threshold, paired_test, equivalence, agreement, side_effects -- recounting after each how many of the claims in two certificates the kernel can decide. The answer to 'is the kernel big enough'.",
         "actor": "no actor — the schemas are switched on one at a time over "
                  "certificates the other experiments already produced",
         "sandbox": "none; no run of its own",

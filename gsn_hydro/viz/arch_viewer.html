@@ -612,6 +612,7 @@
       dlrow(dl2,"actor",a.actor);
       dlrow(dl2,"sandbox",a.sandbox);
       dlrow(dl2,"what fires",a.fires);
+      if(a.kernel) dlrow(dl2,"the kernel here",a.kernel);
       card.appendChild(dl2);
 
       var strip=E("div","strip");

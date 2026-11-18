@@ -191,16 +191,13 @@ two anchorless holes score 0/254 and 0/282 at k=2, the anchored hole 0.956/365).
    `recompute_metric`'s parameters. A `scope` justification written without them
    silently skips the length check. Conditional by design, but a surprising
    coupling for someone reading `scope`'s paragraph alone.
-5. **E5's coverage curve is measured on one certificate.** `[F]` Coverage
-   saturating at five schemas is a property of the E1 argument's shape, not a
-   general result. A case with redundant versions or side effects to police is
-   what would make the remaining three schemas earn their place.
-10. ~~**Two flashiness checking goals rest on the `type` schema.**~~ **Fixed
-   this session** `[F]`. `RB_index` is in the kernel (SPEC C14, D15) and both
-   goals moved to `threshold`, which recomputes and never reads a report.
-   Verified on development seeds 3000–3029: both decided on every basin, **0
-   unverifiable**. The dossier's "weakest links" bullet has been corrected.
-   *What this surfaced, now issue 17.*
+5. ~~**E5's coverage curve is measured on one certificate.**~~ **Closed this
+   session** `[F]`. E5 now pools the paper and regime certificates, 31
+   justifications in all. The paper case saturates at five schemas; the regime
+   case does **not** -- it stalls until `side_effects`, the eighth. So the
+   "three schemas are idle" reading was a property of one argument's shape and
+   of this schema ordering, and that is now shown by measurement rather than
+   hedged in prose. Pooled coverage climbs to 31/31 at eight schemas. D25.
 11. **The hybrid's structural support does not recover the generator's hybrid
    label.** `[F]` The hybrid clears both margins on 93% of development basins
    the generator labels *seasonal* (83% at margin 0.05), because the hybrid model

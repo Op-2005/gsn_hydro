@@ -1088,3 +1088,46 @@ E3's four settings are now frozen on development data and committed:
 pre-registration `experiments/E3_decisions/PREREG.md` is written and commits to
 them, along with the kill criteria and a pre-registered negative on the
 band-abstention prediction.
+
+## D25. E5 pools two certificates, which disproves the "idle schemas" reading
+
+**Date:** 2026-11-18
+
+Known issue 5 said E5's coverage curve was measured on one certificate, so
+saturation at five schemas was a property of the E1 argument's shape rather than
+a general result. That was the right caveat and it was carried as prose. It is
+now a measurement.
+
+E5 reads the regime certificate alongside the paper one. Which basin does not
+matter: the structure is written by hand and does not change with the data
+(invariant 6), so every basin gives the same schema census. Seed 3000 is named
+so the figure is reproducible.
+
+| certificate | justifications | saturates at |
+|---|---|---|
+| paper | 8 | 5 schemas |
+| regime | 23 | **8 schemas** |
+| pooled | 31 | 8 schemas |
+
+The regime certificate stalls at 0.957 from the fourth schema until
+`side_effects`, the eighth, because one justification polices writes and nothing
+earlier in the ordering can decide it. Pooled coverage: 16% / 45% / 61% / 87% /
+97% / 97% / 97% / **100%**.
+
+**Why this is worth the change.** Measured on the paper case alone the curve
+invites the reading that three of eight schemas are idle, which would be an
+argument for a smaller kernel and against the schemas that cost the most to
+justify. Two curves show that reading is false: `side_effects` is idle on one
+argument and load-bearing on the other. The honest statement of Q5 is that
+coverage is a property of the argument's shape and of the ordering, and the
+pooled curve is what a reader should take as the answer.
+
+`paired_test` is used by the paper case and not by the regime case;
+`equivalence` and `agreement` are used by neither, so three schemas still have
+no case making them earn their place and that part of issue 5 stands. The
+remaining gap is narrower and better stated than before: it is two schemas short
+of a case, not three idle ones.
+
+The summary keeps the paper-only curve under its original `curve` key for
+continuity with earlier runs, and adds `per_case`, `pooled` and
+`saturation_n_schemas`.

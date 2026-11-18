@@ -108,12 +108,29 @@ Coverage over the E1 certificate as schemas are added in the fixed order.
 | 5 | paired_test | **100%** |
 | 6-8 | equivalence, agreement, side_effects | 100% |
 
-**927 lines of trusted code decide 8 of 8 justifications.** Coverage reaches
-100% at five schemas; the last three add nothing for this certificate. That
-flattening is the measurement, not a disappointment — it says the trade-off
-between a larger checker and more routine work saturates quickly on an argument
-of this shape, and that a different case (one with redundant versions, or with
-side effects to police) is what would make the remaining three earn their place.
+**The trusted kernel decides every justification in both certificates**, 31 of
+31, and the shape of the curve is the result rather than the endpoint.
+
+| certificate | justifications | coverage reaches 100% at |
+|---|---|---|
+| the paper argument | 8 | **5** schemas |
+| the regime case | 23 | **8** schemas |
+| pooled | 31 | 8 schemas |
+
+Measured on the paper argument alone this curve flattens after five schemas,
+which invites the reading that three of the eight are idle — and that would be
+an argument for a smaller kernel, aimed exactly at the schemas that cost the
+most to justify. The regime certificate shows that reading is false. It stalls
+one justification short of complete from the fourth schema until
+`side_effects`, the eighth, because one of its justifications polices writes and
+nothing earlier in the ordering can decide it.
+
+So coverage saturates at a point that depends on the argument's shape and on the
+order the schemas are added, not on the method. A schema idle in one case is
+load-bearing in the other. Two curves say that; one curve could only hedge it.
+`equivalence` and `agreement` are still used by neither case, so two schemas
+remain without an argument that makes them earn their place — a narrower and
+more honest gap than the three we could previously only guess at.
 
 What no checker decides here is not a justification at all. It is the wording of
 the top goal, the context bindings and the assumptions. Those are the trusted

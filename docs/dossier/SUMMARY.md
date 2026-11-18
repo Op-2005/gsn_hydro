@@ -98,11 +98,15 @@ decisions, and it has not been run.
 
 ## How much is routine
 
-E5: **927 lines of trusted code decide 8 of 8 justifications** in the E1
-certificate. Coverage reaches 100% at five of the eight schemas; the last three
-add nothing *for this case*, which is itself a measurement — the trade-off
-between a larger checker and more routine work is real, and here it flattens
-early.
+E5: the trusted kernel **decides every justification in both certificates**,
+31 of 31. Where coverage completes is the finding: the paper argument reaches
+100% at five of the eight schemas, the regime case not until the eighth. A
+schema idle in one argument is load-bearing in the other, so the saturation
+point belongs to the argument's shape and the schema ordering rather than to the
+method. Measured on one certificate this looked like three idle schemas, which
+would have been an argument for a smaller kernel; two certificates show it is
+not. `equivalence` and `agreement` are used by neither case and still lack an
+argument that makes them earn their place.
 
 What no checker decides, in this case, is not any justification. It is the
 wording of the top goal, the context bindings and the assumptions. Those are the

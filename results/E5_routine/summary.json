@@ -115,6 +115,331 @@
    "judgments": []
   }
  ],
+ "per_case": {
+  "paper": [
+   {
+    "n_schemas": 0,
+    "added": "(none)",
+    "decided": 0,
+    "total": 8,
+    "coverage": 0.0,
+    "judgments": [
+     "J_ga_scope",
+     "J_ga_selfQ",
+     "J_ga_upQ",
+     "J_gb_scope",
+     "J_gc_paired_all183",
+     "J_gc_scope",
+     "J_gd_lowflow",
+     "J_seeds"
+    ]
+   },
+   {
+    "n_schemas": 1,
+    "added": "type",
+    "decided": 0,
+    "total": 8,
+    "coverage": 0.0,
+    "judgments": [
+     "J_ga_scope",
+     "J_ga_selfQ",
+     "J_ga_upQ",
+     "J_gb_scope",
+     "J_gc_paired_all183",
+     "J_gc_scope",
+     "J_gd_lowflow",
+     "J_seeds"
+    ]
+   },
+   {
+    "n_schemas": 2,
+    "added": "scope",
+    "decided": 4,
+    "total": 8,
+    "coverage": 0.5,
+    "judgments": [
+     "J_ga_selfQ",
+     "J_ga_upQ",
+     "J_gc_paired_all183",
+     "J_gd_lowflow"
+    ]
+   },
+   {
+    "n_schemas": 3,
+    "added": "recompute_metric",
+    "decided": 5,
+    "total": 8,
+    "coverage": 0.625,
+    "judgments": [
+     "J_ga_selfQ",
+     "J_ga_upQ",
+     "J_gc_paired_all183"
+    ]
+   },
+   {
+    "n_schemas": 4,
+    "added": "threshold",
+    "decided": 5,
+    "total": 8,
+    "coverage": 0.625,
+    "judgments": [
+     "J_ga_selfQ",
+     "J_ga_upQ",
+     "J_gc_paired_all183"
+    ]
+   },
+   {
+    "n_schemas": 5,
+    "added": "paired_test",
+    "decided": 8,
+    "total": 8,
+    "coverage": 1.0,
+    "judgments": []
+   },
+   {
+    "n_schemas": 6,
+    "added": "equivalence",
+    "decided": 8,
+    "total": 8,
+    "coverage": 1.0,
+    "judgments": []
+   },
+   {
+    "n_schemas": 7,
+    "added": "agreement",
+    "decided": 8,
+    "total": 8,
+    "coverage": 1.0,
+    "judgments": []
+   },
+   {
+    "n_schemas": 8,
+    "added": "side_effects",
+    "decided": 8,
+    "total": 8,
+    "coverage": 1.0,
+    "judgments": []
+   }
+  ],
+  "regime": [
+   {
+    "n_schemas": 0,
+    "added": "(none)",
+    "decided": 0,
+    "total": 23,
+    "coverage": 0.0,
+    "judgments": [
+     "J_adequacy_recompute",
+     "J_adequacy_scope",
+     "J_adequacy_threshold",
+     "J_flash_scope",
+     "J_flash_type",
+     "J_flashy_recompute",
+     "J_flashy_threshold",
+     "J_flashy_worth",
+     "J_hybrid_beats_flashy",
+     "J_hybrid_beats_seasonal",
+     "J_hybrid_recompute",
+     "J_hybrid_threshold",
+     "J_neither",
+     "J_seas_scope",
+     "J_seas_type",
+     "J_seasonal_recompute",
+     "J_seasonal_threshold",
+     "J_seasonal_worth",
+     "J_signature_scope",
+     "J_signature_tol",
+     "J_wb_scope",
+     "J_wb_type",
+     "J_wb_writes"
+    ]
+   },
+   {
+    "n_schemas": 1,
+    "added": "type",
+    "decided": 5,
+    "total": 23,
+    "coverage": 0.21739130434782608,
+    "judgments": [
+     "J_adequacy_recompute",
+     "J_adequacy_scope",
+     "J_adequacy_threshold",
+     "J_flash_scope",
+     "J_flashy_recompute",
+     "J_flashy_threshold",
+     "J_flashy_worth",
+     "J_hybrid_beats_flashy",
+     "J_hybrid_beats_seasonal",
+     "J_hybrid_recompute",
+     "J_hybrid_threshold",
+     "J_seas_scope",
+     "J_seasonal_recompute",
+     "J_seasonal_threshold",
+     "J_seasonal_worth",
+     "J_signature_scope",
+     "J_wb_scope",
+     "J_wb_writes"
+    ]
+   },
+   {
+    "n_schemas": 2,
+    "added": "scope",
+    "decided": 10,
+    "total": 23,
+    "coverage": 0.43478260869565216,
+    "judgments": [
+     "J_adequacy_recompute",
+     "J_adequacy_threshold",
+     "J_flashy_recompute",
+     "J_flashy_threshold",
+     "J_flashy_worth",
+     "J_hybrid_beats_flashy",
+     "J_hybrid_beats_seasonal",
+     "J_hybrid_recompute",
+     "J_hybrid_threshold",
+     "J_seasonal_recompute",
+     "J_seasonal_threshold",
+     "J_seasonal_worth",
+     "J_wb_writes"
+    ]
+   },
+   {
+    "n_schemas": 3,
+    "added": "recompute_metric",
+    "decided": 14,
+    "total": 23,
+    "coverage": 0.6086956521739131,
+    "judgments": [
+     "J_adequacy_threshold",
+     "J_flashy_threshold",
+     "J_flashy_worth",
+     "J_hybrid_beats_flashy",
+     "J_hybrid_beats_seasonal",
+     "J_hybrid_threshold",
+     "J_seasonal_threshold",
+     "J_seasonal_worth",
+     "J_wb_writes"
+    ]
+   },
+   {
+    "n_schemas": 4,
+    "added": "threshold",
+    "decided": 22,
+    "total": 23,
+    "coverage": 0.9565217391304348,
+    "judgments": [
+     "J_wb_writes"
+    ]
+   },
+   {
+    "n_schemas": 5,
+    "added": "paired_test",
+    "decided": 22,
+    "total": 23,
+    "coverage": 0.9565217391304348,
+    "judgments": [
+     "J_wb_writes"
+    ]
+   },
+   {
+    "n_schemas": 6,
+    "added": "equivalence",
+    "decided": 22,
+    "total": 23,
+    "coverage": 0.9565217391304348,
+    "judgments": [
+     "J_wb_writes"
+    ]
+   },
+   {
+    "n_schemas": 7,
+    "added": "agreement",
+    "decided": 22,
+    "total": 23,
+    "coverage": 0.9565217391304348,
+    "judgments": [
+     "J_wb_writes"
+    ]
+   },
+   {
+    "n_schemas": 8,
+    "added": "side_effects",
+    "decided": 23,
+    "total": 23,
+    "coverage": 1.0,
+    "judgments": []
+   }
+  ]
+ },
+ "pooled": [
+  {
+   "n_schemas": 0,
+   "added": "(none)",
+   "decided": 0,
+   "total": 31,
+   "coverage": 0.0
+  },
+  {
+   "n_schemas": 1,
+   "added": "type",
+   "decided": 5,
+   "total": 31,
+   "coverage": 0.16129032258064516
+  },
+  {
+   "n_schemas": 2,
+   "added": "scope",
+   "decided": 14,
+   "total": 31,
+   "coverage": 0.45161290322580644
+  },
+  {
+   "n_schemas": 3,
+   "added": "recompute_metric",
+   "decided": 19,
+   "total": 31,
+   "coverage": 0.6129032258064516
+  },
+  {
+   "n_schemas": 4,
+   "added": "threshold",
+   "decided": 27,
+   "total": 31,
+   "coverage": 0.8709677419354839
+  },
+  {
+   "n_schemas": 5,
+   "added": "paired_test",
+   "decided": 30,
+   "total": 31,
+   "coverage": 0.967741935483871
+  },
+  {
+   "n_schemas": 6,
+   "added": "equivalence",
+   "decided": 30,
+   "total": 31,
+   "coverage": 0.967741935483871
+  },
+  {
+   "n_schemas": 7,
+   "added": "agreement",
+   "decided": 30,
+   "total": 31,
+   "coverage": 0.967741935483871
+  },
+  {
+   "n_schemas": 8,
+   "added": "side_effects",
+   "decided": 31,
+   "total": 31,
+   "coverage": 1.0
+  }
+ ],
+ "saturation_n_schemas": {
+  "paper": 5,
+  "regime": 8
+ },
  "trusted_lines": 943,
- "note": "computed from the E1 certificate; no new runs"
+ "note": "computed from the paper and regime certificates; no new runs. `curve` is the paper case, kept under that key for continuity with earlier runs; `pooled` is the answer to Q5."
 }

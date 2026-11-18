@@ -1,19 +1,24 @@
 # Current state — gsn_hydro
 
-**Stamp:** 2026-11-18, branch `rewire`, commit `a14175d` plus the uncommitted work below.
-**Verified this session:** `PYTHONPATH=$PWD python3 -m pytest -q tests` → **227
-passed in 21.9s**. E1, E2 and E5 were re-run after the D21 spec fix: E1's top
-goal moved refuted → **unverifiable** (exactly one justification changed), E2
-reproduced **bit-identically** (it does not use `paired_test`, which is the
-audit signal that the fix was correctly scoped), and E5's curve is unchanged at
-943 trusted lines. The trusted kernel is **943 lines**
-against an 836 baseline and a 1254 ceiling (+107, +12.8%; `RB_index` in D15 and
-the `paired_test` correction in D23). That is 75% of the ceiling, so invariant 9
-is satisfied.
-The arena holds **51 labelled cases** and both kernel implementations agree on
-all of them. E1, E2 and E5 were all re-run this session and their
-artifacts in `results/` are current. Every legacy number is read from `results/legacy/`, not
-recomputed.
+**Stamp:** 2026-11-18, branch `rewire`, commit `0c2a251` plus the uncommitted work below.
+**Verified this session:** `PYTHONPATH=$PWD python3 -m pytest -q tests` → **270
+passed, 3 xfailed**. The three xfails are not tolerated failures: they are the
+`scope` defects registered in `KNOWN_DEFECTS` (`tests/test_arena.py`), each with
+a recorded decision in D28 and a guard that fails if one is silently fixed.
+
+The trusted kernel's line count is reported with E5's curve
+(`trusted_lines` in `results/E5_routine/summary.json`) against the baseline and
+ceiling in `ARCHITECTURE.md` invariant 9; it is read from the artifact rather
+than restated here. No kernel line changed this session.
+
+The arena's case counts are in `tests/arena/INDEX.json`. The two implementations
+agree on every case **except** the three registered defects, which is a change
+from "all of them": the discriminating case for known issue 3 had never been
+written, and writing it surfaced disagreements in both directions — including on
+E1's real certificate, where `params["union_keys"]` turns out to be implemented
+in one kernel, used by E1, and defined in `SPEC.md` nowhere. D28.
+
+Every legacy number is read from `results/legacy/`, not recomputed.
 
 **The full CAMELS delivery landed this session.** All 183 study basins now have
 an observed-discharge record: 1,461 complete days each over the paper's test
@@ -179,13 +184,29 @@ two anchorless holes score 0/254 and 0/282 at k=2, the anchored hole 0.956/365).
 2. **C0 closes the shape E2 found, not the whole fault class.** `[F]` An
    overstated *table* — one declaring a basin set it does not carry — has no array
    to count. C10 catches it in the per-basin schemas but `scope` itself does not,
-   so a goal supported by `scope` alone retains the gap. Recorded in `SPEC.md`;
-   the next arena case to write.
-3. **One spec ambiguity is deliberately open.** `[F]` Which context keys count as
-   scope requirements. Both implementations were pushed to the same reading by
-   the same force, so their agreement is weak evidence there. The discriminating
-   arena case (a context binding something scope-like outside
-   period/basins/seeds, such as `forcing`) is not yet written.
+   so a goal supported by `scope` alone retains the gap. **Now pinned as a
+   measurement** by the arena pair `scope_overstated_basin_table` (accept, the
+   documented limit) and `recompute_overstated_basin_table` (unverifiable, C10
+   catching the same evidence). Both implementations agree. The gap is unchanged;
+   what changed is that it can no longer widen silently. D28.
+3. **One spec ambiguity is open and has three live defects.** `[F]` Which context
+   keys count as scope requirements. The discriminating case named here has now
+   been **written**, and it did not confirm the "both pushed to the same reading"
+   hope: A and B disagree, in both directions, and on E1's real certificate.
+   **(a)** A lets a justification narrow its own scope requirement away —
+   `schemas.py:201` checks only `period/basins/seeds` plus whatever
+   `params["keys"]` names, so evidence declaring a *different* forcing dataset
+   than the context requires is **accepted**. **(b)** `params["union_keys"]`,
+   which E1's `J_seeds` and `J_ga_scope` depend on, is defined in `SPEC.md` not at
+   all and in `schemas_alt.py` not at all — so the two-implementation discipline
+   gave E1's load-bearing scope justifications no coverage, and A/B disagree on
+   all four. **(c)** B ignores a required-but-unstated key where the spec says
+   `unverifiable`. All three are registered in `KNOWN_DEFECTS`
+   (`tests/test_arena.py`) as xfails with a guard that fails if one is silently
+   fixed. **Not repaired here, and deliberately so:** the literal reading would
+   make `scope` compare `hybrid_margin`, `nse_min` and `tolerance` as scope and
+   break the regime case, so the fix is a specification decision. **Needs the
+   user's call.** D28.
 4. **`scope`'s strength depends on another schema's params.** `[F]` C0 counts
    only series named by `params.sim`/`params.obs` or `record["*_path"]`, which are
    `recompute_metric`'s parameters. A `scope` justification written without them
@@ -287,13 +308,13 @@ two anchorless holes score 0/254 and 0/282 at k=2, the anchored hole 0.956/365).
 
 ## Next milestones
 
-1. **E3 — sequential decisions under uncertainty (Q3).** The last unblocked
-   experiment. The machinery is built and unit-tested; what is missing is a
-   pre-registration and a run on test seeds 5200–5599 against the comparison set
-   (legacy fixed order, fixed order with uncertainty, random order, the value
-   policy, the hindsight oracle, the rules-only baseline). Measure delta and
-   gamma on development seeds first and record them in the pre-registration —
-   they are currently documented proposals, not measurements.
+1. **Decide what `scope` requires (known issue 3).** Now the highest-value item,
+   and it needs the user rather than more work: three defects are registered in
+   `KNOWN_DEFECTS` and one of them accepts a claim whose evidence used the wrong
+   forcing dataset. The decision is which context keys are scope requirements —
+   not "all of them", because that would compare thresholds as scope. Once
+   decided, `SPEC.md` gains the rule, both implementations follow it,
+   `union_keys` gets defined or removed, and three xfails become passes. D28.
 2. **Wire E1's Gb, Gc and Gd against `data/analysis_intermediates/`.** Newly
    unblocked and the highest-value item after E3: three justifications that have
    only ever returned *unverifiable* can now be decided. Read the subset lists

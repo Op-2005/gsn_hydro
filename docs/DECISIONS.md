@@ -1263,3 +1263,77 @@ not merely by parsing it: five cards build, each strip has seven cells with a
 hover reason, and the tick pattern matches `ACTORS`. A view that renders a wrong
 claim confidently is worse than no view, and "the file was written" is not
 evidence that it draws what it says.
+
+## D28 — the two arena cases SPEC.md asked for, and the three defects they found
+
+Context: `SPEC.md`'s C0 "Known limit" paragraph and known issues 2 and 3 each
+named a missing arena case and said it should be written rather than patched by
+guesswork. Writing them was listed as milestone 3 in `CURRENT_STATE.md` —
+"cheap, and each closes a known gap in the kernel's own coverage." The cases were
+cheap. What they found was not what the issues predicted.
+
+**Issue 2 reproduces exactly as documented, and is now pinned.** A context
+requiring 80 basins against a table carrying 60: `scope` accepts, because a
+declared basin set has no array whose length C0 can count, and C10 catches the
+same evidence as `unverifiable` in the per-basin schemas. Both implementations
+agree. `scope_overstated_basin_table` and `recompute_overstated_basin_table`
+keep the pair together so the gap is a measurement rather than a sentence, and
+the accept label carries an explicit note that it records a known limit rather
+than a desired outcome.
+
+**Issue 3 is worse than "a deliberately open ambiguity".** It produces three
+live defects, all in `scope`, all from one root cause: `SPEC.md` never says which
+context keys are scope requirements.
+
+1. **Implementation A lets a justification narrow its own scope requirement
+   away.** `schemas.py:201` derives the default key set as
+   `("period","basins","seeds")` plus whatever `params["keys"]` adds, so a
+   context key the justification does not name is never compared. Given a
+   context requiring `forcing: maurer` and evidence declaring `forcing: nldas` —
+   a different forcing dataset — A reports "evidence covers period" and
+   **accepts**. The spec's `scope` section says coverage is checked "for each key
+   the context constrains" and that for "any other key present in both: the
+   values must be equal", so this is a claim passing that the spec says is
+   refuted. This is the harmful direction and the reason the defect registry
+   exists. `scope_forcing_mismatch_unnamed_key`.
+2. **`params["union_keys"]` is a parameter the specification does not define.**
+   It is implemented in `schemas.py`, used by E1's `J_seeds` and `J_ga_scope` for
+   the requirement that three evidence items *together* cover three seeds, and
+   appears in `SPEC.md` not at all, in `schemas_alt.py` not at all, and in no
+   arena case before this one. So on E1's most load-bearing scope justifications
+   the two-implementation discipline was providing no coverage whatever: A and B
+   disagree on all four (`J_ga_scope`, `J_seeds`, `J_gb_scope`, `J_gc_scope`),
+   and nothing detected it because the arena never exercised the parameter.
+   `scope_union_across_evidence`.
+3. **Implementation B ignores a required-but-unstated context key**, where the
+   spec says an unstated scope cannot be confirmed and the verdict is
+   `unverifiable`. Same root cause, opposite direction to A's.
+   `scope_forcing_unstated`.
+
+**Why none of this is fixed here.** The naive repair — check every key the
+context constrains, literally — is wrong and would break the regime case. Its
+contexts bind 19 keys outside the core three, and most are thresholds and
+tolerances rather than scope requirements: `hybrid_margin`, `nse_min`,
+`tolerance`, `rb_flashy_min`, `sig_tol_bfi`. Comparing those as scope would be a
+category error. The real question is which context keys *are* scope
+requirements, and answering it is a specification decision with consequences for
+both implementations and for two certificates. `CLAUDE.md` says the invariant
+wins, the conflict gets recorded, and the user is asked whether it blocks
+progress. So it is recorded and asked.
+
+This is the second time a second implementation has earned its keep by finding a
+**specification** defect rather than a coding one — D21/D23 was the first, where
+both implementations were faithful to a `paired_test` sentence that was itself
+wrong. The pattern is now established enough to state: agreement between the two
+implementations is evidence about fidelity to `SPEC.md`, never about whether
+`SPEC.md` is right. Only a case labelled from the spec's own words can test that,
+which is what these six cases do.
+
+**Mechanism added.** `KNOWN_DEFECTS` in `tests/test_arena.py` maps
+(implementation, case) to the defect's description, and the per-implementation
+tests `xfail` against it. The agreement test exempts exactly those cases and no
+others. A new test, `test_a_known_defect_that_got_fixed_is_reported`, fails when
+an entry starts passing — verified by temporarily relabelling a case to match the
+defect, which the guard caught immediately. The registry must shrink
+deliberately; a defect list that can go quietly green is a place where failures
+go to be forgotten.

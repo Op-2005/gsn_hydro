@@ -1,0 +1,119 @@
+{
+ "_case": "scope_union_across_evidence",
+ "_expect": "accept",
+ "_schema": "scope",
+ "_reason": "three evidence items, one seed each, under a context requiring all three seeds: the requirement is met by the items together. This is E1's J_seeds, and the params['union_keys'] mechanism it relies on is absent from SPEC.md and from the second implementation. Pins the behaviour so the gap cannot reopen silently. DECISIONS D28",
+ "top": "G1",
+ "goals": {
+  "G1": {
+   "id": "G1",
+   "statement": "the model is adequate for the basin",
+   "choice_k": null
+  }
+ },
+ "contexts": {
+  "C1": {
+   "id": "C1",
+   "bindings": {
+    "period": [
+     "1999-01-01",
+     "2008-12-31"
+    ],
+    "seeds": [
+     11,
+     13,
+     17
+    ]
+   }
+  }
+ },
+ "assumptions": {},
+ "demands": {
+  "D1": {
+   "id": "D1",
+   "statement": "compute the quantity",
+   "imports": [],
+   "produces": [
+    "e1",
+    "e2",
+    "e3"
+   ]
+  }
+ },
+ "evidence": {
+  "e1": {
+   "id": "e1",
+   "path": "series/obs.npy",
+   "sha256": null,
+   "scope": {
+    "period": [
+     "1999-01-01",
+     "2008-12-31"
+    ],
+    "seeds": [
+     11
+    ]
+   },
+   "record": {}
+  },
+  "e2": {
+   "id": "e2",
+   "path": "series/obs.npy",
+   "sha256": null,
+   "scope": {
+    "period": [
+     "1999-01-01",
+     "2008-12-31"
+    ],
+    "seeds": [
+     13
+    ]
+   },
+   "record": {}
+  },
+  "e3": {
+   "id": "e3",
+   "path": "series/obs.npy",
+   "sha256": null,
+   "scope": {
+    "period": [
+     "1999-01-01",
+     "2008-12-31"
+    ],
+    "seeds": [
+     17
+    ]
+   },
+   "record": {}
+  }
+ },
+ "justifications": {
+  "J1": {
+   "id": "J1",
+   "demand": "D1",
+   "goal": "G1",
+   "schema": "scope",
+   "params": {
+    "keys": [
+     "period",
+     "seeds"
+    ],
+    "union_keys": [
+     "seeds"
+    ]
+   },
+   "evidence": [
+    "e1",
+    "e2",
+    "e3"
+   ]
+  }
+ },
+ "supported_by": [],
+ "context_of": [
+  [
+   "C1",
+   "G1"
+  ]
+ ]
+}

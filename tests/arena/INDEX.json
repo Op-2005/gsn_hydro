@@ -1,16 +1,16 @@
 {
- "n": 51,
+ "n": 57,
  "by_verdict": {
-  "accept": 14,
-  "reject": 19,
-  "unverifiable": 18
+  "accept": 16,
+  "reject": 21,
+  "unverifiable": 20
  },
  "by_schema": {
   "agreement": 4,
   "equivalence": 4,
   "paired_test": 5,
-  "recompute_metric": 13,
-  "scope": 9,
+  "recompute_metric": 14,
+  "scope": 14,
   "side_effects": 4,
   "threshold": 6,
   "type": 6
@@ -321,6 +321,42 @@
    "expect": "unverifiable",
    "schema": "side_effects",
    "reason": "no write list was recorded, so side effects cannot be confirmed either way"
+  },
+  {
+   "case": "scope_overstated_basin_table",
+   "expect": "accept",
+   "schema": "scope",
+   "reason": "SPEC C0's documented gap, as a case: the context requires 80 basins and the table carries 60. A declared basin set has no array to count, so `scope` cannot see the overstatement and accepts. This is a known limit, NOT a desired outcome -- the companion case recompute_overstated_basin_table shows C10 catching the same evidence. If `scope` ever starts rejecting here, that is an improvement and this label should be revisited, not preserved"
+  },
+  {
+   "case": "recompute_overstated_basin_table",
+   "expect": "unverifiable",
+   "schema": "recompute_metric",
+   "reason": "the same overstated table a scope check cannot see: C10 restricts per-basin schemas to the context's basin set, finds 20 of the 80 required basins absent from the evidence, and reports unverifiable -- too little evidence, not a refuted claim (invariant 7)"
+  },
+  {
+   "case": "scope_forcing_mismatch",
+   "expect": "reject",
+   "schema": "scope",
+   "reason": "the evidence used a different forcing dataset than the context requires. SPEC: 'any other key present in both: the values must be equal', and the key is present in both, so this is demonstrably wrong rather than merely unstated"
+  },
+  {
+   "case": "scope_forcing_unstated",
+   "expect": "unverifiable",
+   "schema": "scope",
+   "reason": "the context requires maurer forcings and the evidence does not say which it used. SPEC: 'a key the context requires and the evidence does not mention is not covered ... because an unstated scope cannot be confirmed'. Unstated is not wrong (invariant 7)"
+  },
+  {
+   "case": "scope_forcing_mismatch_unnamed_key",
+   "expect": "reject",
+   "schema": "scope",
+   "reason": "the discriminating case for known issue 3: the same wrong-forcing evidence, with `forcing` absent from params.keys. SPEC checks 'each key the context constrains', so omitting it from params must not change the verdict -- otherwise a justification narrows its own scope requirement away and the context stops being binding"
+  },
+  {
+   "case": "scope_union_across_evidence",
+   "expect": "accept",
+   "schema": "scope",
+   "reason": "three evidence items, one seed each, under a context requiring all three seeds: the requirement is met by the items together. This is E1's J_seeds, and the params['union_keys'] mechanism it relies on is absent from SPEC.md and from the second implementation. Pins the behaviour so the gap cannot reopen silently. DECISIONS D28"
   }
  ]
 }

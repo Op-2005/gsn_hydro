@@ -420,6 +420,98 @@ def main() -> None:
            "no write list was recorded, so side effects cannot be confirmed either way",
            context={"allowed_writes": ["results/"]}, record={}))
 
+    # -------------------------------- the two cases SPEC.md asked for (issues 2, 3)
+    # SPEC C0's "Known limit" paragraph and known issue 3 both say the missing
+    # discriminating case should be WRITTEN rather than patched by guesswork.
+    # These are those cases. Two of them fail today, deliberately: they are
+    # labelled to what SPEC.md states, not to what either implementation does,
+    # because an arena case that agrees with a defect is worse than no case.
+
+    # --- issue 2: an overstated TABLE. The context requires 80 basins, the
+    # table carries 60. There is no array whose length can be counted, so C0's
+    # mechanism does not apply. `scope` ACCEPTS, which is the documented gap;
+    # C10 catches it in the per-basin schemas as `unverifiable`. The pair is
+    # kept together so the gap is visible as a measurement rather than prose.
+    over_basins = [f"0{1000000 + 7 * i}"[:8] for i in range(80)]  # 20 absent
+    A(case("scope_overstated_basin_table", "accept", "scope",
+           "SPEC C0's documented gap, as a case: the context requires 80 basins "
+           "and the table carries 60. A declared basin set has no array to "
+           "count, so `scope` cannot see the overstatement and accepts. This is "
+           "a known limit, NOT a desired outcome -- the companion case "
+           "recompute_overstated_basin_table shows C10 catching the same "
+           "evidence. If `scope` ever starts rejecting here, that is an "
+           "improvement and this label should be revisited, not preserved",
+           context={"basins": over_basins}, scope={"basins": over_basins},
+           path=TAB))
+    A(case("recompute_overstated_basin_table", "unverifiable", "recompute_metric",
+           "the same overstated table a scope check cannot see: C10 restricts "
+           "per-basin schemas to the context's basin set, finds 20 of the 80 "
+           "required basins absent from the evidence, and reports unverifiable "
+           "-- too little evidence, not a refuted claim (invariant 7)",
+           context={"basins": over_basins, **TOL}, scope={"basins": over_basins},
+           path=TAB, record={"nse": 0.70},
+           params={"metric": "NSE", "column": "NSE", **PB}))
+
+    # --- issue 3: a context key that is scope-like but outside the core three.
+    # `forcing` is the example the issue names. SPEC's `scope` section says
+    # coverage is checked "for each key the context constrains", and "any other
+    # key present in both: the values must be equal" -- so a context binding
+    # `forcing` is a scope requirement whether or not params.keys names it.
+    A(case("scope_forcing_mismatch", "reject", "scope",
+           "the evidence used a different forcing dataset than the context "
+           "requires. SPEC: 'any other key present in both: the values must be "
+           "equal', and the key is present in both, so this is demonstrably "
+           "wrong rather than merely unstated",
+           context={"period": FULL, "forcing": "maurer"},
+           scope={"period": FULL, "forcing": "nldas"},
+           path="series/obs.npy", params={"keys": ["period", "forcing"]}))
+    A(case("scope_forcing_unstated", "unverifiable", "scope",
+           "the context requires maurer forcings and the evidence does not say "
+           "which it used. SPEC: 'a key the context requires and the evidence "
+           "does not mention is not covered ... because an unstated scope "
+           "cannot be confirmed'. Unstated is not wrong (invariant 7)",
+           context={"period": FULL, "forcing": "maurer"},
+           scope={"period": FULL},
+           path="series/obs.npy", params={"keys": ["period", "forcing"]}))
+    # THE DISCRIMINATING CASE issue 3 names. Identical to
+    # scope_forcing_mismatch except that params.keys does NOT list `forcing`.
+    # SPEC scopes coverage by what the CONTEXT constrains, not by params.keys,
+    # so the verdict must not change: a justification cannot narrow its way out
+    # of a requirement the context states. Implementation A reads its default
+    # key set as the core three plus whatever params.keys adds, and so ACCEPTS
+    # here -- a claim the spec says is refuted. DECISIONS D28.
+    A(case("scope_forcing_mismatch_unnamed_key", "reject", "scope",
+           "the discriminating case for known issue 3: the same wrong-forcing "
+           "evidence, with `forcing` absent from params.keys. SPEC checks "
+           "'each key the context constrains', so omitting it from params must "
+           "not change the verdict -- otherwise a justification narrows its own "
+           "scope requirement away and the context stops being binding",
+           context={"period": FULL, "forcing": "maurer"},
+           scope={"period": FULL, "forcing": "nldas"},
+           path="series/obs.npy", params={"keys": ["period"]}))
+
+    # --- the `union_keys` gap, found while writing the cases above. E1's
+    # certificate declares seeds as a requirement met by the evidence items
+    # TOGETHER (seed 11's file carries seed 11), via params["union_keys"].
+    # That parameter is implemented in schemas.py and appears in SPEC.md not at
+    # all, in schemas_alt.py not at all, and in no arena case before this one --
+    # so the two-implementation discipline was giving E1's most load-bearing
+    # scope justifications no coverage whatever. Labelled accept because a
+    # requirement met across the cited evidence IS met; SPEC must say so.
+    A(case("scope_union_across_evidence", "accept", "scope",
+           "three evidence items, one seed each, under a context requiring all "
+           "three seeds: the requirement is met by the items together. This is "
+           "E1's J_seeds, and the params['union_keys'] mechanism it relies on "
+           "is absent from SPEC.md and from the second implementation. Pins the "
+           "behaviour so the gap cannot reopen silently. DECISIONS D28",
+           context={"period": FULL, "seeds": [11, 13, 17]},
+           scope={"period": FULL, "seeds": [11]},
+           path="series/obs.npy",
+           params={"keys": ["period", "seeds"], "union_keys": ["seeds"]},
+           extra_evidence=[
+               {"path": "series/obs.npy", "scope": {"period": FULL, "seeds": [13]}},
+               {"path": "series/obs.npy", "scope": {"period": FULL, "seeds": [17]}}]))
+
     # ------------------------------------------------------------- write out
     counts = {"accept": 0, "reject": 0, "unverifiable": 0}
     for c in cases:

@@ -1,18 +1,25 @@
 ### tests/
 
 ```bash
-PYTHONPATH=$PWD python3 -m pytest -q tests        # 175 tests, under 10s
+PYTHONPATH=$PWD python3 -m pytest -q tests        # the whole suite, well under a minute
 ```
 
 | file | what it pins |
 |---|---|
 | `test_invariants.py` | one or more tests per invariant in `docs/ARCHITECTURE.md`. The sharpest encodes the legacy defect: a threshold justification whose agent reports NSE=0.93 with no stored series returns `unverifiable`. `accept_fit` would have passed it. |
 | `test_arena.py` | both kernel implementations against every labelled certificate, and that the two **agree**. A disagreement is a bug in one or an ambiguity in `SPEC.md`, never something to tolerate. |
-| `arena/` | 46 labelled certificates: 13 accept, 18 reject, 15 unverifiable, all eight schemas. Rebuild with `python3 tests/arena/build_arena.py`. |
+| `arena/` | labelled certificates covering all eight schemas; counts in `arena/INDEX.json`. Rebuild with `python3 tests/arena/build_arena.py`. |
 | `test_trace.py` | the notes-guide worked example: recomputation accepts a truncated-window claim while scope rejects it. |
 | `test_hydro.py` | that the generator's regime labels are properties of the **discharge**, not of the parameter box — the legacy generator's defect. |
 | `test_decide.py` | bootstrap coverage (0.900 nominal against a 0.438 control), the abstention rule, and that no policy beats the hindsight oracle. |
 | `test_legacy.py` | the original 7 tests, pointed at `gsn_hydro.legacy`, so `results/legacy/` stays reproducible. |
+
+**`KNOWN_DEFECTS` in `test_arena.py`** holds arena cases labelled to `SPEC.md`
+that an implementation does not yet satisfy. They are not tolerated failures:
+each is a defect with a recorded decision (`DECISIONS.md` D28), kept as an
+executable case rather than as prose. `test_a_known_defect_that_got_fixed_is_
+reported` fails if an entry starts passing, so the registry shrinks
+deliberately and never by accident. An `x` in the pytest output is one of these.
 
 **Two arena pairs carry the project's central arguments** and should not be
 deleted or "simplified":

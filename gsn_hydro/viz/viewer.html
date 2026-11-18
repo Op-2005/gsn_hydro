@@ -8,14 +8,14 @@
   :root{
     --bg:#f7f7f6; --panel:#fff; --ink:#15171a; --muted:#5c6066; --line:#d9dadc;
     --claim:#2f5fa8; --demand:#8a5a1a; --bridge:#5b4a8a;
-    --accept:#1c7a4a; --reject:#b02a2a; --unver:#8a7a1a;
+    --accept:#1c7a4a; --reject:#b02a2a; --unver:#8a7a1a; --fire:#d2600a;
     --lit:#111; --shadow:0 1px 3px rgba(0,0,0,.09);
   }
   @media (prefers-color-scheme:dark){
     :root:not([data-theme="light"]){
       --bg:#15171a; --panel:#1d2024; --ink:#e9eaec; --muted:#9aa0a8; --line:#33373d;
       --claim:#7aa6e8; --demand:#d9a85a; --bridge:#a893d8;
-      --accept:#4fc98a; --reject:#f08a8a; --unver:#d8c45a; --lit:#fff;
+      --accept:#4fc98a; --reject:#f08a8a; --fire:#ffa94d; --unver:#d8c45a; --lit:#fff;
       --shadow:0 1px 3px rgba(0,0,0,.4);
     }
   }
@@ -24,7 +24,7 @@
   :root[data-theme="dark"]{
       --bg:#15171a; --panel:#1d2024; --ink:#e9eaec; --muted:#9aa0a8; --line:#33373d;
       --claim:#7aa6e8; --demand:#d9a85a; --bridge:#a893d8;
-      --accept:#4fc98a; --reject:#f08a8a; --unver:#d8c45a; --lit:#fff;
+      --accept:#4fc98a; --reject:#f08a8a; --fire:#ffa94d; --unver:#d8c45a; --lit:#fff;
       --shadow:0 1px 3px rgba(0,0,0,.4);
   }
   *{box-sizing:border-box}
@@ -52,14 +52,22 @@
   .node.v-accept rect{stroke:var(--accept)}
   .node.v-reject rect{stroke:var(--reject)}
   .node.v-unverifiable rect{stroke:var(--unver);stroke-dasharray:5 3}
-  .node.dim{opacity:.28}
+  .node.dim{opacity:.22}
   .node.lit rect{stroke:var(--lit);stroke-width:3}
-  .node.actor rect{stroke:var(--lit);stroke-width:3.5}
+  /* The FIRING node. `--lit` is white in dark mode, which on a dimmed node is
+     nearly invisible -- the thing the replay exists to show was the hardest
+     thing on the page to see. A saturated stroke plus a halo plus full
+     opacity makes "what is happening right now" unmissable in both themes. */
+  .node.actor{opacity:1 !important}
+  .node.actor rect{stroke:var(--fire);stroke-width:4;
+    filter:drop-shadow(0 0 7px var(--fire))}
+  .node.touched{opacity:1}
+  .node.touched rect{stroke-width:2.4}
   .node{cursor:pointer}
   path.edge{fill:none;stroke:var(--line);stroke-width:1.4}
   path.edge.bridge{stroke:var(--bridge);stroke-width:1.8}
-  path.edge.dim{opacity:.18}
-  path.edge.lit{stroke:var(--lit);stroke-width:2.4}
+  path.edge.dim{opacity:.12}
+  path.edge.lit{stroke:var(--fire);stroke-width:2.8;opacity:1}
   .bandlabel{font-size:10px;font-weight:700;letter-spacing:.08em;
              text-transform:uppercase;fill:var(--muted)}
   .band{fill:color-mix(in srgb,var(--ink) 3%,transparent);rx:8}
@@ -107,6 +115,23 @@
   .brief summary{cursor:pointer;font-size:12px;color:var(--muted);
     font-weight:600;user-select:none}
   .brief summary:hover{color:var(--ink)}
+  .struct{display:grid;gap:10px;margin:10px 0 0;
+    grid-template-columns:repeat(auto-fit,minmax(265px,1fr))}
+  .sb{border:1px solid var(--line);border-left-width:3px;border-radius:7px;
+    padding:9px 11px;background:var(--bg)}
+  .sb h3{margin:0 0 5px;font-size:10.5px;letter-spacing:.06em;font-weight:700;
+    color:var(--muted)}
+  .sb p{margin:0 0 4px;font-size:12.5px;color:var(--ink);line-height:1.45}
+  .sb p.cnt{color:var(--muted);font-size:11.5px}
+  .sb ul{margin:0;padding-left:15px;font-size:12px;line-height:1.5;color:var(--ink)}
+  .sb li{margin:0 0 3px}
+  .sb .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;
+    font-weight:700}
+  .sb.goal{border-left-color:var(--claim)}
+  .sb.dem{border-left-color:var(--demand)}
+  .sb.asm{border-left-color:var(--demand)}
+  .sb.ctx{border-left-color:var(--claim)}
+  .sb.ev{border-left-color:var(--bridge)}
   .kern{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
   .kern .k{border:1px solid var(--line);border-radius:6px;padding:5px 8px;
     background:var(--bg);font-size:11px;min-width:150px;flex:1 1 150px}
@@ -277,20 +302,14 @@
     svg.appendChild(g); nodeEls[n.id]=g;
   });
 
-  /* ---------------- the brief: what am I looking at ----------------
-     A certificate graph is unreadable cold. This block answers the three
-     questions a first-time reader actually has -- what is the task, what is
-     the question, and where do I start -- before anything is clicked, and
-     names the eight checkers so the de Bruijn claim ("this list is short and
-     fixed") is visible rather than asserted. All text comes from the payload;
-     nothing here is computed. */
+  /* ---------------- the brief ----------------
+     What the reader needs before clicking anything: the task, and then the
+     certificate's own structure -- the top goal, the work asked for, what is
+     assumed, and what the claim is stated under. The structure is DERIVED from
+     the graph rather than written out again, so it cannot drift from the
+     certificate it describes. */
   (function(){
     var B=data.brief||{};
-    /* The kernel's eight checkers, as presentation. This list lives in the
-       template rather than in the payload because the exporter is forbidden to
-       import from kernel/ -- the viewer must not be able to decide or
-       recompute a verdict, and tests/test_viz.py enforces that boundary. The
-       copy is kept honest by a test that compares it against the registry. */
     var K={
       n: 8,
       rule: "A checker never believes a reported number. It recomputes, or it "+
@@ -307,7 +326,6 @@
       ]
     };
     var host=document.getElementById("brief");
-    if(!B.task && !K) return;
     host.hidden=false;
     function el(tag,cls,txt){
       var e=document.createElement(tag);
@@ -315,49 +333,108 @@
       if(txt!=null) e.textContent=txt;
       return e;
     }
+    function of(kind){
+      return (G.nodes||[]).filter(function(n){ return n.kind===kind; });
+    }
     if(B.task) host.appendChild(el("p","task",B.task));
     if(B.question) host.appendChild(el("p","q","\u2192 "+B.question));
-    if(B.not_the_regime_case){
-      var w=el("p"); w.appendChild(el("span","warn","Note. "));
-      w.appendChild(document.createTextNode(B.not_the_regime_case));
-      host.appendChild(w);
+    var meta=[];
+    if(B.data) meta.push("Data: "+B.data);
+    if(B.variant) meta.push(B.variant);
+    if(meta.length) host.appendChild(el("p",null,meta.join("  \u00b7  ")));
+
+    /* --- the certificate's own structure, derived --- */
+    var grid=el("div","struct");
+
+    var top=(G.nodes||[]).filter(function(n){ return n.is_top; })[0];
+    if(top){
+      var c1=el("div","sb goal");
+      c1.appendChild(el("h3",null,"GOAL \u2014 what is claimed"));
+      c1.appendChild(el("p","mono",top.id));
+      if(top.statement) c1.appendChild(el("p",null,top.statement));
+      var subs=of("goal").length-1;
+      if(subs>0) c1.appendChild(el("p","cnt",subs+" supporting goal"+(subs===1?"":"s")+" below it"));
+      grid.appendChild(c1);
     }
-    if(B.why_it_is_hard){
-      var d=el("p"); d.appendChild(el("span","warn","Why this is not trivial. "));
-      d.appendChild(document.createTextNode(B.why_it_is_hard));
-      host.appendChild(d);
-    }
-    if(B.what_you_are_looking_at) host.appendChild(el("p",null,B.what_you_are_looking_at));
-    if(B.data) host.appendChild(el("p",null,"Data: "+B.data));
-    if((B.reading_order||[]).length){
-      var det=el("details");
-      det.appendChild(el("summary","","Where to start \u2014 reading order"));
-      var ol=el("ol");
-      B.reading_order.forEach(function(s){ ol.appendChild(el("li",null,s)); });
-      det.appendChild(ol); host.appendChild(det);
-    }
-    if(K){
-      var det2=el("details"); det2.open=false;
-      det2.appendChild(el("summary","","The kernel \u2014 all "+K.n+
-        " checkers that decide anything on this page"));
-      if(K.rule) det2.appendChild(el("p","kernrule",K.rule));
-      /* which checkers this certificate actually exercises */
-      var used={};
-      (G.nodes||[]).forEach(function(n){ if(n.schema) used[n.schema]=1; });
-      var grid=el("div","kern");
-      (K.checkers||[]).forEach(function(c){
-        var k=el("div","k"+(used[c.name]?" used":""));
-        k.appendChild(el("b",null,c.name+(used[c.name]?"  \u25cf":"")));
-        k.appendChild(el("span",null,c.asks));
-        grid.appendChild(k);
+
+    var dem=of("demand");
+    if(dem.length){
+      var c2=el("div","sb dem");
+      c2.appendChild(el("h3",null,"TASKS \u2014 work the agent is asked to do ("+dem.length+")"));
+      var ul=el("ul");
+      dem.forEach(function(d){
+        var li=el("li");
+        li.appendChild(el("span","mono",d.id));
+        if(d.statement) li.appendChild(document.createTextNode(" \u2014 "+d.statement));
+        ul.appendChild(li);
       });
-      det2.appendChild(grid);
-      var n_used=Object.keys(used).length;
-      det2.appendChild(el("p",null,"\u25cf marks the "+n_used+" of "+K.n+
-        " exercised by this certificate. The same "+K.n+
-        " are the only checkers used anywhere in the project."));
-      host.appendChild(det2);
+      c2.appendChild(ul); grid.appendChild(c2);
     }
+
+    var asm=of("assumption");
+    if(asm.length){
+      var c3=el("div","sb asm");
+      c3.appendChild(el("h3",null,"ASSUMPTIONS \u2014 taken as given ("+asm.length+")"));
+      var ul3=el("ul");
+      asm.forEach(function(a){
+        var li=el("li");
+        li.appendChild(el("span","mono",a.id));
+        if(a.statement) li.appendChild(document.createTextNode(" \u2014 "+a.statement));
+        ul3.appendChild(li);
+      });
+      c3.appendChild(ul3); grid.appendChild(c3);
+    }
+
+    var ctx=of("context");
+    if(ctx.length){
+      var c4=el("div","sb ctx");
+      c4.appendChild(el("h3",null,"CONTEXT \u2014 what the claim is stated under ("+ctx.length+")"));
+      var ul4=el("ul");
+      ctx.forEach(function(c){
+        var li=el("li");
+        li.appendChild(el("span","mono",c.id));
+        if(c.statement) li.appendChild(document.createTextNode(" \u2014 "+c.statement));
+        ul4.appendChild(li);
+      });
+      c4.appendChild(ul4); grid.appendChild(c4);
+    }
+
+    var ev=of("evidence"), ju=of("justification");
+    var c5=el("div","sb ev");
+    c5.appendChild(el("h3",null,"EVIDENCE & CHECKS"));
+    c5.appendChild(el("p",null,ev.length+" evidence item"+(ev.length===1?"":"s")+
+      " produced, checked by "+ju.length+" justification"+(ju.length===1?"":"s")+"."));
+    var tally={};
+    Object.keys(V).forEach(function(k){ tally[V[k].status]=(tally[V[k].status]||0)+1; });
+    var pills=el("p");
+    ["accept","reject","unverifiable"].forEach(function(s){
+      if(!tally[s]) return;
+      var pl=el("span","pill "+s, tally[s]+" "+s);
+      pl.style.marginRight="5px"; pills.appendChild(pl);
+    });
+    c5.appendChild(pills);
+    grid.appendChild(c5);
+    host.appendChild(grid);
+
+    /* --- the kernel --- */
+    var det2=el("details");
+    det2.appendChild(el("summary","","The kernel \u2014 the "+K.n+
+      " checkers that decide every verdict on this page"));
+    det2.appendChild(el("p","kernrule",K.rule));
+    var used={};
+    (G.nodes||[]).forEach(function(n){ if(n.schema) used[n.schema]=1; });
+    var kg=el("div","kern");
+    K.checkers.forEach(function(c){
+      var k=el("div","k"+(used[c.name]?" used":""));
+      k.appendChild(el("b",null,c.name+(used[c.name]?"  \u25cf":"")));
+      k.appendChild(el("span",null,c.asks));
+      kg.appendChild(k);
+    });
+    det2.appendChild(kg);
+    det2.appendChild(el("p",null,"\u25cf marks the "+Object.keys(used).length+" of "+
+      K.n+" this certificate exercises. The same "+K.n+
+      " are the only checkers used anywhere in the project."));
+    host.appendChild(det2);
   })();
 
   /* ---------------- side panel ---------------- */
@@ -465,24 +542,66 @@
       if(fr.actor) live[fr.actor]=1;
       (fr.writes||[]).forEach(function(w){ if(byId[w]) live[w]=1; });
     }
+    /* Three states, not two. `actor` is firing RIGHT NOW; `touched` is
+       already done; everything else is dimmed. Without the middle state the
+       graph reads as uniformly grey and the replay shows nothing, which is
+       what it did before. The firing demand also lights whatever it writes and
+       the justifications that cite it, so a step shows its consequences rather
+       than one isolated box. */
+    var firing={};
+    if(f.actor) firing[f.actor]=1;
+    /* A write lights the evidence node it produced, matched by node id or by
+       the evidence's file path -- a recorded run writes `results/bfi.json`,
+       not `ev_bfi`, and without this match a real trace lights nothing. */
+    var byPath={};
+    (G.nodes||[]).forEach(function(n){ if(n.kind==="evidence"&&n.path) byPath[n.path]=n.id; });
+    (f.writes||[]).forEach(function(w){
+      if(byId[w]) firing[w]=1;
+      else if(byPath[w]) firing[byPath[w]]=1;
+    });
+    /* The claim step is where the argument's top goal is asserted. */
+    if(f.claim){
+      (G.nodes||[]).forEach(function(n){ if(n.is_top) firing[n.id]=1; });
+    }
+    (G.nodes||[]).forEach(function(n){
+      if(n.kind!=="justification") return;
+      if(f.actor && n.demand===f.actor) firing[n.id]=1;
+      else if((n.evidence||[]).some(function(e){ return firing[e]; })) firing[n.id]=1;
+    });
     Object.keys(nodeEls).forEach(function(id){
       var g=nodeEls[id];
-      g.classList.toggle("dim", !live[id]);
-      g.classList.toggle("actor", f.actor===id);
+      g.classList.toggle("actor", !!firing[id]);
+      g.classList.toggle("touched", !firing[id] && !!live[id]);
+      g.classList.toggle("dim", !firing[id] && !live[id]);
     });
     edgeEls.forEach(function(p){
       var e=p.__e;
-      p.classList.toggle("dim", !(live[e.source]&&live[e.target]));
-      p.classList.toggle("lit", f.actor!=null&&(e.source===f.actor||e.target===f.actor));
+      var hot = firing[e.source]||firing[e.target];
+      p.classList.toggle("lit", !!hot);
+      p.classList.toggle("dim", !hot && !(live[e.source]&&live[e.target]));
     });
     /* panel shows the step */
     panel.textContent="";
     var card=document.createElement("div"); card.className="card";
     var h=document.createElement("div"); h.className="mono"; h.style.fontWeight="700";
-    h.textContent="step "+f.step+" · "+f.kind; card.appendChild(h);
+    h.textContent="step "+(f.step+1)+" of "+R.length; card.appendChild(h);
+    var firingIds=Object.keys(firing);
+    if(f.actor){
+      var who=document.createElement("p");
+      who.style.margin="6px 0 0"; who.style.fontWeight="600";
+      who.textContent="firing: "+f.actor;
+      card.appendChild(who);
+      var wn=byId[f.actor];
+      if(wn&&wn.statement){
+        var ws=document.createElement("p");
+        ws.style.margin="3px 0 0"; ws.style.fontSize="12px";
+        ws.textContent=wn.statement; card.appendChild(ws);
+      }
+    }
     var dl=document.createElement("dl");
     row(dl,"effect",f.effect);
-    row(dl,"actor",f.actor||"—");
+    if(!f.actor) row(dl,"acting node","not recorded (no agent label)");
+    if(firingIds.length>1) row(dl,"lights up",firingIds.join(", "));
     if((f.reads||[]).length) row(dl,"reads",f.reads.join(", "));
     if((f.writes||[]).length) row(dl,"writes",f.writes.join(", "));
     Object.keys(f.values||{}).forEach(function(k){

@@ -36,34 +36,16 @@ def _regime(seed: int):
     from ..kernel.registry import Kernel
     run = run_basin(generate_basin(seed))
     data = DataAccess(root=str(ROOT), series=run.series)
+    from .regime_replay import regime_trace
+    trace = regime_trace(run)
     brief = {
-        "task": "Pick the right rainfall-runoff model for one river basin.",
-        "question": "Is this basin's streamflow best described as SEASONAL "
-                    "(slow annual cycles), FLASHY (sharp spikes after rain), or "
-                    "a HYBRID of both -- and is there enough evidence to say?",
-        "why_it_is_hard": "The hybrid model contains the seasonal one, so it can "
-                          "never fit worse. Picking the best-fitting model would "
-                          "answer 'hybrid' almost every time and measure nothing. "
-                          "So a structure only counts if the evidence for it is "
-                          "actually there: a flashy model needs the basin to "
-                          "measure as flashy, and the hybrid must beat BOTH "
-                          "components by a real margin.",
-        "what_you_are_looking_at": "The argument for that choice, written as a "
-                                   "graph. Claims on top, the work behind them "
-                                   "below, and justifications as the only link "
-                                   "between the two. Every verdict on this page "
-                                   "was produced by the kernel recomputing the "
-                                   "evidence, never by reading a reported number.",
+        "task": "Pick the rainfall-runoff model structure for one river basin.",
+        "question": "Is this basin's streamflow SEASONAL (slow annual cycles), "
+                    "FLASHY (sharp spikes after rain), or a HYBRID of both -- "
+                    "and is the evidence sufficient to say?",
         "data": f"One synthetic basin, development seed {seed}.",
-        "reading_order": [
-            "Start at the top goal, outlined in bold: what the whole argument claims.",
-            "Follow a line down to a justification -- the only bridge between layers.",
-            "Click that justification: it names its CHECKER, what the checker "
-            "recomputed, and why it accepted or rejected.",
-            "Keep going down to the demand that did the work and the evidence it produced.",
-        ],
     }
-    return (run.cert, Kernel().check_all(run.cert, data), None,
+    return (run.cert, Kernel().check_all(run.cert, data), trace,
             f"regime syn_{seed}", brief)
 
 
@@ -78,27 +60,11 @@ def _paper():
         pass
     data = DataAccess(root=str(ROOT))
     brief = {
-        "task": "Check a PUBLISHED paper's argument against the files its "
-                "authors actually stored.",
-        "question": "Does the evidence the paper left behind support the claims "
-                    "the paper makes?",
-        "why_it_is_hard": "Nothing here was written for a checker. The argument "
-                          "was reconstructed by hand from the prose, and the "
-                          "evidence is whatever the original runs happened to "
-                          "save months earlier.",
-        "what_you_are_looking_at": "The paper's argument as a certificate. Look "
-                                   "for the UNVERIFIABLE verdicts: those claims "
-                                   "are not wrong, they are unCHECKABLE, because "
-                                   "the per-basin tables they need were never "
-                                   "stored. A checker with only accept and reject "
-                                   "would have had to call them one or the other, "
-                                   "and both would have been false.",
+        "task": "Check a published paper's argument against the files its "
+                "authors stored.",
+        "question": "Does the stored evidence support the claims the paper "
+                    "makes?",
         "data": "The paper's own stored runs: seeds 11, 13, 17.",
-        "reading_order": [
-            "Start at the top goal, outlined in bold.",
-            "Click any justification to see its checker and the kernel's reason.",
-            "Find a dashed/unverifiable node and read why it could not be decided.",
-        ],
     }
     return cert, Kernel().check_all(cert, data), None, "XAI4Science topology paper", brief
 
@@ -141,59 +107,33 @@ def _trace(faulty: bool):
 
     events = T.faulty_trace(reported) if faulty else T.clean_trace(reported)
     cert, _report = build(T.structure(basin["date"]), events, root=root)
+    # The recorded run IS the work of d_measure (compute the baseflow index), so
+    # each step is tagged with it for the replay's acting-node highlight -- the
+    # `demand=<id>` convention replay_payload reads. Tagged on copies AFTER the
+    # certificate is built, so the kernel's verdicts are computed on the log
+    # exactly as recorded and the test fixture itself is never altered.
+    import copy
+    tagged = []
+    for ev in events:
+        e = copy.copy(ev)
+        e.note = ("demand=d_measure " + (ev.note or "")).strip()
+        tagged.append(e)
+    events = tagged
     verdicts = Kernel().check_all(cert, DataAccess(root=str(root)))
     title = ("baseflow index -- truncated window" if faulty
              else "baseflow index -- clean run")
     common = {
-        "task": "Compute one number for one basin: the BASEFLOW INDEX -- what "
-                "fraction of a river's flow comes from slow groundwater rather "
-                "than from rain running off the surface.",
+        "task": "Compute the baseflow index for one basin: the fraction of "
+                "streamflow from slow groundwater rather than surface runoff.",
         "question": "Was that number computed on the data the claim says it "
                     "was computed on?",
         "data": "One synthetic basin, 3,653 days, 1999-01-01 to 2008-12-31.",
-        "not_the_regime_case": "This is NOT the flashy/seasonal model-choice "
-                               "example. It is a smaller, separate case chosen "
-                               "because it isolates a single failure, and it is "
-                               "the only one here with a recorded run to replay.",
     }
-    if faulty:
-        brief = {**common,
-            "why_it_is_hard": "An extra step quietly computed the index on the "
-                              "FIRST 400 DAYS and reported it as the ten-year "
-                              "answer. The arithmetic is correct. The number is "
-                              "within tolerance of the true ten-year value. "
-                              "Recomputing it ACCEPTS.",
-            "what_you_are_looking_at": "The same argument as the clean run, with "
-                                       "one justification now REJECTED. The scope "
-                                       "checker compared the period the claim is "
-                                       "about against the rows the evidence "
-                                       "actually covers and found 400 days where "
-                                       "ten years were claimed. This is the "
-                                       "project's central finding: checking the "
-                                       "number is not enough -- you have to check "
-                                       "what the number was computed on.",
-            "reading_order": [
-                "Find the RED justification: j_d_measure_scope.",
-                "Click it and read the reason -- it names both periods.",
-                "Note the other justification is still green: nothing else "
-                "noticed anything wrong.",
-                "Press Play to replay the ten recorded steps and watch the "
-                "faulty sampling step appear.",
-            ]}
-    else:
-        brief = {**common,
-            "why_it_is_hard": "Nothing is wrong here. This is the reference "
-                              "run, and it exists so the faulty one has "
-                              "something to be compared against.",
-            "what_you_are_looking_at": "A clean certificate: every justification "
-                                       "accepts. Open the truncated-window "
-                                       "version beside it -- same task, same "
-                                       "graph, one node turns red.",
-            "reading_order": [
-                "Note that both justifications are green.",
-                "Press Play to replay the ten recorded steps of the real run.",
-                "Then open the truncated-window file and compare.",
-            ]}
+    brief = {**common,
+             "variant": ("truncated window: the index was computed on the first "
+                         "400 days and reported as the ten-year answer"
+                         if faulty else
+                         "clean run: the index was computed on all 3,653 days")}
     return cert, verdicts, events, title, brief
 
 

@@ -1038,3 +1038,53 @@ justification present-but-not-load-bearing. `Goal` has `choice_k` for
 disjunction and nothing for "informational", so a disclaimed comparison either
 bears full weight or must hang off a separate goal. A disclaimer in a free-text
 `note` is not a mechanism — nothing in `kernel/` or `core/` reads it.
+
+## D24. Gamma fixed at 0.10 on the development trade-off curve, and the identifiability clause is confirmed live
+
+**Date:** 2026-11-18
+
+The last of E3's four settings. Measured over development seeds 3000-3149 (144
+of 150 basins had at least one eligible structure; 6 had none), at the corrected
+delta of 0.07:
+
+| gamma | abstain | commit | adequacy abstain | identifiability abstain |
+|---|---|---|---|---|
+| 0.02 | 0.433 | 0.527 | 0.233 | 0.200 |
+| 0.05 | 0.373 | 0.587 | 0.187 | 0.187 |
+| **0.10** | **0.307** | **0.653** | **0.147** | **0.160** |
+| 0.20 | 0.267 | 0.693 | 0.133 | 0.133 |
+
+**Decided: gamma = 0.10**, the conventional one-sided level, confirmed against
+the curve rather than merely asserted. It sits at the knee: abstention has come
+down from 0.433 to 0.307 while both clauses still contribute comparably.
+Recorded before the test run and not to be revisited after it.
+
+**Two findings in this curve, and the first corrects an earlier claim of mine.**
+
+An audit had reported that the identifiability clause would stay effectively
+dead and that gamma controls almost nothing, concluding that E3 should
+pre-register abstention as adequacy-driven. **That is no longer true, and the
+reason is D22.** At the superseded delta of 0.04 the clause was structurally
+dead. At the corrected 0.07 it is live: identifiability abstentions run
+**0.133-0.200** across the grid, comparable to the adequacy clause at
+0.133-0.233. So the D22 correction did not merely tidy a parameter — it restored
+the clause that answers the second half of Q3 ("does it abstain where the answer
+is not identifiable"). The audit's conclusion was correct for the configuration
+it measured and wrong for the one we will run, which is exactly why a setting
+must be re-measured after the population it is derived from changes.
+
+Gamma is also not weakly identified here: it moves overall abstention by 0.17
+across a tenfold range. The earlier reading of a flat curve came from the
+bimodal adequacy distribution alone, before the identifiability clause was
+contributing anything.
+
+**What stays true from that audit:** most development basins are single-eligible,
+so the identifiability clause is vacuous on those by definition, and the
+pre-registration says so. The two clauses contributing comparably is a statement
+about the basins where both can fire, not about all 300.
+
+E3's four settings are now frozen on development data and committed:
+`delta` 0.07, `gamma` 0.10, `block_length` 19, `n_resamples` 2000. The
+pre-registration `experiments/E3_decisions/PREREG.md` is written and commits to
+them, along with the kill criteria and a pre-registered negative on the
+band-abstention prediction.

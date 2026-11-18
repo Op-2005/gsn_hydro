@@ -35,9 +35,45 @@
     0.1,
     0.2
   ],
-  "gamma": null,
+  "gamma": 0.1,
   "gamma_note": "chosen in PREREG.md from the trade-off curve; the curve needs the belief/check wiring and is not measured here yet",
   "n_basins_measured": 136,
   "n_single_eligible": 164,
-  "n_two_eligible": 136
+  "n_two_eligible": 136,
+  "gamma_rule": "fixed at the conventional one-sided 10% level, confirmed against the development trade-off curve: it sits at the knee, where abstention has fallen from 0.433 (gamma 0.02) to 0.307 while the two clauses still contribute comparably. Chosen before the test run and not revisited after it.",
+  "gamma_curve_dev": {
+    "measured_on": "dev seeds 3000-3149, 144 basins with at least one eligible structure (6 had none)",
+    "n_resamples_for_curve": 400,
+    "rows": [
+      {
+        "gamma": 0.02,
+        "abstain": 0.433,
+        "commit": 0.527,
+        "adequacy_abstain": 0.233,
+        "identifiability_abstain": 0.2
+      },
+      {
+        "gamma": 0.05,
+        "abstain": 0.373,
+        "commit": 0.587,
+        "adequacy_abstain": 0.187,
+        "identifiability_abstain": 0.187
+      },
+      {
+        "gamma": 0.1,
+        "abstain": 0.307,
+        "commit": 0.653,
+        "adequacy_abstain": 0.147,
+        "identifiability_abstain": 0.16
+      },
+      {
+        "gamma": 0.2,
+        "abstain": 0.267,
+        "commit": 0.693,
+        "adequacy_abstain": 0.133,
+        "identifiability_abstain": 0.133
+      }
+    ],
+    "note": "At delta=0.07 the identifiability clause is LIVE: it contributes 0.133-0.200 abstention across the grid, comparable to the adequacy clause. At the superseded delta=0.04 it was structurally dead (D22). Gamma also moves the overall rate by 0.17 across the grid, so it is not weakly identified on this generator."
+  }
 }

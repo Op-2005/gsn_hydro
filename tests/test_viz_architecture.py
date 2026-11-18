@@ -1,0 +1,290 @@
+"""The architecture view reports the programme as it is, and decides nothing.
+
+These tests guard the same three properties ``test_viz.py`` guards for the
+certificate viewer, plus one the architecture view adds.
+
+First, the exporter is **outside the trusted base**: it must not import a
+schema or recompute a metric, for the same reason the certificate exporter must
+not -- a picture that could disagree with the kernel would be worse than no
+picture. Here the risk has a second face: this view prints headline *numbers*,
+so a function that derived one rather than reading it would be a second,
+unaudited way to compute a result.
+
+Second, every number shown comes from a committed ``summary.json``. The test
+for that changes a summary in a temp tree and asserts the payload changes with
+it, which no hardcoded literal could satisfy.
+
+Third, the file is self-contained and a string in the payload cannot escape
+into markup.
+
+Fourth, and particular to this view: an experiment that has not run must not be
+shown as having results, and the agent label must be reported as unavailable
+while nothing writes one (known issue 19). Both are honesty properties, and
+both are easier to break by accident than by intent.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from gsn_hydro.viz import architecture_payload, write_architecture_viewer
+from gsn_hydro.viz.architecture import (EXPERIMENTS, QUESTIONS, SCHEMA_ORDER,
+                                        propagation_payload)
+
+ROOT = Path(__file__).resolve().parents[1]
+VIZ = ROOT / "gsn_hydro" / "viz"
+RESULTS = ROOT / "results"
+
+
+@pytest.fixture(scope="module")
+def payload():
+    return architecture_payload(RESULTS, title="test")
+
+
+# ------------------------------------------------- outside the trusted base
+def test_the_architecture_exporter_is_outside_the_trusted_base():
+    """It renders committed numbers; it must never be able to produce one.
+
+    ``recompute_metric`` appears as a *schema name* in the coverage table, so
+    the ban here is on calling the kernel's functions rather than on the
+    substring: ``compute_metric(`` and friends, not the word. Naming a schema
+    in a caption decides nothing.
+    """
+    src = (VIZ / "architecture.py").read_text()
+    for forbidden in ("from ..kernel", "from gsn_hydro.kernel", "import schemas",
+                      "compute_metric(", "check_threshold(", "SCHEMAS",
+                      "Kernel(", "DataAccess("):
+        assert forbidden not in src, (
+            f"viz/architecture.py references {forbidden!r}; the view must not "
+            "be able to decide, recompute or re-derive a result")
+    # and the schema names that do appear are captions, never calls
+    assert "recompute_metric" in src, "the coverage table names the schemas"
+
+
+def test_the_architecture_exporter_imports_nothing_from_the_kernel():
+    """A stronger form of the above: no kernel module is reachable at all."""
+    src = (VIZ / "architecture.py").read_text()
+    assert not re.search(r"^\s*(from|import)\s+.*kernel", src, re.M), src
+
+
+# --------------------------------------------------- numbers come from disk
+def test_every_headline_number_is_read_from_a_committed_summary(tmp_path):
+    """Change the summary, and the headline must change with it.
+
+    A literal transcribed into the source would pass every other test here and
+    fail this one, which is the point: the view's claim is that its numbers are
+    the committed ones.
+    """
+    real = json.loads((RESULTS / "E1_paper" / "summary.json").read_text())
+    doctored = dict(real)
+    doctored["counts"] = {"accept": 99, "reject": 7, "unverifiable": 3}
+    d = tmp_path / "E1_paper"
+    d.mkdir(parents=True)
+    (d / "summary.json").write_text(json.dumps(doctored))
+
+    got = architecture_payload(tmp_path)
+    e1 = [e for e in got["experiments"] if e["id"] == "E1"][0]
+    joined = " ".join(h["v"] for h in e1["headline"])
+    assert "99 accept" in joined and "7 reject" in joined, joined
+
+
+def test_an_experiment_with_no_summary_reports_no_results(tmp_path):
+    """Missing is a legitimate state and must not be filled in."""
+    got = architecture_payload(tmp_path)          # empty tree: nothing has run
+    for e in got["experiments"]:
+        assert e["has_results"] is False, e["id"]
+        assert e["headline"] == [], e["id"]
+    assert got["propagation"] is None
+    assert got["coverage"] is None
+    assert got["detection"] is None
+
+
+def test_the_unrun_experiments_are_marked_unrun_and_say_why(payload):
+    by = {e["id"]: e for e in payload["experiments"]}
+    assert by["E3"]["status"] == "settings-frozen"
+    assert by["E4"]["status"] == "not-written"
+    for eid in ("E3", "E4"):
+        assert by[eid]["has_results"] is False
+        assert by[eid]["headline"] == []
+        assert by[eid]["blocked_on"], f"{eid} must say what blocks it"
+
+
+def test_the_run_experiments_carry_real_headlines(payload):
+    by = {e["id"]: e for e in payload["experiments"]}
+    for eid in ("E1", "E2", "E5"):
+        assert by[eid]["status"] == "run"
+        assert by[eid]["has_results"] is True
+        assert by[eid]["headline"], eid
+
+
+# -------------------------------------------------------------- the honesty
+def test_the_agent_label_is_reported_as_unavailable(payload):
+    """Known issue 19: nothing writes demand=<id>, so actor is always None.
+
+    Were a future run to start writing the token, this test is where the claim
+    gets revisited -- deliberately, rather than by the view quietly starting to
+    assert an agent identity nobody recorded.
+    """
+    assert payload["actor_available"] is False
+    note = payload["actor_note"].lower()
+    assert "demand=" in note and "nothing writes" in note
+
+
+def test_the_trusted_base_is_the_four_items_architecture_states(payload):
+    tb = payload["trusted_base"]
+    assert len(tb) == 4
+    joined = " ".join(tb).lower()
+    for word in ("checker", "assumption", "context", "top goal"):
+        assert word in joined, word
+
+
+def test_the_agent_is_outside_the_trusted_base_in_the_picture(payload):
+    """The architectural claim this view exists to make visible."""
+    trusted = {L["id"] for L in payload["stack"] if L["trusted"]}
+    assert trusted == {"kernel"}, trusted
+    for layer in ("agent", "sandbox", "trace", "certificate"):
+        assert layer not in trusted
+
+
+# ------------------------------------------------------------- propagation
+def test_propagation_frames_end_at_the_committed_top_goal_state():
+    """The last frame is the top goal, and it is the state E1 recorded."""
+    s = json.loads((RESULTS / "E1_paper" / "summary.json").read_text())
+    p = propagation_payload(s)
+    assert p["frames"], "no frames"
+    last = p["frames"][-1]
+    assert last["stage"] == "top"
+    assert last["target"] == "G0"
+    assert last["state"] == s["top_goal_state"]
+
+
+def test_propagation_states_are_copied_verbatim():
+    s = json.loads((RESULTS / "E1_paper" / "summary.json").read_text())
+    p = propagation_payload(s)
+    assert p["goal_states"] == s["goal_states"]
+    for goal, tally in s["by_goal"].items():
+        frame = [f for f in p["frames"]
+                 if f["stage"] == "check" and f["target"] == goal][0]
+        for k in ("accept", "reject", "unverifiable"):
+            assert frame["counts"][k] == tally.get(k, 0), (goal, k)
+
+
+def test_an_unverifiable_top_goal_is_not_called_a_rejection():
+    """Invariant 7 carried into the view."""
+    s = json.loads((RESULTS / "E1_paper" / "summary.json").read_text())
+    p = propagation_payload(s)
+    assert p["frames"][-1]["state"] == "unverifiable"
+    assert "refuted" not in p["frames"][-1]["label"]
+    assert "reject" not in p["frames"][-1]["label"]
+
+
+# ----------------------------------------------------------------- coverage
+def test_the_coverage_headline_uses_the_pooled_curve_when_there_is_one():
+    """E5's own note calls ``pooled`` the answer to Q5.
+
+    Reading the headline off ``curve`` instead would report a one-certificate
+    result as the answer to the question, which is the error this guards.
+    """
+    s = json.loads((RESULTS / "E5_routine" / "summary.json").read_text())
+    if not s.get("pooled"):
+        pytest.skip("this summary predates the pooled curve")
+    got = architecture_payload(RESULTS)
+    e5 = [e for e in got["experiments"] if e["id"] == "E5"][0]
+    joined = " ".join(h["v"] for h in e5["headline"])
+    total = s["pooled"][-1]["total"]
+    assert str(total) in joined, joined
+    # and the per-case curves are kept, because pooling hides the finding
+    assert set(got["coverage"]["cases"]) == set(s.get("per_case", {}))
+
+
+def test_the_schema_order_matches_the_committed_one():
+    s = json.loads((RESULTS / "E5_routine" / "summary.json").read_text())
+    assert list(s["order"]) == SCHEMA_ORDER
+
+
+# ------------------------------------------------------ transcription drift
+def test_every_experiment_names_a_question_that_exists():
+    for spec in EXPERIMENTS:
+        assert spec["question"] in QUESTIONS, spec["id"]
+
+
+def test_every_experiment_folder_exists():
+    """A folder renamed without updating the view would caption a wrong path."""
+    for spec in EXPERIMENTS:
+        assert (ROOT / spec["folder"]).is_dir(), spec["folder"]
+
+
+def test_every_named_results_folder_exists():
+    for spec in EXPERIMENTS:
+        if spec.get("results"):
+            assert (ROOT / spec["results"]).is_dir(), spec["results"]
+
+
+def test_e5_is_derived_and_runs_nothing(payload):
+    """The relation the picture is supposed to make obvious."""
+    e5 = [e for e in payload["experiments"] if e["id"] == "E5"][0]
+    assert e5["derived_from"] == ["E1", "E2", "E3", "E4"]
+    assert e5["feeds"] == []
+    for e in payload["experiments"]:
+        if e["id"] != "E5":
+            assert "E5" in e["feeds"], e["id"]
+
+
+# ------------------------------------------------------------ the HTML file
+def test_payload_is_json_with_no_nan(payload):
+    text = json.dumps(payload, allow_nan=False)
+    assert "NaN" not in text and "Infinity" not in text
+
+
+def test_writes_a_self_contained_file(tmp_path):
+    out = write_architecture_viewer(tmp_path / "a.html", RESULTS, title="t")
+    html = out.read_text()
+    assert "__PAYLOAD__" not in html, "placeholder was not substituted"
+    stripped = html.replace("http://www.w3.org/2000/svg", "")
+    for remote in ("http://", "https://", 'src="//', "@import"):
+        assert remote not in stripped, f"viewer references {remote}"
+    m = re.search(r'<script id="payload" type="application/json">(.*?)</script>',
+                  html, re.S)
+    assert m, "payload block is missing or was closed early"
+    assert json.loads(m.group(1))["experiments"]
+
+
+def test_a_closing_script_tag_in_the_data_cannot_break_out(tmp_path):
+    """A string in a summary must not end the payload block."""
+    real = json.loads((RESULTS / "E1_paper" / "summary.json").read_text())
+    real["what"] = "breaks out </script><script>alert(1)</script>"
+    d = tmp_path / "E1_paper"
+    d.mkdir(parents=True)
+    (d / "summary.json").write_text(json.dumps(real))
+    out = write_architecture_viewer(tmp_path / "x.html", tmp_path, title="t")
+    html = out.read_text()
+    assert html.count("<script") == 2, (
+        "the payload closed its own block; a summary escaped into markup")
+
+
+def test_the_view_never_sets_markup_from_the_payload():
+    """Every string is set through textContent, so data cannot become markup."""
+    html = (VIZ / "arch_viewer.html").read_text()
+    for sink in ("innerHTML", "outerHTML", "document.write", "insertAdjacentHTML"):
+        body = html.split("No innerHTML anywhere", 1)
+        assert sink not in body[-1], f"arch_viewer.html uses {sink}"
+
+
+def test_the_three_verdicts_render_differently():
+    """Invariant 7 in the view: unverifiable is not styled as a rejection."""
+    css = (VIZ / "arch_viewer.html").read_text()
+    rules = dict(re.findall(r"\.pill\.(\w+)\{([^}]*)\}", css))
+    for status in ("supported", "refuted", "unverifiable"):
+        assert status in rules, status
+    assert rules["unverifiable"] != rules["refuted"], (
+        "unverifiable and refuted render identically, so the view reports an "
+        "unverifiable goal as a rejection")
+
+
+def test_the_cli_offers_the_architecture_case():
+    src = (VIZ / "__main__.py").read_text()
+    assert '"architecture"' in src
+    assert "write_architecture_viewer" in src

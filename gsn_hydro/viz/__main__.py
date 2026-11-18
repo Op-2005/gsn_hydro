@@ -3,6 +3,7 @@
     PYTHONPATH=. python3 -m gsn_hydro.viz --case regime --seed 3000
     PYTHONPATH=. python3 -m gsn_hydro.viz --case paper
     PYTHONPATH=. python3 -m gsn_hydro.viz --case trace        # replay demo
+    PYTHONPATH=. python3 -m gsn_hydro.viz --case architecture # the programme
 
 Writes a single self-contained HTML file under ``results/viz/`` and prints the
 path. Open it directly; there is no server and nothing is fetched.
@@ -12,6 +13,12 @@ baseflow example as a certificate from a run-time trace, so the timeline is
 real recorded events rather than a mock-up. ``--faulty`` builds the truncated
 variant, where recomputation accepts and scope rejects -- the project's central
 finding, visible as two differently-coloured justifications on one picture.
+
+The ``architecture`` case is a different thing from the other three: not one
+certificate but the whole experiment programme -- the five experiments, which
+one feeds which, where the trusted base is drawn, and the demand/agent/sandbox
+firing order. It builds nothing and runs nothing: every number it shows is read
+out of a committed ``results/<E>/summary.json``.
 """
 from __future__ import annotations
 
@@ -91,13 +98,32 @@ def _trace(faulty: bool):
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="gsn_hydro.viz", description=__doc__.split("\n")[0])
-    ap.add_argument("--case", default="regime", choices=("regime", "paper", "trace"))
+    ap.add_argument("--case", default="regime",
+                    choices=("regime", "paper", "trace", "architecture"))
     ap.add_argument("--seed", type=int, default=3000,
                     help="development seed for --case regime (3000-3299)")
     ap.add_argument("--faulty", action="store_true",
                     help="--case trace: the truncated-window variant")
     ap.add_argument("-o", "--out", default=None)
     a = ap.parse_args(argv)
+
+    if a.case == "architecture":
+        # Not a certificate: the experiment programme itself, read out of the
+        # committed summaries under results/. Takes no seed and runs nothing.
+        from .architecture import write_architecture_viewer
+        out = write_architecture_viewer(
+            OUT / (a.out or "architecture.html"), ROOT / "results",
+            title="gsn_hydro — experiments and architecture")
+        from .architecture import EXPERIMENTS, architecture_payload
+        p = architecture_payload(ROOT / "results")
+        ran = [e["id"] for e in p["experiments"] if e["has_results"]]
+        print(f"{out}")
+        print(f"  {len(EXPERIMENTS)} experiments; results read for "
+              + (", ".join(ran) if ran else "none"))
+        print(f"  propagation frames: "
+              f"{len((p.get('propagation') or {}).get('frames', []))}")
+        print(f"  agent label available: {p['actor_available']}")
+        return 0
 
     if a.case == "regime":
         if not (3000 <= a.seed <= 3299):

@@ -1,0 +1,40 @@
+E3 belief function, built on development seeds only
+seeds 3000-3299  |  L=19  delta=0.07  gamma=0.1  B=1000
+checks: D_adequacy, D_fit_flashy, D_fit_hybrid, D_fit_seasonal, D_flashiness, D_seasonality, D_water_balance
+
+coarsening cut points (development terciles)
+  nse_seasonal         +0.4154  +0.6576
+  nse_flashy           +0.0696  +0.5820
+  seasonal_strength    +0.1035  +0.1844
+  runoff_ratio         +0.3492  +0.5252
+
+full-information decision over the development set
+  hybrid              140  (0.467)
+  not identifiable    112  (0.373)
+  flashy               29  (0.097)
+  seasonal             19  (0.063)
+  eligible-set sizes: 0:18, 1:146, 2:136
+
+per-check outcome priors
+  D_adequacy         ok=0.863  weak=0.137
+  D_fit_flashy       high=0.333  low=0.333  mid=0.333
+  D_fit_hybrid       clears=0.607  fails=0.393
+  D_fit_seasonal     high=0.333  low=0.333  mid=0.333
+  D_flashiness       flashy_gate=0.240  middle=0.213  seasonal_gate=0.547
+  D_seasonality      moderate=0.333  strong=0.333  weak=0.333
+  D_water_balance    high=0.333  low=0.333  mid=0.333
+
+belief table
+  subsets stored         128  (2^7)
+  cells stored           3568
+  minimum cell count     1
+  smoothing below        8 basins, prior weight 1.0
+
+belief diagnostics (on the development set it was built from)
+  with all 7 checks: recovers the decision on 271/300 = 0.903
+  with no checks:    says 'hybrid' at p=0.467
+  first 1 in fixed order: 181/300 = 0.603
+  first 2 in fixed order: 220/300 = 0.733
+  first 3 in fixed order: 235/300 = 0.783
+  first 5 in fixed order: 259/300 = 0.863
+

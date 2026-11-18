@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Experiment Architecture</title>
+<style>
+  :root{
+    --bg:#f7f7f6; --panel:#fff; --ink:#15171a; --muted:#5c6066; --line:#d9dadc;
+    --claim:#2f5fa8; --demand:#8a5a1a; --bridge:#5b4a8a;
+    --accept:#1c7a4a; --reject:#b02a2a; --unver:#8a7a1a;
+    --agent:#1a6f7a; --lit:#111; --shadow:0 1px 3px rgba(0,0,0,.09);
+    --heat0:#eceeef; --heat1:#2f5fa8;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#15171a; --panel:#1d2024; --ink:#e9eaec; --muted:#9aa0a8; --line:#33373d;
+      --claim:#7aa6e8; --demand:#d9a85a; --bridge:#a893d8;
+      --accept:#4fc98a; --reject:#f08a8a; --unver:#d8c45a;
+      --agent:#6fc4ce; --lit:#fff; --shadow:0 1px 3px rgba(0,0,0,.4);
+      --heat0:#2a2e33; --heat1:#7aa6e8;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+  h1{margin:0;font-size:16px;font-weight:650;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:12px;margin-top:3px}
+  nav{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid var(--line);
+      background:var(--panel);overflow-x:auto}
+  nav button{font:inherit;font-size:13px;padding:9px 13px;border:0;background:none;
+    color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+  nav button:hover{color:var(--ink)}
+  nav button[aria-selected="true"]{color:var(--ink);font-weight:600;
+    border-bottom-color:var(--claim)}
+  main{padding:20px;max-width:1180px;margin:0 auto}
+  .pane[hidden]{display:none}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+     margin:0 0 10px;font-weight:700}
+  h3{margin:0;font-size:14px;font-weight:650}
+  p{margin:0 0 10px}
+  .lead{color:var(--muted);font-size:13px;max-width:72ch;margin:0 0 18px}
+  section{margin-bottom:28px}
+  .card{border:1px solid var(--line);border-radius:9px;padding:14px;background:var(--panel);
+        box-shadow:var(--shadow)}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+  .exp{border-left:3px solid var(--line)}
+  .exp.run{border-left-color:var(--accept)}
+  .exp.settings-frozen{border-left-color:var(--unver)}
+  .exp.not-written{border-left-color:var(--line)}
+  .exp .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .eid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;
+       font-size:15px}
+  .pill{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;
+        border-radius:9px;border:1.5px solid;text-transform:uppercase;letter-spacing:.04em}
+  .pill.run{color:var(--accept);border-color:var(--accept)}
+  .pill.settings-frozen{color:var(--unver);border-color:var(--unver);border-style:dashed}
+  .pill.not-written{color:var(--muted);border-color:var(--muted);border-style:dotted}
+  .pill.supported{color:var(--accept);border-color:var(--accept)}
+  .pill.refuted{color:var(--reject);border-color:var(--reject)}
+  .pill.unverifiable{color:var(--unver);border-color:var(--unver);border-style:dashed}
+  .q{font-size:11px;font-weight:700;color:var(--claim);letter-spacing:.03em}
+  .qt{font-size:12px;color:var(--muted);margin:6px 0 0}
+  .what{font-size:13px;margin:9px 0 0}
+  dl{margin:11px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px}
+  dt{color:var(--muted)} dd{margin:0;word-break:break-word}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+  .blocked{margin:10px 0 0;padding:9px 10px;border-radius:6px;font-size:12px;
+    background:color-mix(in srgb,var(--unver) 10%,transparent);
+    border:1px solid color-mix(in srgb,var(--unver) 35%,transparent)}
+  .note{margin:10px 0 0;padding:9px 11px;border-radius:6px;font-size:12px;
+    color:var(--muted);background:color-mix(in srgb,var(--ink) 4%,transparent);
+    border:1px solid var(--line)}
+  .note strong{color:var(--ink);font-weight:650}
+  svg{display:block;max-width:100%;height:auto}
+  .n-label{font-size:11px;font-weight:650;fill:var(--ink)}
+  .n-sub{font-size:9.5px;fill:var(--muted)}
+  .n-box{rx:7;ry:7;stroke-width:1.5;fill:var(--panel)}
+  .bandlabel{font-size:9.5px;font-weight:700;letter-spacing:.09em;
+             text-transform:uppercase;fill:var(--muted)}
+  path.ed{fill:none;stroke:var(--line);stroke-width:1.5}
+  path.ed.feeds{stroke:var(--bridge);stroke-width:1.8;stroke-dasharray:5 4}
+  .trustband{fill:color-mix(in srgb,var(--accept) 9%,transparent);
+             stroke:var(--accept);stroke-width:1.4;stroke-dasharray:6 4;rx:9}
+  .outband{fill:color-mix(in srgb,var(--ink) 3%,transparent);stroke:var(--line);
+           stroke-width:1.2;stroke-dasharray:4 4;rx:9}
+  table{border-collapse:collapse;font-size:12px;width:100%}
+  th,td{padding:6px 9px;text-align:left;border-bottom:1px solid var(--line)}
+  th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);
+     font-weight:700;white-space:nowrap}
+  td.num{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .heat{display:inline-block;min-width:44px;text-align:center;padding:2px 6px;
+        border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+        font-size:11px}
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+  button.ctl{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--line);
+    border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
+  button.ctl:hover{border-color:var(--muted)}
+  button.ctl[disabled]{opacity:.45;cursor:default}
+  input[type=range]{flex:1;min-width:130px;max-width:300px;accent-color:var(--claim)}
+  .frame{color:var(--muted);font-size:12px;min-width:150px}
+  .stage-row{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;margin:0 0 12px}
+  .stage{flex:1 1 130px;min-width:130px;border:1px solid var(--line);border-radius:7px;
+    padding:9px 10px;margin:3px;background:var(--panel);opacity:.42;transition:opacity .18s}
+  .stage.on{opacity:1}
+  .stage.cur{border-color:var(--lit);border-width:2px;padding:8px 9px}
+  .stage .sl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .stage .st{font-size:12px;font-weight:600;margin-top:3px}
+  .stage.l-agent .sl{color:var(--agent)} .stage.l-sandbox .sl{color:var(--agent)}
+  .stage.l-trace .sl{color:var(--demand)} .stage.l-demand .sl{color:var(--demand)}
+  .stage.l-kernel .sl{color:var(--accept)} .stage.l-claim .sl{color:var(--claim)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);
+          margin:0 0 14px}
+  .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;
+      border:1.5px solid}
+  ul{margin:0;padding-left:19px;font-size:13px}
+  li{margin-bottom:4px}
+  code{background:color-mix(in srgb,var(--ink) 7%,transparent);padding:1px 4px;
+       border-radius:3px;font-size:11.5px}
+  .scroll{overflow-x:auto}
+  @media (max-width:700px){main{padding:14px}nav{padding:0 14px}header{padding:12px 14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Experiment Architecture</h1>
+  <div class="sub" id="sub">loading</div>
+</header>
+
+<nav role="tablist">
+  <button role="tab" id="tab-experiments" aria-selected="true">Experiments</button>
+  <button role="tab" id="tab-architecture" aria-selected="false">Architecture</button>
+  <button role="tab" id="tab-agents" aria-selected="false">Agents &amp; sandboxes</button>
+  <button role="tab" id="tab-propagation" aria-selected="false">Propagation</button>
+  <button role="tab" id="tab-results" aria-selected="false">Results</button>
+</nav>
+
+<main>
+  <div class="pane" id="pane-experiments"></div>
+  <div class="pane" id="pane-architecture" hidden></div>
+  <div class="pane" id="pane-agents" hidden></div>
+  <div class="pane" id="pane-propagation" hidden></div>
+  <div class="pane" id="pane-results" hidden></div>
+</main>
+
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>
+(function(){
+  "use strict";
+  var NS="http://www.w3.org/2000/svg";
+  var raw=document.getElementById("payload").textContent.trim();
+  var D=null;
+  try{ if(raw && raw.charAt(0)==="{") D=JSON.parse(raw); }catch(e){}
+  if(!D){
+    document.getElementById("sub").textContent =
+      "No payload embedded. Generate one with gsn_hydro.viz --case architecture.";
+    return;
+  }
+
+  /* ------------------------------------------------ tiny DOM helpers
+     Everything is set through textContent. No innerHTML anywhere, so a
+     statement in the payload can never become markup. */
+  function E(tag,cls,text){
+    var e=document.createElement(tag);
+    if(cls) e.className=cls;
+    if(text!=null) e.textContent=String(text);
+    return e;
+  }
+  function S(tag,attrs){
+    var e=document.createElementNS(NS,tag);
+    for(var k in attrs) if(attrs[k]!=null) e.setAttribute(k,attrs[k]);
+    return e;
+  }
+  function stext(parent,x,y,cls,txt){
+    var t=S("text",{x:x,y:y,class:cls}); t.textContent=String(txt);
+    parent.appendChild(t); return t;
+  }
+  function dlrow(dl,k,v){
+    dl.appendChild(E("dt",null,k)); dl.appendChild(E("dd",null,v));
+  }
+  function clip(s,n){ s=String(s==null?"":s); return s.length>n?s.slice(0,n-1)+"…":s; }
+
+  var EX=D.experiments||[], STACK=D.stack||[], PIPE=D.pipeline||[];
+  var byId={}; EX.forEach(function(e){ byId[e.id]=e; });
+
+  document.getElementById("title").textContent=D.title||"Experiment Architecture";
+  (function(){
+    var run=EX.filter(function(e){return e.status==="run";}).length;
+    document.getElementById("sub").textContent =
+      EX.length+" experiments · "+run+" run · "+
+      (EX.length-run)+" not yet · "+(D.schema_order||[]).length+
+      " schemas · every number below is read from a committed summary.json";
+  })();
+
+  /* ====================================================== TAB 1: experiments */
+  (function(){
+    var pane=document.getElementById("pane-experiments");
+    pane.appendChild(E("p","lead",
+      "Five experiments, one per question in docs/RESEARCH_DIRECTION.md. "+
+      "Three have run and their headline numbers below are read out of the "+
+      "committed summary.json files, not retyped. E3's settings are frozen on "+
+      "development seeds but its run script is not written; E4 is unwritten and "+
+      "waiting on an authorization. E5 is not a run at all — it is computed "+
+      "from the certificates the others produce, so it grows as they land."));
+
+    /* the dependency picture */
+    var sec=E("section");
+    sec.appendChild(E("h2",null,"what feeds what"));
+    sec.appendChild(flowSvg());
+    sec.appendChild(E("p","note",
+      "E1 to E4 each produce certificates. E5 switches the eight schemas on one "+
+      "at a time and recomputes how much of those certificates a schema decides, "+
+      "so it has no runs and no seeds of its own. Dashed edges are that "+
+      "derivation; a greyed source has produced no certificate yet."));
+    pane.appendChild(sec);
+
+    var grid=E("div","grid");
+    EX.forEach(function(e){ grid.appendChild(expCard(e)); });
+    var s2=E("section");
+    s2.appendChild(E("h2",null,"the five experiments"));
+    s2.appendChild(grid);
+    pane.appendChild(s2);
+  })();
+
+  function expCard(e){
+    var c=E("div","card exp "+e.status);
+    var top=E("div","top");
+    top.appendChild(E("span","eid",e.id));
+    top.appendChild(E("span","pill "+e.status,e.status.replace("-"," ")));
+    top.appendChild(E("span","q",e.question));
+    c.appendChild(top);
+    c.appendChild(E("h3",null,e.name));
+    c.appendChild(E("p","qt",e.question_text));
+    c.appendChild(E("p","what",e.what));
+    if((e.headline||[]).length){
+      var dl=E("dl");
+      e.headline.forEach(function(h){ dlrow(dl,h.k,h.v); });
+      c.appendChild(dl);
+    }
+    if(e.blocked_on){
+      var b=E("div","blocked");
+      b.appendChild(E("strong",null,
+        e.status==="not-written"?"Not written. ":"Not run. "));
+      b.appendChild(document.createTextNode(e.blocked_on));
+      c.appendChild(b);
+    }
+    var dl2=E("dl");
+    dlrow(dl2,"folder",e.folder);
+    if(e.summary_path) dlrow(dl2,"numbers from",e.summary_path);
+    else dlrow(dl2,"results","none yet");
+    if(e.seeds) dlrow(dl2,"seeds",e.seeds);
+    if((e.feeds||[]).length) dlrow(dl2,"feeds",e.feeds.join(", "));
+    if((e.derived_from||[]).length)
+      dlrow(dl2,"computed from",e.derived_from.join(", ")+" certificates");
+    c.appendChild(dl2);
+    return c;
+  }
+
+  /* the E1..E4 -> E5 flow, laid out deterministically */
+  function flowSvg(){
+    var src=EX.filter(function(e){return (e.feeds||[]).length;});
+    var sink=EX.filter(function(e){return (e.derived_from||[]).length;});
+    var BW=132, BH=52, GAP=16, PADX=12, PADY=20;
+    var W=PADX*2+src.length*BW+(src.length-1)*GAP;
+    var H=PADY*2+BH*2+70;
+    var svg=S("svg",{viewBox:"0 0 "+W+" "+H,width:W,height:H,
+      role:"img","aria-label":"E1 to E4 feed E5"});
+    var stat={run:"var(--accept)","settings-frozen":"var(--unver)","not-written":"var(--muted)"};
+    var cx={};
+    src.forEach(function(e,i){
+      var x=PADX+i*(BW+GAP), y=PADY;
+      var col=stat[e.status]||"var(--line)";
+      var g=S("g",{});
+      g.appendChild(S("rect",{class:"n-box",x:x,y:y,width:BW,height:BH,
+        stroke:col,"fill-opacity":e.status==="run"?1:.6,
+        "stroke-dasharray":e.status==="run"?null:"5 4"}));
+      stext(g,x+9,y+19,"n-label",e.id+" · "+e.question);
+      stext(g,x+9,y+33,"n-sub",clip(e.name,24));
+      stext(g,x+9,y+45,"n-sub",e.status.replace("-"," "));
+      svg.appendChild(g);
+      cx[e.id]=x+BW/2;
+    });
+    sink.forEach(function(e){
+      var w=BW+30, x=(W-w)/2, y=PADY+BH+62;
+      var g=S("g",{});
+      g.appendChild(S("rect",{class:"n-box",x:x,y:y,width:w,height:BH,
+        stroke:stat[e.status]||"var(--line)"}));
+      stext(g,x+9,y+19,"n-label",e.id+" · "+e.question);
+      stext(g,x+9,y+33,"n-sub",clip(e.name,28));
+      stext(g,x+9,y+45,"n-sub","no runs of its own");
+      svg.appendChild(g);
+      /* edges in, drawn behind the boxes by inserting first */
+      src.forEach(function(s){
+        var x1=cx[s.id], y1=PADY+BH, x2=W/2, y2=y;
+        var my=(y1+y2)/2;
+        var p=S("path",{class:"ed feeds",
+          d:"M"+x1+","+y1+"C"+x1+","+my+" "+x2+","+my+" "+x2+","+y2,
+          "stroke-opacity":s.has_results?1:.35});
+        svg.insertBefore(p,svg.firstChild);
+      });
+    });
+    return svg;
+  }
+
+  /* ===================================================== TAB 2: architecture */
+  (function(){
+    var pane=document.getElementById("pane-architecture");
+    pane.appendChild(E("p","lead",
+      "The layers an output passes through, and the line around what has to be "+
+      "trusted. Everything an agent does is outside that line: an agent cannot "+
+      "mark a justification accepted or a goal supported, and no schema ever "+
+      "treats a reported number as fact. The contribution is the boundary, not "+
+      "the agent."));
+
+    var sec=E("section");
+    sec.appendChild(E("h2",null,"the stack, and the trusted base"));
+    sec.appendChild(stackSvg());
+    pane.appendChild(sec);
+
+    var s2=E("section");
+    s2.appendChild(E("h2",null,"what must be trusted, and nothing else"));
+    var tb=E("div","card");
+    var ul=E("ul");
+    (D.trusted_base||[]).forEach(function(t){ ul.appendChild(E("li",null,t)); });
+    tb.appendChild(ul);
+    tb.appendChild(E("p","note",
+      "The kernel can establish that a certificate is valid. It cannot "+
+      "establish that the top goal says what we meant — which is why the "+
+      "structures are hand-written, and the one thing no amount of checking "+
+      "replaces."));
+    s2.appendChild(tb);
+    pane.appendChild(s2);
+
+    var s3=E("section");
+    s3.appendChild(E("h2",null,"each layer, and where it lives"));
+    var grid=E("div","grid");
+    STACK.forEach(function(L){
+      var c=E("div","card");
+      var top=E("div","top");
+      top.appendChild(E("h3",null,L.label));
+      top.appendChild(E("span","pill "+(L.trusted?"supported":"not-written"),
+        L.trusted?"trusted":"untrusted"));
+      c.appendChild(top);
+      c.appendChild(E("p","what",L.detail));
+      var dl=E("dl"); dlrow(dl,"code",L.where); c.appendChild(dl);
+      grid.appendChild(c);
+    });
+    s3.appendChild(grid);
+    pane.appendChild(s3);
+
+    var s4=E("section");
+    s4.appendChild(E("h2",null,"the eight schemas, in the order E5 adds them"));
+    var c4=E("div","card");
+    var CV=D.coverage||{}, cases=Object.keys(CV.cases||{});
+    var tbl=E("table"), tr=E("tr");
+    var heads=["#","schema","pooled coverage after adding"];
+    cases.forEach(function(c){ heads.push(c+" case"); });
+    cases.forEach(function(c){ heads.push(c+" judgments left"); });
+    heads.forEach(function(h){ tr.appendChild(E("th",null,h)); });
+    var thead=E("thead"); thead.appendChild(tr); tbl.appendChild(thead);
+    var tb2=E("tbody");
+    var pts=CV.points||[];
+    function at_n(rows,n){
+      for(var k=0;k<(rows||[]).length;k++) if(rows[k].n===n) return rows[k];
+      return null;
+    }
+    (D.schema_order||[]).forEach(function(name,i){
+      var pt=at_n(pts,i+1);
+      var r=E("tr");
+      r.appendChild(E("td","num",i+1));
+      r.appendChild(E("td","mono",name));
+      r.appendChild(E("td","num",pt?(pt.decided+" / "+pt.total):"—"));
+      cases.forEach(function(c){
+        var cp=at_n(CV.cases[c],i+1);
+        r.appendChild(E("td","num",cp?(cp.decided+" / "+cp.total):"—"));
+      });
+      cases.forEach(function(c){
+        var cp=at_n(CV.cases[c],i+1);
+        r.appendChild(E("td","num",cp?String(cp.judgments.length):"—"));
+      });
+      tb2.appendChild(r);
+    });
+    tbl.appendChild(tb2);
+    var sc=E("div","scroll"); sc.appendChild(tbl); c4.appendChild(sc);
+    if(D.coverage){
+      var sat=CV.saturation||{};
+      var satTxt=Object.keys(sat).sort().map(function(k){
+        return k+" at "+sat[k]; }).join(", ");
+      c4.appendChild(E("p","note",
+        (satTxt? "The two certificates saturate at different points ("+satTxt+
+          " schemas), so where coverage stops growing is a property of the "+
+          "argument's shape and not of the kernel. "
+         : "")+
+        (CV.pooled_available
+          ? "The pooled column is the answer to Q5; the per-case columns are "+
+            "what pooling would hide."
+          : "This summary predates the per-case breakdown, so the pooled "+
+            "column is one certificate only.")));
+    }
+    s4.appendChild(c4);
+    pane.appendChild(s4);
+  })();
+
+  /* The stack as nested bands: untrusted outside, trusted base inside. */
+  function stackSvg(){
+    var BW=330, BH=48, GAP=12, PADX=40, PADY=36;
+    var untrusted=STACK.filter(function(L){return !L.trusted;});
+    var trusted=STACK.filter(function(L){return L.trusted;});
+    var n=STACK.length;
+    var W=PADX*2+BW;
+    var H=PADY*2+n*BH+(n-1)*GAP+44;
+    var svg=S("svg",{viewBox:"0 0 "+W+" "+H,width:W,height:H,
+      role:"img","aria-label":"the stack, with the trusted base at the bottom"});
+    /* each band's label sits above its rect, not inside its top edge */
+    var uh=untrusted.length*BH+(untrusted.length-1)*GAP+16;
+    stext(svg,PADX-16,PADY-12,"bandlabel","outside the trusted base");
+    svg.appendChild(S("rect",{class:"outband",x:PADX-20,y:PADY-6,
+      width:BW+40,height:uh}));
+    var ty=PADY-6+uh+30;
+    var th=trusted.length*BH+(trusted.length-1)*GAP+16;
+    stext(svg,PADX-16,ty-6,"bandlabel","the trusted base");
+    svg.appendChild(S("rect",{class:"trustband",x:PADX-20,y:ty,
+      width:BW+40,height:th}));
+
+    var order=untrusted.concat(trusted);
+    var y=PADY+2;
+    order.forEach(function(L,i){
+      if(i===untrusted.length) y=ty+8;
+      var col=L.trusted?"var(--accept)":
+        (L.id==="agent"||L.id==="sandbox")?"var(--agent)":
+        (L.id==="certificate")?"var(--claim)":"var(--demand)";
+      var g=S("g",{});
+      g.appendChild(S("rect",{class:"n-box",x:PADX,y:y,width:BW,height:BH,
+        stroke:col,"stroke-dasharray":L.trusted?null:"4 3"}));
+      stext(g,PADX+12,y+21,"n-label",L.label);
+      stext(g,PADX+12,y+36,"n-sub",clip(L.where,56));
+      svg.appendChild(g);
+      if(i<order.length-1){
+        var y2=(i+1===untrusted.length)?ty+8:y+BH+GAP;
+        svg.insertBefore(S("path",{class:"ed",
+          d:"M"+(PADX+BW/2)+","+(y+BH)+"L"+(PADX+BW/2)+","+y2}),svg.firstChild);
+      }
+      y+=BH+GAP;
+    });
+    return svg;
+  }
+
+  /* ========================================== TAB 3: agents and sandboxes */
+  (function(){
+    var pane=document.getElementById("pane-agents");
+    pane.appendChild(E("p","lead",
+      "The demand layer as a firing sequence. One agent runs one demand inside "+
+      "a sandbox that records every read and write with the rows and columns "+
+      "actually touched; the backward slice of the claim says what the claim "+
+      "really rests on; the slice becomes the evidence item's scope; and a "+
+      "justification is the only place a verdict is decided. Step through it, "+
+      "or play it."));
+
+    var sec=E("section");
+    sec.appendChild(E("h2",null,"one demand, fired"));
+    var ctl=E("div","controls");
+    var play=E("button","ctl","▶ Play"), step=E("button","ctl","Step"),
+        rst=E("button","ctl","Reset");
+    var scrub=document.createElement("input");
+    scrub.type="range"; scrub.min="0"; scrub.max=String(PIPE.length); scrub.value="0";
+    var lab=E("span","frame","0 / "+PIPE.length+" — idle");
+    [play,step,rst,scrub,lab].forEach(function(x){ctl.appendChild(x);});
+    sec.appendChild(ctl);
+
+    var row=E("div","stage-row"), cards=[];
+    PIPE.forEach(function(st){
+      var c=E("div","stage l-"+st.layer);
+      c.appendChild(E("div","sl",st.layer));
+      c.appendChild(E("div","st",st.label));
+      row.appendChild(c); cards.push(c);
+    });
+    sec.appendChild(row);
+    var detail=E("div","card");
+    sec.appendChild(detail);
+    pane.appendChild(sec);
+
+    var at=0, timer=null;
+    function render(i){
+      at=i; scrub.value=String(i);
+      cards.forEach(function(c,k){
+        c.classList.toggle("on",k<i);
+        c.classList.toggle("cur",k===i-1);
+      });
+      detail.textContent="";
+      if(i===0){
+        lab.textContent="0 / "+PIPE.length+" — idle";
+        detail.appendChild(E("p",null,
+          "Nothing is firing. Press Step or Play to advance one stage at a time."));
+        detail.appendChild(E("p","note",
+          "This sequence is the architecture's intended order, not a recording. "+
+          "For a real recorded run, open the certificate viewer's trace case: "+
+          "python3 -m gsn_hydro.viz --case trace --faulty."));
+        return;
+      }
+      var st=PIPE[i-1];
+      lab.textContent=i+" / "+PIPE.length+" — "+st.label;
+      var h=E("div","top");
+      h.appendChild(E("h3",null,st.label));
+      h.appendChild(E("span","pill not-written",st.layer+" layer"));
+      detail.appendChild(h);
+      detail.appendChild(E("p","what",st.detail));
+      if(st.id==="fire"){
+        var b=E("div","blocked");
+        b.appendChild(E("strong",null,"No agent label is available. "));
+        b.appendChild(document.createTextNode(D.actor_note||""));
+        detail.appendChild(b);
+      }
+      if(st.id==="record"){
+        detail.appendChild(E("p","note",
+          "Subprocesses are not intercepted and network access is not wrapped "+
+          "at all. The pandas proxy errs wide: an access it does not recognise "+
+          "is recorded as a whole-frame read, which can inflate a slice but "+
+          "cannot hide a dependency — the safe direction."));
+      }
+      if(st.id==="check"){
+        detail.appendChild(E("p","note",
+          "Three outcomes, not two. Evidence that is missing, damaged or out of "+
+          "scope is unverifiable, and an unverifiable justification is never "+
+          "reported as a rejection."));
+      }
+    }
+    function stop(){ if(timer){clearInterval(timer);timer=null;play.textContent="▶ Play";} }
+    play.addEventListener("click",function(){
+      if(timer){stop();return;}
+      if(at>=PIPE.length) at=0;
+      play.textContent="❚❚ Pause";
+      timer=setInterval(function(){
+        if(at>=PIPE.length){stop();return;}
+        render(at+1);
+      },1100);
+    });
+    step.addEventListener("click",function(){stop(); if(at<PIPE.length) render(at+1);});
+    rst.addEventListener("click",function(){stop(); render(0);});
+    scrub.addEventListener("input",function(){stop(); render(Number(scrub.value));});
+    render(0);
+
+    /* the honest statement about agent identity */
+    var s2=E("section");
+    s2.appendChild(E("h2",null,"which agent is firing — what is actually known"));
+    var c=E("div","card");
+    c.appendChild(E("p",null,
+      "The replay can highlight an acting demand, and the viewer looks for one. "+
+      "No run writes it."));
+    var dl=E("dl");
+    dlrow(dl,"actor label available",D.actor_available?"yes":"no");
+    dlrow(dl,"how it would arrive","a demand=<id> token on a trace event's note");
+    dlrow(dl,"what reads it","gsn_hydro/viz/export.py, replay_payload()");
+    dlrow(dl,"what writes it","nothing yet");
+    dlrow(dl,"tracked as","known issue 19");
+    dlrow(dl,"integration point for","E4, where real agent sessions would carry it");
+    c.appendChild(dl);
+    c.appendChild(E("p","note",
+      "So every frame of the existing replay reports actor as none. That is "+
+      "shown rather than filled in: an invented agent label would be a "+
+      "measurement nobody made, and the whole point of the project is not "+
+      "trusting unrecomputable claims."));
+    s2.appendChild(c);
+    pane.appendChild(s2);
+
+    var s3=E("section");
+    s3.appendChild(E("h2",null,"what a sandbox records, and what it cannot"));
+    var g=E("div","grid");
+    [["recorded","Reads and writes per step, each with a scope: a half-open "+
+      "row interval and the set of columns actually accessed. A step's effect "+
+      "is derived from those two sets, never from the command name — "+
+      "head -n 401 data.csv > sample.csv looks like a read."],
+     ["recorded","File hashes, so a later check can tell whether the artifact "+
+      "a claim cites is the artifact that was written."],
+     ["not recorded","Anything a subprocess does. A step that shells out is "+
+      "logged only by what the agent declares for it; intercepting it needs an "+
+      "audit hook inside the child, which is E4's harness and does not exist."],
+     ["not recorded","Columns touched inside a Bash command, and row ranges "+
+      "for anything read through Bash. A transcript records cat and head as an "+
+      "opaque string, so E4's primary metric is biased against its own "+
+      "prediction — declared before running, not after."]
+    ].forEach(function(p){
+      var c2=E("div","card");
+      c2.appendChild(E("span","pill "+(p[0]==="recorded"?"supported":"unverifiable"),p[0]));
+      c2.appendChild(E("p","what",p[1]));
+      g.appendChild(c2);
+    });
+    s3.appendChild(g);
+    pane.appendChild(s3);
+  })();
+
+  /* ============================================== TAB 4: propagation */
+  (function(){
+    var pane=document.getElementById("pane-propagation");
+    var P=D.propagation;
+    pane.appendChild(E("p","lead",
+      "Verdicts entering at the justifications and combining upward to the top "+
+      "goal. This is not a simulation: the states below are the committed "+
+      "verdicts of E1's real kernel run, read from results/E1_paper/summary.json "+
+      "and revealed in dependency order. Nothing here decides a verdict."));
+    if(!P){
+      pane.appendChild(E("div","card","No committed E1 summary was found, so "+
+        "there is nothing real to propagate. Run experiments/E1_paper/run.py."));
+      return;
+    }
+    var sec=E("section");
+    sec.appendChild(E("h2",null,"E1's verdicts, propagating"));
+    var ctl=E("div","controls");
+    var play=E("button","ctl","▶ Play"), step=E("button","ctl","Step"),
+        rst=E("button","ctl","Reset");
+    var scrub=document.createElement("input");
+    scrub.type="range"; scrub.min="0"; scrub.max=String(P.frames.length); scrub.value="0";
+    var lab=E("span","frame","0 / "+P.frames.length+" — nothing decided");
+    [play,step,rst,scrub,lab].forEach(function(x){ctl.appendChild(x);});
+    sec.appendChild(ctl);
+
+    var leg=E("div","legend");
+    [["supported","var(--accept)",null],["unverifiable","var(--unver)","dashed"],
+     ["refuted","var(--reject)",null],["not yet reached","var(--muted)","dotted"]
+    ].forEach(function(l){
+      var s=E("span"), i=E("i","sw");
+      i.style.borderColor=l[1];
+      if(l[2]) i.style.borderStyle=l[2];
+      else i.style.background="color-mix(in srgb,"+l[1]+" 20%,transparent)";
+      s.appendChild(i); s.appendChild(document.createTextNode(l[0]));
+      leg.appendChild(s);
+    });
+    leg.appendChild(E("span",null,
+      "counts on a box read A accept, R reject, U unverifiable"));
+    sec.appendChild(leg);
+
+    var holder=E("div","card");
+    sec.appendChild(holder);
+    var detail=E("div","card");
+    detail.style.marginTop="12px";
+    sec.appendChild(detail);
+    pane.appendChild(sec);
+
+    /* goals laid out: subgoals in a row, top goal below */
+    var goals=Object.keys(P.goal_states).filter(function(g){return g!=="G0";}).sort();
+    var boxes={};
+    var svg=(function(){
+      var BW=152, BH=58, GAP=14, PADX=12, PADY=42;
+      var W=PADX*2+goals.length*BW+(goals.length-1)*GAP;
+      var H=PADY+BH+76+BH+20;
+      var sv=S("svg",{viewBox:"0 0 "+W+" "+H,width:W,height:H,
+        role:"img","aria-label":"E1 goal states"});
+      stext(sv,PADX,18,"bandlabel","subgoals — each with its justifications");
+      goals.forEach(function(g,i){
+        var x=PADX+i*(BW+GAP), y=PADY;
+        var grp=S("g",{});
+        var r=S("rect",{class:"n-box",x:x,y:y,width:BW,height:BH,
+          stroke:"var(--muted)","stroke-dasharray":"2 3","stroke-opacity":.5});
+        grp.appendChild(r);
+        stext(grp,x+9,y+20,"n-label",g);
+        var t2=stext(grp,x+9,y+35,"n-sub","not reached");
+        var t3=stext(grp,x+9,y+49,"n-sub","");
+        sv.appendChild(grp);
+        boxes[g]={rect:r,state:t2,counts:t3};
+        /* edge up to the top goal */
+        var x1=x+BW/2, y1=y+BH, x2=W/2, y2=PADY+BH+76, my=(y1+y2)/2;
+        var p=S("path",{class:"ed","stroke-opacity":.35,
+          d:"M"+x1+","+y1+"C"+x1+","+my+" "+x2+","+my+" "+x2+","+y2});
+        sv.insertBefore(p,sv.firstChild);
+        boxes[g].edge=p;
+      });
+      var tw=BW+54, tx=(W-tw)/2, ty=PADY+BH+76;
+      var tg=S("g",{});
+      var tr=S("rect",{class:"n-box",x:tx,y:ty,width:tw,height:BH,
+        stroke:"var(--muted)","stroke-dasharray":"2 3","stroke-opacity":.5,
+        "stroke-width":2.5});
+      tg.appendChild(tr);
+      stext(tg,tx+11,ty+20,"n-label","G0 — top goal");
+      var ts=stext(tg,tx+11,ty+36,"n-sub","not reached");
+      var ta=stext(tg,tx+11,ty+50,"n-sub","");
+      sv.appendChild(tg);
+      boxes.G0={rect:tr,state:ts,counts:ta};
+      return sv;
+    })();
+    holder.appendChild(svg);
+
+    var COL={supported:"var(--accept)",unverifiable:"var(--unver)",
+             refuted:"var(--reject)"};
+    function paint(id,state,counts){
+      var b=boxes[id]; if(!b) return;
+      var col=COL[state]||"var(--muted)";
+      b.rect.setAttribute("stroke",col);
+      b.rect.setAttribute("stroke-opacity",1);
+      b.rect.setAttribute("stroke-dasharray",state==="unverifiable"?"5 3":null);
+      b.state.textContent=state||"";
+      if(counts!=null) b.counts.textContent=counts;
+      if(b.edge){ b.edge.setAttribute("stroke-opacity",1);
+                  b.edge.setAttribute("stroke",col); }
+    }
+    function resetBoxes(){
+      Object.keys(boxes).forEach(function(id){
+        var b=boxes[id];
+        b.rect.setAttribute("stroke","var(--muted)");
+        b.rect.setAttribute("stroke-opacity",.5);
+        b.rect.setAttribute("stroke-dasharray","2 3");
+        b.state.textContent="not reached"; b.counts.textContent="";
+        if(b.edge){ b.edge.setAttribute("stroke-opacity",.35);
+                    b.edge.setAttribute("stroke","var(--line)"); }
+      });
+    }
+
+    var at=0, timer=null;
+    function render(i){
+      at=i; scrub.value=String(i);
+      resetBoxes();
+      detail.textContent="";
+      var seenCounts={};
+      for(var k=0;k<i;k++){
+        var f=P.frames[k];
+        if(f.stage==="check"){
+          var c=f.counts||{};
+          /* abbreviated so it fits the box; the panel below spells it out */
+          seenCounts[f.target]=c.accept+"A "+c.reject+"R "+c.unverifiable+"U";
+          var b=boxes[f.target];
+          if(b){ b.counts.textContent=seenCounts[f.target];
+                 b.rect.setAttribute("stroke-opacity",.85);
+                 b.rect.setAttribute("stroke","var(--bridge)"); }
+        } else {
+          paint(f.target,f.state,seenCounts[f.target]);
+        }
+      }
+      if(i===0){
+        lab.textContent="0 / "+P.frames.length+" — nothing decided";
+        detail.appendChild(E("p",null,
+          "No justification has been checked. Press Play."));
+        detail.appendChild(E("p","note",P.rule));
+        return;
+      }
+      var f=P.frames[i-1];
+      lab.textContent=i+" / "+P.frames.length+" — "+f.label;
+      var h=E("div","top");
+      h.appendChild(E("h3",null,f.label));
+      if(f.state) h.appendChild(E("span","pill "+f.state,f.state));
+      detail.appendChild(h);
+      var dl=E("dl");
+      dlrow(dl,"stage",f.stage==="check"?"justifications checked":
+        f.stage==="goal"?"subgoal state set":"top goal state set");
+      dlrow(dl,"node",f.target);
+      if(f.counts) dl && dlrow(dl,"verdicts",
+        f.counts.accept+" accept, "+f.counts.reject+" reject, "+
+        f.counts.unverifiable+" unverifiable");
+      if(f.state) dlrow(dl,"state",f.state);
+      detail.appendChild(dl);
+      if(f.stage==="top"){
+        detail.appendChild(E("p","note",
+          "The top goal is "+String(f.state)+", so the certificate is "+
+          (P.accepted?"accepted":"not accepted")+". It is not refuted: four of "+
+          "the eight justifications could not be checked from the evidence the "+
+          "paper stored, which is a different statement and the one invariant 7 "+
+          "exists to keep separate."));
+      } else {
+        detail.appendChild(E("p","note",P.rule));
+      }
+    }
+    function stop(){ if(timer){clearInterval(timer);timer=null;play.textContent="▶ Play";} }
+    play.addEventListener("click",function(){
+      if(timer){stop();return;}
+      if(at>=P.frames.length) at=0;
+      play.textContent="❚❚ Pause";
+      timer=setInterval(function(){
+        if(at>=P.frames.length){stop();return;}
+        render(at+1);
+      },850);
+    });
+    step.addEventListener("click",function(){stop(); if(at<P.frames.length) render(at+1);});
+    rst.addEventListener("click",function(){stop(); render(0);});
+    scrub.addEventListener("input",function(){stop(); render(Number(scrub.value));});
+    document.addEventListener("keydown",function(e){
+      if(document.getElementById("pane-propagation").hidden) return;
+      if(e.key==="ArrowRight"&&at<P.frames.length){stop();render(at+1);}
+      if(e.key==="ArrowLeft"&&at>0){stop();render(at-1);}
+      if(e.key===" "){e.preventDefault();play.click();}
+    });
+    render(0);
+
+    var s2=E("section");
+    s2.appendChild(E("h2",null,"what this is and is not"));
+    var c=E("div","card");
+    c.appendChild(E("p",null,
+      "The ambition was an interactive simulation showing actions propagating "+
+      "down the GSN in real time. What is here is half of that, and it is worth "+
+      "being exact about which half."));
+    var dl2=E("dl");
+    dlrow(dl2,"real","Every state is a committed verdict from one kernel run "+
+      "over the paper's stored artifacts. The order is the dependency order.");
+    dlrow(dl2,"real","The single-trace replay in the certificate viewer steps "+
+      "through genuinely recorded sandbox events, ten of them.");
+    dlrow(dl2,"not real","Nothing is live. No agent is running while you watch, "+
+      "and the kernel is not being invoked by this page — it decided these "+
+      "verdicts earlier and this file renders them.");
+    dlrow(dl2,"not possible yet","Watching a real agent act step by step needs "+
+      "E4's harness, which is unwritten and waiting on an authorization.");
+    c.appendChild(dl2);
+    s2.appendChild(c);
+    pane.appendChild(s2);
+  })();
+
+  /* ================================================== TAB 5: results */
+  (function(){
+    var pane=document.getElementById("pane-results");
+    pane.appendChild(E("p","lead",
+      "The two measured findings, as committed. Both tables are read straight "+
+      "out of the summary files; no number here was retyped or recomputed."));
+
+    var M=D.detection;
+    if(M){
+      var sec=E("section");
+      sec.appendChild(E("h2",null,
+        "E2 — detection rate per fault class per detector"));
+      var card=E("div","card");
+      var tbl=E("table");
+      var tr=E("tr");
+      tr.appendChild(E("th",null,"fault class"));
+      M.detectors.forEach(function(d){ tr.appendChild(E("th",null,d.replace(/_/g," "))); });
+      tr.appendChild(E("th",null,"scope adds"));
+      var th=E("thead"); th.appendChild(tr); tbl.appendChild(th);
+      var tb=E("tbody");
+      M.faults.forEach(function(f,i){
+        var r=E("tr");
+        r.appendChild(E("td",null,f.replace(/_/g," ")));
+        M.rates[i].forEach(function(v){
+          var td=E("td","num");
+          var sp=E("span","heat",v==null?"—":Number(v).toFixed(2));
+          if(v!=null){
+            sp.style.background="color-mix(in srgb,var(--heat1) "+
+              Math.round(Number(v)*42)+"%,var(--heat0))";
+            if(Number(v)>=0.6) sp.style.color="#fff";
+          }
+          td.appendChild(sp); r.appendChild(td);
+        });
+        var add=M.scope_adds[f];
+        var tdA=E("td","num",add==null?"—":Number(add).toFixed(2));
+        if(add>0) tdA.style.color="var(--accept)", tdA.style.fontWeight="700";
+        r.appendChild(tdA);
+        tb.appendChild(r);
+      });
+      tbl.appendChild(tb);
+      var sc=E("div","scroll"); sc.appendChild(tbl); card.appendChild(sc);
+      card.appendChild(E("p","note",
+        "The two rows where the scope column reads 1.00 are the architecture's "+
+        "case: calibration years and a truncated window go undetected by the "+
+        "legacy checks and by a kernel with the scope schema removed, and are "+
+        "caught every time once scope is in. The missing-evidence row is 0.00 "+
+        "everywhere and is reported as such."));
+      var st=M.settings||{};
+      var dl=E("dl");
+      Object.keys(st).sort().forEach(function(k){
+        var v=st[k];
+        dlrow(dl,k,Array.isArray(v)?v.join(" to "):String(v));
+      });
+      if(dl.children.length) card.appendChild(dl);
+      sec.appendChild(card);
+      pane.appendChild(sec);
+    }
+
+    var C=D.coverage;
+    if(C){
+      var s2=E("section");
+      s2.appendChild(E("h2",null,
+        "E5 — how much the kernel decides as schemas are added"));
+      var c2=E("div","card");
+      c2.appendChild(curveSvg(C));
+      var sat=C.saturation||{}, satKeys=Object.keys(sat).sort();
+      var rest=null;
+      C.points.forEach(function(p){ if(rest===null&&p.coverage===1) rest=p; });
+      c2.appendChild(E("p","note",
+        (rest? "Pooled over every certificate, coverage reaches all "+
+          rest.total+" justification instances at "+rest.n+" schemas, on adding "+
+          rest.added+". "
+        : "Pooled coverage does not reach every justification. ")+
+        (satKeys.length>1
+          ? "But the two cases saturate at different points — "+
+            satKeys.map(function(k){return k+" at "+sat[k];}).join(", ")+
+            " schemas — and that difference is the finding. The paper's "+
+            "argument has nothing for the last three schemas to decide; the "+
+            "regime certificate needs side_effects, the eighth. Where coverage "+
+            "stops growing is a fact about the argument's shape, not about the "+
+            "kernel."
+          : "Measured on one certificate, so where it saturates is a property "+
+            "of that argument's shape and not a general result.")));
+      /* judgment nodes, per case, since they differ */
+      satKeys.forEach(function(name){
+        var rows=(C.cases||{})[name]||[];
+        var jp=rows.filter(function(p){return p.judgments.length;});
+        if(!jp.length) return;
+        var last=jp[jp.length-1];
+        c2.appendChild(E("p","note","In the "+name+" case, still undecided "+
+          "after "+last.n+" of the eight schemas — the intervention points:"));
+        var ul=E("ul");
+        last.judgments.forEach(function(j){ ul.appendChild(E("li","mono",j)); });
+        c2.appendChild(ul);
+      });
+      s2.appendChild(c2);
+      pane.appendChild(s2);
+    }
+
+    var e1=byId.E1;
+    if(e1&&(e1.headline||[]).length){
+      var s3=E("section");
+      s3.appendChild(E("h2",null,"E1 — the paper as a certificate"));
+      var c3=E("div","card");
+      var dl3=E("dl");
+      e1.headline.forEach(function(h){ dlrow(dl3,h.k,h.v); });
+      c3.appendChild(dl3);
+      c3.appendChild(E("p","note",
+        "Zero rejections and four unverifiable justifications. The finding is "+
+        "not that the paper is wrong; it is that half of its argument cannot be "+
+        "checked from the artifacts it stored. Reporting that as a rejection "+
+        "would break invariant 7, and reporting it as acceptance would be the "+
+        "failure the project exists to prevent."));
+      s3.appendChild(c3);
+      pane.appendChild(s3);
+    }
+  })();
+
+  /* E5's coverage curves as a small step plot: pooled, plus one line per case */
+  function curveSvg(C){
+    var pts=C.points||[], cases=C.cases||{};
+    var names=Object.keys(cases).sort();
+    var W=660, H=262, L=46, R=120, T=16, B=72;
+    var iw=W-L-R, ih=H-T-B;
+    var nmax=pts.length?pts[pts.length-1].n:8;
+    var svg=S("svg",{viewBox:"0 0 "+W+" "+H,width:W,height:H,
+      role:"img","aria-label":"coverage against number of schemas"});
+    function X(n){ return L+(nmax?(n/nmax)*iw:0); }
+    function Y(c){ return T+ih-(Number(c)||0)*ih; }
+    [0,0.25,0.5,0.75,1].forEach(function(g){
+      svg.appendChild(S("line",{x1:L,y1:Y(g),x2:L+iw,y2:Y(g),
+        stroke:"var(--line)","stroke-width":1,
+        "stroke-dasharray":g===0?null:"3 3"}));
+      stext(svg,L-8,Y(g)+4,"n-sub",(g*100)+"%").setAttribute("text-anchor","end");
+    });
+    /* step path through a series */
+    function stepPath(rows){
+      var d="";
+      rows.forEach(function(p,i){
+        var x=X(p.n), y=Y(p.coverage);
+        if(i===0) d+="M"+x+","+y;
+        else d+="L"+x+","+Y(rows[i-1].coverage)+"L"+x+","+y;
+      });
+      return d;
+    }
+    /* per-case lines sit behind the pooled line, thinner and dashed */
+    var CASE_COL=["var(--demand)","var(--bridge)","var(--agent)"];
+    names.forEach(function(nm,i){
+      var rows=cases[nm]||[];
+      if(!rows.length) return;
+      svg.appendChild(S("path",{d:stepPath(rows),fill:"none",
+        stroke:CASE_COL[i%CASE_COL.length],"stroke-width":1.6,
+        "stroke-dasharray":"5 4"}));
+    });
+    svg.appendChild(S("path",{d:stepPath(pts),fill:"none",
+      stroke:"var(--claim)","stroke-width":2.4}));
+    pts.forEach(function(p){
+      svg.appendChild(S("circle",{cx:X(p.n),cy:Y(p.coverage),r:3.4,
+        fill:"var(--claim)"}));
+      if(p.n>0){
+        var ly0=T+ih+14;
+        var t=stext(svg,X(p.n),ly0,"n-sub",p.added);
+        t.setAttribute("text-anchor","end");
+        t.setAttribute("transform","rotate(-34,"+X(p.n)+","+ly0+")");
+      }
+    });
+    stext(svg,L,H-4,"bandlabel","schemas added, in E5's fixed order");
+    /* legend, inside the right margin */
+    var ly=T+6;
+    var series=[{n:"pooled (Q5)",c:"var(--claim)",dash:null}];
+    names.forEach(function(nm,i){
+      series.push({n:nm+" case",c:CASE_COL[i%CASE_COL.length],dash:"5 4"}); });
+    series.forEach(function(s){
+      svg.appendChild(S("line",{x1:L+iw+14,y1:ly,x2:L+iw+34,y2:ly,
+        stroke:s.c,"stroke-width":s.dash?1.6:2.4,"stroke-dasharray":s.dash}));
+      stext(svg,L+iw+39,ly+4,"n-sub",s.n);
+      ly+=18;
+    });
+    return svg;
+  }
+
+  /* ========================================================= tab switching */
+  (function(){
+    var names=["experiments","architecture","agents","propagation","results"];
+    var tabs=names.map(function(n){return document.getElementById("tab-"+n);});
+    var panes=names.map(function(n){return document.getElementById("pane-"+n);});
+    function show(i){
+      tabs.forEach(function(t,k){ t.setAttribute("aria-selected",k===i?"true":"false"); });
+      panes.forEach(function(p,k){ p.hidden=(k!==i); });
+      try{ history.replaceState(null,"","#"+names[i]); }catch(e){}
+    }
+    tabs.forEach(function(t,i){ t.addEventListener("click",function(){show(i);}); });
+    var h=(location.hash||"").replace("#","");
+    var idx=names.indexOf(h);
+    show(idx<0?0:idx);
+  })();
+})();
+</script>
+</body>
+</html>

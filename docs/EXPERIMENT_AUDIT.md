@@ -1,7 +1,15 @@
 # Experiment audit — alignment with the research direction and the meeting notes
 
-Written 2026-11-17. Every number here was produced or re-derived in the session
-that wrote it; nothing is quoted from a prior report.
+Written 2026-11-17, and kept as a **dated snapshot**. Every number here was
+produced or re-derived in the session that wrote it; nothing is quoted from a
+prior report. It is not updated as the project moves, because its value is
+being the record of what was checked on that date — for current state see
+`docs/CURRENT_STATE.md`.
+
+Sections 2, 4, 5 and 7 are the durable parts: the mapping of the eleven meeting
+ideas onto the work, where the work has drifted from the meetings, and whether
+the flashy/seasonal testbed task is hydrologically plausible. Sections 1, 3 and
+6 describe a state that has since moved (E3 has run since).
 
 The question this audit answers: does what is built serve the intent recorded in
 the Math 199 contract and the two GSN meetings, and what does it cost to finish?
@@ -142,10 +150,12 @@ distinct `seed` (3). A demand written expecting 450 pairs will not reconcile.
 
 ## 6. Verified state at the time of writing
 
-`PYTHONPATH=$PWD python3 -m pytest -q tests` → **226 passed**. Trusted kernel
-**927 lines** against an 836 baseline and a 1,254 ceiling. Arena **51 cases**,
-both schema implementations agreeing on all of them. Work uncommitted on branch
-`rewire`.
+As of 2026-11-17, and **stale by design** — this records what was true when the
+audit ran, not what is true now. Current counts are in `docs/CURRENT_STATE.md`;
+the arena's are in `tests/arena/INDEX.json`. Two figures here have since
+changed on substance rather than by drift: the two implementations no longer
+agree on every arena case (three registered `scope` defects, D28), and E3 has
+run.
 
 ---
 

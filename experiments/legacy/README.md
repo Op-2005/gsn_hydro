@@ -1,4 +1,15 @@
-# experiments
+# experiments — legacy (frozen)
+
+**Paths in this folder's documents are historical.** These files were written
+before the rewire moved the prototype's outputs under `results/legacy/` and
+renamed its modules, so references such as `results/calibration_grid.json`,
+`results/exp1_strategy.csv`, `results/figures/` and `gsn_hydro/orchestrator.py`
+name locations that no longer exist. The artifacts themselves were not deleted:
+the first two are now `results/legacy/calibration_grid.json` and
+`results/legacy/exp1_strategy.csv`. The prose is left as written rather than
+retrofitted, because it is the record of what was pre-registered and claimed at
+the time, and editing it to match a later layout would quietly revise a
+pre-registration.
 
 Scripts that test the architecture described in `../README.md` and in
 `../docs/math199_gsn_report.md`: a hand-built goal structure (GSN with the

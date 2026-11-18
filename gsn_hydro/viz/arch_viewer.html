@@ -106,6 +106,10 @@
     padding:9px 10px;margin:3px;background:var(--panel);opacity:.42;transition:opacity .18s}
   .stage.on{opacity:1}
   .stage.cur{border-color:var(--lit);border-width:2px;padding:8px 9px}
+  .strip{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;margin:10px 0 8px}
+  .strip .stage{flex:1 1 104px;min-width:104px;font-size:11px;font-weight:600;
+    padding:7px 8px;cursor:help}
+  .strip .stage.off{text-decoration:line-through;text-decoration-thickness:1px}
   .stage .sl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
   .stage .st{font-size:12px;font-weight:600;margin-top:3px}
   .stage.l-agent .sl{color:var(--agent)} .stage.l-sandbox .sl{color:var(--agent)}
@@ -577,6 +581,46 @@
       "trusting unrecomputable claims."));
     s2.appendChild(c);
     pane.appendChild(s2);
+
+    /* per-experiment: who fires, in what sandbox, and which stages are stubbed */
+    var sA=E("section");
+    sA.appendChild(E("h2",null,"who fires in each experiment"));
+    sA.appendChild(E("p","lead",
+      "The sequence above is the full pipeline. No experiment that has run "+
+      "exercises all of it. Each card below names the actor, the sandbox it "+
+      "acts in, the stages it really runs, and the stages it skips with the "+
+      "reason \u2014 the gap between those last two is what E4 exists to close."));
+    (D.actors||[]).forEach(function(a){
+      var ex=null;
+      EX.forEach(function(e){ if(e.id===a.id) ex=e; });
+      var card=E("div","card");
+      card.appendChild(E("h3",null,a.id+" \u2014 "+(ex?ex.name:"")));
+      var dl2=E("dl");
+      dlrow(dl2,"actor",a.actor);
+      dlrow(dl2,"sandbox",a.sandbox);
+      dlrow(dl2,"what fires",a.fires);
+      card.appendChild(dl2);
+
+      var strip=E("div","strip");
+      PIPE.forEach(function(st){
+        var on=(a.stages||[]).indexOf(st.id)>=0;
+        var cell=E("span", on?"stage on":"stage off", st.label);
+        cell.title = on ? ("exercised by "+a.id)
+                        : ((a.stubbed||{})[st.id] || "not exercised");
+        strip.appendChild(cell);
+      });
+      card.appendChild(strip);
+
+      var nStub=Object.keys(a.stubbed||{}).length;
+      card.appendChild(E("p","note", nStub===0
+        ? "Exercises every stage \u2014 and has not run."
+        : ((a.stages||[]).length+" of "+PIPE.length+" stages exercised; "+
+           nStub+" stubbed. Hover a greyed stage for the reason.")));
+      card.appendChild(E("p",null,"Explores: "+a.explores));
+      sA.appendChild(card);
+    });
+    pane.appendChild(sA);
+
 
     var s3=E("section");
     s3.appendChild(E("h2",null,"what a sandbox records, and what it cannot"));

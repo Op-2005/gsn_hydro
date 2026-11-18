@@ -352,3 +352,126 @@ def test_the_cli_offers_the_architecture_case():
     src = (VIZ / "__main__.py").read_text()
     assert '"architecture"' in src
     assert "write_architecture_viewer" in src
+
+
+def test_every_actor_names_stages_that_exist_in_the_pipeline(payload):
+    """A stage id that is not in PIPELINE renders as a cell nobody can read.
+
+    The strip is drawn by walking PIPELINE and asking each actor whether it
+    exercises that id, so a typo in ``stages`` does not raise -- it silently
+    greys a stage the experiment really does run, which overstates how much of
+    the pipeline is stubbed. That is the wrong direction to be wrong in for
+    this particular picture.
+    """
+    ids = {st["id"] for st in payload["pipeline"]}
+    assert ids, "pipeline is empty"
+    for a in payload["actors"]:
+        unknown = set(a["stages"]) - ids
+        assert not unknown, f"{a['id']} claims unknown stages {unknown}"
+        unknown = set(a["stubbed"]) - ids
+        assert not unknown, f"{a['id']} stubs unknown stages {unknown}"
+
+
+def test_a_stage_is_either_exercised_or_carries_a_reason(payload):
+    """No stage may be dropped silently.
+
+    Every PIPELINE stage must be accounted for: either the experiment runs it,
+    or it appears in ``stubbed`` with a reason. The gap between the two lists
+    is the measurement E4 exists to close, so a stage missing from both would
+    understate that gap.
+    """
+    ids = [st["id"] for st in payload["pipeline"]]
+    for a in payload["actors"]:
+        for sid in ids:
+            run = sid in a["stages"]
+            stub = a["stubbed"].get(sid)
+            assert run or stub, f"{a['id']} neither runs nor explains {sid}"
+            assert not (run and stub), (
+                f"{a['id']} both runs and stubs {sid}")
+        for sid, why in a["stubbed"].items():
+            assert why and len(why) > 15, f"{a['id']}:{sid} reason too thin"
+
+
+def test_only_e4_exercises_the_agent_and_sandbox_stages(payload):
+    """The honesty property of this table.
+
+    E1, E2, E3 and E5 run no language model: the actor is a deterministic
+    script. If one of them were ever marked as exercising ``fire`` or
+    ``record``, the picture would claim an agent ran where none did -- and E4,
+    the experiment that would make that true, has not run.
+    """
+    by = {a["id"]: a for a in payload["actors"]}
+    for eid in ("E1", "E2", "E3", "E5"):
+        for stage in ("fire", "record", "slice"):
+            assert stage not in by[eid]["stages"], (
+                f"{eid} claims to exercise {stage}, but no agent acts in it")
+    assert "fire" in by["E4"]["stages"]
+    assert "record" in by["E4"]["stages"]
+
+
+def test_every_actor_matches_a_declared_experiment(payload):
+    ids = {e["id"] for e in payload["experiments"]}
+    got = {a["id"] for a in payload["actors"]}
+    assert got == ids, f"actors {got} != experiments {ids}"
+
+
+def test_the_registry_stage_matrix_matches_the_actor_table():
+    """`experiments/README.md` hand-draws the stage matrix; keep it honest.
+
+    The table is written by hand because a reader of the repo should not have
+    to run the viewer to see which experiment exercises which stage. The cost
+    of writing it by hand is that it can drift from ``ACTORS``, and the
+    direction that matters is a tick appearing where no agent acts -- that
+    would claim a language model ran in an experiment where none did.
+    """
+    from gsn_hydro.viz.architecture import ACTORS, PIPELINE
+
+    md = (ROOT / "experiments" / "README.md").read_text()
+    stages = {a["id"]: set(a["stages"]) for a in ACTORS}
+    ids = ["E1", "E2", "E3", "E4", "E5"]
+    for st in PIPELINE:
+        rows = [ln for ln in md.splitlines()
+                if ln.startswith("| " + st["label"] + " |")]
+        assert len(rows) == 1, (
+            f"{st['label']!r}: expected one row in the matrix, got {len(rows)}")
+        cells = [c.strip() for c in rows[0].strip("|").split("|")][1:]
+        assert len(cells) == len(ids), rows[0]
+        for eid, cell in zip(ids, cells):
+            want = "✓" if st["id"] in stages[eid] else "—"
+            assert cell == want, (
+                f"{eid}/{st['id']}: README says {cell!r}, ACTORS says {want!r}")
+
+
+def test_every_experiment_folder_has_a_readme():
+    """Each registry entry explains itself without the viewer."""
+    from gsn_hydro.viz.architecture import EXPERIMENTS
+
+    for spec in EXPERIMENTS:
+        readme = ROOT / spec["folder"] / "README.md"
+        assert readme.exists(), f"{spec['id']} has no README.md"
+        body = readme.read_text()
+        for heading in ("## Outcome", "## What it showed for the research"):
+            if spec["status"] == "run":
+                assert heading in body, f"{spec['id']} README lacks {heading!r}"
+
+
+def test_every_results_note_points_at_files_that_exist():
+    """A results folder explains itself, and its pointers resolve.
+
+    These notes are the first thing a reader opens, and a path that has rotted
+    sends them looking for a file nobody wrote. Checked rather than trusted
+    because the notes are hand-written and the folders are not.
+    """
+    import re
+
+    notes = sorted((ROOT / "results").glob("*/NOTES.md"))
+    assert notes, "no results folder has a NOTES.md"
+    for note in notes:
+        body = note.read_text()
+        named = re.findall(r"^- `([^`]+)`", body, re.M)
+        assert named, f"{note} lists no files"
+        for name in named:
+            assert (note.parent / name).exists(), f"{note}: {name} is missing"
+        for ref in re.findall(r"`(experiments/[^`]+)`", body):
+            assert (ROOT / ref).exists(), f"{note}: {ref} does not exist"
+        assert "README.md" in body, f"{note} does not point at the experiment"

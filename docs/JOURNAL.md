@@ -11,6 +11,96 @@ repeating an hour already spent.
 
 ---
 
+## 2026-11-18 — Each experiment folder now states its own result, and the picture says who actually fires
+
+**Commits:** none (uncommitted) · **Session type:** docs + viz
+
+**Intent.** The user asked, in their words, to "organize the codebase post
+experiment results and for each experiment registry please define the experiment
+that was ran, the outcome, what it showed for the reseearch, and create a diagram
+or a visualization of the agents fired and what it explored", closing with "make
+sure the results are meaningful".
+
+**Done.** Four experiment folders gained a `README.md` on one shape — the
+experiment that was run, the outcome, what it showed for the research, what it
+cannot show (E1, E2, E5 new; E3 rewritten from "Not yet run" with its pre-run
+reasoning preserved below as a labelled design record). E4 gained a section on
+what it would measure and why the other four point at it. `experiments/README.md`
+gained a one-line result per experiment and a stage matrix. `results/` gained a
+`README.md` and a `NOTES.md` per folder. An `ACTORS` table in
+`gsn_hydro/viz/architecture.py` records who acts in each experiment, in what
+sandbox, which pipeline stages are exercised and why each skipped one is skipped;
+the agents tab renders it as a per-experiment card with a run/stub strip. Six
+tests added. 260 pass. D27 recorded.
+
+**Worked.** Executing the generated page's JavaScript against a stub DOM in node
+rather than trusting that it parsed. The strips were verified cell by cell
+against `ACTORS` — five cards, seven cells each, every cell carrying a hover
+reason. "The file was written" is not evidence that it draws what it says, and
+this is now the cheap way to check.
+
+Writing the result sections against the summaries rather than from memory, and
+verifying each claim as it was written. Two were wrong (below), both caught the
+same way.
+
+Deliberately not copying numbers into the new prose. The result sections state
+direction and mechanism; the figures stay in `summary.json`. The one exception is
+E3's development-data table, which is a record of what was measured before the
+run and is meaningless without its numbers.
+
+**Didn't work.**
+
+*I claimed `scope` is the largest coverage jump "on both cases" in E5's README.*
+Wrong. It is the largest on the paper case and pooled; on the regime case
+`threshold` decides more than any other schema and `scope` ties with `type`
+behind it. I had carried the pooled impression across to the per-case claim.
+Caught by computing the per-case jumps instead of eyeballing the curve. The
+corrected line now says the agreement with E2 is real but is a statement about
+this corpus, not a property of the schema.
+
+*I wrote "most justifications accept" into E1's outcome as though the
+pre-registration's prediction 1 had held.* It is four of eight — the weaker half
+of a split, not a majority. Recorded as a miss in the README rather than
+smoothed.
+
+*Two tests I added immediately failed on my own work*, which is the right
+outcome. The stage-reason test rejected `"none"` as a stub reason for two of
+E5's stages — technically true, useless to a reader — so both were rewritten to
+say why nothing is recorded. The registry-matrix test rejected my hand-written
+label "sandbox records R/W" against `PIPELINE`'s "sandbox records R and W".
+
+*A path sweep over the new docs surfaced four broken references in frozen legacy
+documents* (`results/calibration_grid.json`, `results/exp1_strategy.csv`,
+`results/figures/`, `gsn_hydro/orchestrator.py`) — pre-existing, from before the
+rewire moved those outputs under `results/legacy/`. Not rewritten: editing a
+pre-registration to match a later layout would quietly revise what was claimed
+at the time. A note at the top of `experiments/legacy/README.md` says the paths
+are historical and where the two surviving artifacts went.
+
+**Decisions.** D27. Three parts: the four-heading shape for every experiment
+README with "what it cannot show" as a required heading; no numbers copied into
+those READMEs; and E3's viz spec declaring `status: "run"` directly rather than
+leaning on D26's disk derivation to correct a stale literal — a guard should not
+also be the mechanism by which the truth gets told. E3's spec carries a
+`deviation` field naming the 1000-versus-2000 resample departure so the view
+states it wherever E3 appears.
+
+**Drift check.** On intent. No experiment was re-run and no test seed touched;
+this session only described what had already happened and drew it. The honest
+content of the new `ACTORS` table is uncomfortable and was stated rather than
+softened: **no language model acts in any experiment that has run.** Four of
+seven pipeline stages go unexercised in E1, E2, E3 and E5, E4 is the only full
+column, and E4 has not run. Three tests make it hard to accidentally claim
+otherwise. Two stale figures were fixed in `CURRENT_STATE.md` as a side effect —
+a hardcoded trusted-line count of 927 against the real 943, now replaced by a
+pointer to `trusted_lines` in the artifact, and a `results/` file map omitting
+`E3_decisions/`.
+
+**Next.** E4 remains the only experiment without results and the only one
+blocked on the user: how many sessions, which flags, which model pinned by full
+name. Everything else about it is audited, and the harness can be written and
+tested for free once one transcript exists as a fixture.
+
 ## 2026-11-18 — No API key was ever needed; two audits found four real defects, and E1's verdict changed
 
 **Commits:** none (uncommitted) · **Branch:** `rewire` · **Session type:** review, then build

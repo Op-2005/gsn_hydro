@@ -101,24 +101,22 @@ EXPERIMENTS: list[dict[str, Any]] = [
         "id": "E3",
         "name": "sequential decisions under uncertainty",
         "question": "Q3",
-        "status": "settings-frozen",
+        "status": "run",
         "folder": "experiments/E3_decisions/",
         "results": "results/E3_decisions/",
-        "summary": "E3_decisions/dev_validation",
+        "summary": "E3_decisions",
         "what": "An orchestrator that treats skill as uncertain and orders checks "
                 "by their expected effect on the decision, against a fixed order, "
                 "a random order, a hindsight oracle and the rules-only baseline.",
         "feeds": ["E5"],
-        "blocked_on": "Settings are frozen on development seeds (delta 0.07, "
-                      "block length 19, in experiments/E3_decisions/settings.json) "
-                      "and run.py is now written and validated on development "
-                      "seeds. What has not happened is the run on test seeds "
-                      "5200-5599, so no result here is a measurement of the "
-                      "question — the numbers below, if any, are the "
-                      "development-seed validation only.",
-        "seeds": "test seeds 5200-5599, reserved and unspent; development "
-                 "validation only so far",
-        "dev_only": True,
+        "deviation": "The run used 1000 bootstrap resamples where PREREG.md says "
+                     "2000. Monte Carlo error on an abstention probability is "
+                     "about 0.009 either way, so no reported contrast turns on "
+                     "it, but it is a departure from the pre-registration and is "
+                     "recorded as one rather than corrected in the prereg "
+                     "afterwards (D26).",
+        "seeds": "test seeds 5200-5599, consumed; settings fixed beforehand on "
+                 "development seeds 3000-3299",
     },
     {
         "id": "E4",
@@ -235,6 +233,139 @@ PIPELINE: list[dict[str, Any]] = [
      "detail": "Goal states combine upward. Refuted beats unverifiable beats "
                "supported, and unverifiable never reports as a rejection "
                "(invariant 7)."},
+]
+
+
+#: Who actually acts in each experiment, and which ``PIPELINE`` stages that
+#: experiment exercises. This is the "which agent fires, and in what sandbox"
+#: axis asked of the view, answered at the level the code supports rather than
+#: the level a demo would imply.
+#:
+#: The honest shape of the answer: in E1, E2, E3 and E5 **no language model
+#: acts at all**. The actor is a deterministic script, and the "agent" layer of
+#: ``STACK`` is occupied by a stand-in whose behaviour is fixed in advance.
+#: That is a deliberate property, not a shortfall -- a checker is being
+#: measured, and an actor that varies run to run would confound it. E4 is the
+#: only experiment where a real session acts, and it has not run.
+#:
+#: ``stages`` lists the ``PIPELINE`` ids the experiment really exercises;
+#: ``stubbed`` lists the ones it skips, with the reason. A stage that is
+#: skipped is named here rather than quietly omitted, because the gap between
+#: these two lists is exactly what E4 exists to close.
+ACTORS: list[dict[str, Any]] = [
+    {
+        "id": "E1",
+        "actor": "no agent — a hand-written certificate over stored artifacts",
+        "sandbox": "none; evidence is read from files the paper's own runs left "
+                   "behind",
+        "fires": "The kernel fires eight times, once per justification, in "
+                 "SCHEMA_ORDER. Nothing else acts.",
+        "stages": ["select", "check", "propagate"],
+        "stubbed": {
+            "fire": "there is no agent: the work was done by the lab's original "
+                    "runs, months before this certificate was written",
+            "record": "no sandbox wrapped those runs, so evidence scopes were "
+                      "written by hand from what the artifacts show",
+            "slice": "no trace exists to slice; this is precisely why three of "
+                     "E1's goals come back unverifiable",
+            "evidence": "scopes are declared, not derived",
+        },
+        "explores": "Whether a published argument can be checked at all from "
+                    "what its authors already stored. The answer is a partial "
+                    "yes, and the unverifiable goals are the finding.",
+    },
+    {
+        "id": "E2",
+        "actor": "a fault injector — a script that corrupts evidence in seven "
+                 "named ways",
+        "sandbox": "synthetic basins from the continuum generator; the injector "
+                   "writes the corrupted evidence directly",
+        "fires": "Three detectors fire on every one of 1,000 trials: the legacy "
+                 "checks, the kernel with `scope` removed, and the full kernel. "
+                 "The ablation is the experiment.",
+        "stages": ["select", "check", "propagate"],
+        "stubbed": {
+            "fire": "the faults are injected deterministically, because a fault "
+                    "an agent happened to make could not be replicated across "
+                    "detectors",
+            "record": "no sandbox; the injector states the scope it corrupted",
+            "slice": "not needed — the fault is known by construction, so "
+                     "detection can be scored exactly",
+            "evidence": "scope is set by the injector, which is what makes the "
+                        "scope ablation measurable",
+        },
+        "explores": "Which faults each checker catches, and what the `scope` "
+                    "schema adds over recomputation alone. Two fault classes are "
+                    "caught by scope and by nothing else.",
+    },
+    {
+        "id": "E3",
+        "actor": "an orchestrator — six decision policies over a shared, "
+                 "pre-computed check outcome table",
+        "sandbox": "400 synthetic basins, test seeds 5200-5599; outcomes stored "
+                   "once per basin so every arm sees identical evidence",
+        "fires": "Per basin, a policy fires demands one at a time and may stop "
+                 "early. A1-A5 share the decision target and the resample "
+                 "indices; only the rule and the order vary. A6 fires no demand "
+                 "at all.",
+        "stages": ["select", "check", "propagate"],
+        "stubbed": {
+            "fire": "the check outcomes are replayed from a stored table, not "
+                    "produced live, so E3 measures the ordering policy and "
+                    "cannot speak to real ordering effects (D20 note 4)",
+            "record": "no sandbox; demands are costed at one unit each",
+            "slice": "no trace; the decision-relevant subset is declared",
+            "evidence": "evidence is the stored outcome, already scoped",
+        },
+        "explores": "Whether treating skill as uncertain, and ordering checks by "
+                    "expected effect, reaches the same decision with fewer "
+                    "checks. Both held; the rules-only baseline did not "
+                    "reproduce either effect.",
+    },
+    {
+        "id": "E4",
+        "actor": "a real Claude Code session, one per task — the only experiment "
+                 "where a language model acts",
+        "sandbox": "gsn_hydro/trace/sandbox.py wrapping file and dataframe "
+                   "access, one Event per step, erring wide",
+        "fires": "Every PIPELINE stage, for the first time: a session fires, the "
+                 "sandbox records what it touched, the slicer derives what each "
+                 "claim rests on, and the kernel checks a certificate nobody "
+                 "wrote by hand.",
+        "stages": ["select", "fire", "record", "slice", "evidence", "check",
+                   "propagate"],
+        "stubbed": {},
+        "explores": "What real agents do, how much of a trace lies outside every "
+                    "claim's backward slice, and whether failures correlate "
+                    "across versions. Not run: it spends the user's plan usage "
+                    "and CLAUDE.md reserves that authorization to them.",
+    },
+    {
+        "id": "E5",
+        "actor": "no actor — the schemas are switched on one at a time over "
+                 "certificates the other experiments already produced",
+        "sandbox": "none; no run of its own",
+        "fires": "The kernel fires once per (schema prefix, justification) pair "
+                 "over two pooled certificates, 31 justifications in all.",
+        "stages": ["check"],
+        "stubbed": {
+            "select": "no orchestration; every justification is checked at every "
+                      "prefix",
+            "fire": "no agent and no new run — this is a recomputation over "
+                    "committed certificates",
+            "record": "nothing is executed, so there is nothing to record; the "
+                      "reads that mattered happened in E1 and E2",
+            "slice": "no trace is produced, so no slice is taken; coverage is "
+                     "counted over justifications that already exist",
+            "evidence": "inherited unchanged from the certificates it reads, "
+                        "which is what makes the curve comparable across them",
+            "propagate": "coverage is counted per justification, so goal states "
+                         "are not recombined",
+        },
+        "explores": "What fraction of justifications the kernel decides, and how "
+                    "that grows with schemas. The two certificates saturate at "
+                    "different schema counts, which is the result.",
+    },
 ]
 
 
@@ -542,6 +673,7 @@ def architecture_payload(results_root: str | Path,
         "trusted_base": list(TRUSTED_BASE),
         "schema_order": list(SCHEMA_ORDER),
         "pipeline": [dict(x) for x in PIPELINE],
+        "actors": [dict(x) for x in ACTORS],
         "coverage": _coverage_curve(summaries.get("E5")),
         "detection": _detection_matrix(summaries.get("E2")),
         "propagation": propagation_payload(summaries.get("E1")),

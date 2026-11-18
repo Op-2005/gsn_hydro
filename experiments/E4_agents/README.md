@@ -1,8 +1,41 @@
 # E4 — real agents and their traces (Q4)
 
-Nothing here has been run. This folder holds what was established by audit so
-that it does not have to be rediscovered, and names the decisions that are the
-user's to make.
+**Not run.** No results folder exists. This folder holds what was established by
+audit so that it does not have to be rediscovered, and names the decisions that
+are the user's to make.
+
+## What it would measure, and why the other four need it
+
+E4 is the only experiment in which a language model acts. In E1, E2, E3 and E5
+the actor is a deterministic script — deliberately, because a checker is being
+measured and an actor that varied run to run would confound it. The cost of that
+choice is that four of the five pipeline stages are never exercised: no agent
+fires, no sandbox records what was read and written, no trace is sliced, and no
+evidence scope is *derived* rather than declared. The `Agents & sandboxes` tab of
+the architecture view draws that gap per experiment.
+
+E4 closes it, and three of the other results point at it:
+
+- **E1** left three goals unverifiable because the per-basin tables they need
+  were never stored. A sandboxed agent produces those tables as a byproduct, so
+  E1 is the measurement that gives E4 its purpose.
+- **E2**'s fault model is the seven classes we thought to inject. E4's faults are
+  whatever real sessions actually do, which is the only way to learn about a
+  fault nobody imagined.
+- **E3** replays stored check outcomes, so it cannot speak to real ordering
+  effects. E4 is where an agent's later behaviour can depend on what it saw.
+- **E5** extends its coverage curve with every new certificate at no extra cost,
+  and E4 would be the first certificate not written by hand.
+
+The headline quantity is the fraction of a trace lying outside every claim's
+backward slice: work that could have gone differently without changing any
+claim. Secondary: whether failures correlate across model versions.
+
+**What blocks it is authorization, not engineering.** No API key is needed and
+none ever was (see below); the harness in `gsn_hydro/agents/` is unwritten
+rather than merely unrun, and it can be built and tested for free once a single
+transcript exists as a fixture. What it spends is the user's plan usage, which
+`CLAUDE.md` reserves to them personally.
 
 ## E4 needs no API key
 

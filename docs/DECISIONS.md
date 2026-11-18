@@ -1216,3 +1216,50 @@ should say more. And the belief table's minimum cell count is 1, so the value
 arm's ordering rests in places on a single development basin; the runner reports
 A4 under both the estimated belief and a development-derived oracle belief so
 that the estimate-quality share of its advantage is measured rather than argued.
+
+## D27 — the registry carries the result, and the picture carries the actor
+
+Context: after E3's run, four of five experiments had results and none of the
+experiment folders said what its experiment had found. `experiments/README.md`
+still described E3 as unrun, and the architecture view's E3 entry still declared
+itself a development-seed validation, with only the disk-derivation added in D26
+preventing it from saying so out loud.
+
+Three decisions.
+
+**Each experiment folder gets a `README.md` with the same four headings** — the
+experiment that was run, the outcome, what it showed for the research, and what
+it cannot show. The fourth heading is the one that earns its place: an experiment
+that does not state its own limits invites a reader to assume it has none, and
+every experiment here has a real one (E1 traces nothing, E2's fault model is
+ours, E3 replays stored outcomes, E5's corpus is two).
+
+**Numbers are not copied into those READMEs.** The result is described in
+direction and mechanism; the figures stay in `summary.json`. This is the practice
+the user asked for after a session spent chasing a hardcoded line count through
+five documents. The one exception is the development-data table in E3's design
+record, which is a record of what was measured before the run and would be
+meaningless without its numbers.
+
+**E3's spec in `gsn_hydro/viz/architecture.py` now declares `status: "run"`**
+rather than relying on the disk derivation to correct a stale literal. D26's
+derivation stays as the guard it was written to be; it should not also be the
+mechanism by which the truth gets told. E3's spec carries a `deviation` field
+instead, naming the 1000-versus-2000 resample departure, so the view states it
+wherever E3 is shown rather than only in this file.
+
+Added with it: an `ACTORS` table answering, per experiment, who acts, in what
+sandbox, which pipeline stages are really exercised, and — for each stage that is
+not — why. The honest content of that table is that **no language model acts in
+any experiment that has run.** E1, E2, E3 and E5 use deterministic actors, which
+is deliberate (a checker is being measured; a varying actor would confound it)
+and which leaves four of seven stages unexercised. E4 is the only full column and
+it has not run. Three tests pin this: a stage must be either exercised or
+explained, no experiment but E4 may claim the agent or sandbox stages, and the
+hand-written matrix in `experiments/README.md` must match `ACTORS` cell for cell.
+
+The rendered page was verified by executing its JavaScript against a stub DOM,
+not merely by parsing it: five cards build, each strip has seven cells with a
+hover reason, and the tick pattern matches `ACTORS`. A view that renders a wrong
+claim confidently is worse than no view, and "the file was written" is not
+evidence that it draws what it says.

@@ -73,7 +73,7 @@ step 2 (a real agent), which is blocked.
 |---|---|
 | `core/graph.py` — the two-layer certificate, well-formedness | built `[F]` |
 | `core/workflow.py` — states, frontier, staleness, minimal re-checking | built `[F]` |
-| `kernel/` — SPEC.md, eight schemas, a second implementation, registry | built; **927** lines trusted `[F]` |
+| `kernel/` — SPEC.md, eight schemas, a second implementation, registry | built; trusted line count in `results/E5_routine/summary.json` (`trusted_lines`), against the ceiling in `ARCHITECTURE.md` `[F]` |
 | `trace/` — events, sandbox, slicer, to_certificate | built `[F]` |
 | `decide/` — bootstrap uncertainty, abstention, check ordering | built `[F]` |
 | `hydro/generator.py` — continuum generator, process-based truth, ambiguous band | built `[F]` |
@@ -320,15 +320,18 @@ gsn_hydro/
   viz/                certificate graph + replay as standalone HTML (README)
   legacy/             the audited prototype, frozen; results/legacy/ came from it
 experiments/
-  E1_paper/ E2_faults/ E5_routine/    each: PREREG.md and run.py (README)
-  E3_decisions/       measure_dev.py and the dev-frozen settings.json (README)
+  README.md           the registry: question, status, result and stage matrix
+  E1_paper/ E2_faults/ E5_routine/    each: PREREG.md, run.py, README (result)
+  E3_decisions/       measure_dev.py, build_belief.py, run.py, the dev-frozen
+                      settings.json, PREREG.md, README (result + design record)
   E4_agents/          the audited harness design and the open decisions (README)
   legacy/             exp1-3, calibrate, frozen settings, rules_baseline.py
 tests/                invariants, the arena, trace, hydro, decide, legacy (README)
 data/                 CAMELS-US (complete) + analysis_intermediates/; gitignored,
                       see its README and MANIFEST, and the intermediates' README
 neural_hydro_runs/    the paper's stored run artifacts; gitignored, see README
-results/              E1_paper/ E2_faults/ E5_routine/ legacy/; viz/ is
+results/              E1_paper/ E2_faults/ E3_decisions/ E5_routine/ legacy/,
+                      each with a NOTES.md; see results/README.md. viz/ is
                       regenerable and gitignored
 docs/                 RESEARCH_DIRECTION, ARCHITECTURE, DECISIONS, JOURNAL,
                       EXPERIMENT_AUDIT (alignment + cost + plausibility),

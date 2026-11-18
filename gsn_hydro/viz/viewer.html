@@ -162,7 +162,7 @@
 <div class="legend">
   <span><i class="sw" style="border-color:var(--claim);background:color-mix(in srgb,var(--claim) 12%,transparent)"></i>claim layer</span>
   <span><i class="sw" style="border-color:var(--demand);background:color-mix(in srgb,var(--demand) 12%,transparent)"></i>demand layer</span>
-  <span><i class="sw" style="border-color:var(--bridge);background:color-mix(in srgb,var(--bridge) 12%,transparent)"></i>justification (the only bridge)</span>
+  <span><i class="sw" style="border-color:var(--bridge);background:color-mix(in srgb,var(--bridge) 12%,transparent)"></i>check — a kernel checker (the only bridge)</span>
   <span><i class="sw" style="border-color:var(--accept)"></i>accept</span>
   <span><i class="sw" style="border-color:var(--reject)"></i>reject</span>
   <span><i class="sw" style="border-color:var(--unver);border-style:dashed"></i>unverifiable</span>
@@ -200,13 +200,19 @@
     (R.length?" · "+R.length+" replay steps":" · no trace");
 
   /* ---------------- layout: layered by kind, GSN reading order ------------- */
+  /* Rows in plain words. The top goal gets a row of its own so the claim
+     hierarchy reads downward; with all goals in one row the top claim and the
+     claims supporting it looked like peers. Demands are labelled as the
+     WORKER nodes, because that is what they are: the work an agent is asked
+     to do, and the only place an agent acts. */
   var BANDS=[
-    {kind:"context",      label:"context (claim layer)"},
-    {kind:"goal",         label:"goals (claim layer)"},
-    {kind:"justification",label:"justifications — the only bridge"},
-    {kind:"demand",       label:"demands (demand layer)"},
-    {kind:"assumption",   label:"assumptions (demand layer)"},
-    {kind:"evidence",     label:"evidence (demand layer)"}
+    {kind:"context",      label:"context \u2014 the conditions the claim is stated under"},
+    {kind:"goal", top:true, label:"top goal \u2014 what the whole argument claims"},
+    {kind:"goal", top:false,label:"sub-goals \u2014 claims that together support the top goal"},
+    {kind:"justification",label:"checks \u2014 a kernel checker tests a worker's output against a goal (the only bridge between layers)"},
+    {kind:"demand",       label:"worker tasks \u2014 the work an agent is asked to do"},
+    {kind:"assumption",   label:"assumptions \u2014 taken as given by the worker tasks"},
+    {kind:"evidence",     label:"evidence \u2014 what the worker tasks produced"}
   ];
   var NW=150, NH=46, GX=18, GY=74, PADX=18, PADY=34;
 
@@ -226,7 +232,12 @@
 
   var rows=[], pos={};
   BANDS.forEach(function(b){
-    var ns=G.nodes.filter(function(n){return n.kind===b.kind;});
+    var ns=G.nodes.filter(function(n){
+      if(n.kind!==b.kind) return false;
+      if(b.top===true) return !!n.is_top;
+      if(b.top===false) return !n.is_top;
+      return true;
+    });
     if(b.kind==="goal") ns.sort(function(a,c){
       return (depth[a.id]==null?99:depth[a.id])-(depth[c.id]==null?99:depth[c.id])
              || a.id.localeCompare(c.id);
@@ -289,7 +300,7 @@
     var g=el("g",{class:cls,transform:"translate("+p.x+","+p.y+")"});
     g.appendChild(el("rect",{width:p.w,height:p.h}));
     var t1=el("text",{x:8,y:17}); t1.textContent=wrap(n.label,22); g.appendChild(t1);
-    var second = n.kind==="justification" ? n.schema
+    var second = n.kind==="justification" ? ("checker: "+n.schema)
                : n.kind==="evidence" ? (n.path||"in memory")
                : n.kind==="context" ? Object.keys(n.bindings||{}).join(" ")
                : n.statement;
@@ -360,7 +371,7 @@
     var dem=of("demand");
     if(dem.length){
       var c2=el("div","sb dem");
-      c2.appendChild(el("h3",null,"TASKS \u2014 work the agent is asked to do ("+dem.length+")"));
+      c2.appendChild(el("h3",null,"WORKER TASKS \u2014 the work an agent is asked to do ("+dem.length+")"));
       var ul=el("ul");
       dem.forEach(function(d){
         var li=el("li");

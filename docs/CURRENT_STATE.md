@@ -1,8 +1,10 @@
 # Current state — gsn_hydro
 
-**Stamp:** 2026-11-18, branch `rewire`, commit `0c2a251` plus the uncommitted work below.
-**Verified this session:** `PYTHONPATH=$PWD python3 -m pytest -q tests` → **270
-passed, 3 xfailed**. The three xfails are not tolerated failures: they are the
+**Stamp:** 2026-11-18, branch `rewire` (fast-forwarded into `main`), commit `4db1940` plus this close-out.
+**Verified this session:** `PYTHONPATH=$PWD python3 -m pytest -q tests` → **272
+passed, 3 xfailed** after a cache sweep. The certificate and architecture views
+were also verified by executing their JavaScript against a stub DOM and stepping
+every replay frame, not only by the tests. The three xfails are not tolerated failures: they are the
 `scope` defects registered in `KNOWN_DEFECTS` (`tests/test_arena.py`), each with
 a recorded decision in D28 and a guard that fails if one is silently fixed.
 
@@ -87,7 +89,7 @@ step 2 (a real agent), which is blocked.
 | `cases/topology_paper.py` — the published paper as a certificate | built `[F]` |
 | `tests/arena/` — **51** labelled certificates | built `[F]` |
 | `gsn_hydro/legacy/` — the audited prototype, frozen | 7 tests pass `[F]` |
-| `viz/` — certificate graph + traced-run replay, self-contained HTML | built; 787 lines, outside the trusted base `[F]` |
+| `viz/` — certificate graph + traced-run replay, self-contained HTML | built; outside the trusted base. Each certificate page opens with the task, the derived structure (goal, worker tasks, assumptions, context, evidence) and a per-checker kernel table; replays highlight the firing task and list the kernel's checks per step. The flashy/seasonal (regime) view now has a replay, derived by `viz/regime_replay.py` without changing `run_basin` `[F]` |
 | `trace/` real-agent driver (`claude_code_agent.py`) | **not written** (Phase 3 step 2) `[F]` |
 | E3/E4/E6 runners | **not written** `[F]` |
 
@@ -273,10 +275,12 @@ two anchorless holes score 0/254 and 0/282 at k=2, the anchored hole 0.956/365).
    mechanism exists, a disclaimed comparison must hang off a separate
    informational goal rather than rely on a comment.
 19. **No run records which agent acted.** `[F]` The replay viewer reads an
-   actor from a `demand=<id>` token on a trace event's `note`, and nothing
-   currently writes one, so `actor` is always `None` and the replay has no agent
-   to highlight. Harmless today; it is the integration point E4 needs, described
-   in `gsn_hydro/viz/README.md`.
+   actor from a `demand=<id>` token on a trace event's `note`. The two demo
+   replays now carry one -- the regime replay is derived per demand, and the
+   baseflow events are tagged `demand=d_measure` on copies made after the
+   certificate is built -- so the replay highlights the **task** doing the work.
+   No run records an **agent's** identity, because no real agent has run. That
+   remains the integration point E4 needs, described in `gsn_hydro/viz/README.md`.
 
 ## Blockers
 
@@ -315,17 +319,22 @@ two anchorless holes score 0/254 and 0/282 at k=2, the anchored hole 0.956/365).
    not "all of them", because that would compare thresholds as scope. Once
    decided, `SPEC.md` gains the rule, both implementations follow it,
    `union_keys` gets defined or removed, and three xfails become passes. D28.
-2. **Wire E1's Gb, Gc and Gd against `data/analysis_intermediates/`.** Newly
-   unblocked and the highest-value item after E3: three justifications that have
-   only ever returned *unverifiable* can now be decided. Read the subset lists
-   as evidence and declare them in scope; expect the `equivalence` demand to
-   need 150×3 paired comparisons, not 450 pairs.
-3. **Write the two arena cases that issues 2 and 3 name.** Cheap, and each
-   closes a known gap in the kernel's own coverage.
-4. **E4 once authorized.** Pilot on 3 basins, show one parsed trace, then
-   scale. The replay viewer is built and waiting on the `demand=<id>` note
-   convention described in `gsn_hydro/viz/README.md`.
-5. **E6 if time allows.** Optional, and the honest null is already reportable.
+2. **Wire E1's Gb, Gc and Gd against `data/analysis_intermediates/`.** Three
+   justifications that have only ever returned *unverifiable* can now be
+   decided. The data is verified: 450 rows = 150 basins x 3 seeds, pooled median
+   `delta_ctrl_minus_true` = -0.0018 matching its README, connected-150 a clean
+   subset of the 183. **Do it one subgoal at a time, smallest first (Gc's
+   subset declaration).** A first attempt rewired all three at once, grew to 660
+   lines, broke a viz test and was reverted uncommitted. Note it will change E5's
+   curve, which derives from E1's certificate; regenerate E5 only after E1
+   settles. And note that Gb's and Gc's scope justifications use `union_keys`,
+   which is itself one of the issue-3 defects.
+3. **E4 once authorized.** Pilot on 3 basins, show one parsed trace, then
+   scale. The `demand=<id>` replay convention is now exercised by both demo
+   replays, so E4 only has to write it from real sessions.
+4. **E6 if time allows.** Optional, and the honest null is already reportable.
+
+The two arena cases issues 2 and 3 named were written this session (D28).
 
 ## File map
 

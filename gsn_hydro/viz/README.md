@@ -10,6 +10,7 @@ trace so you can watch which demand acted, what it read and what it wrote.
 | `viewer.html` | the whole viewer: layout, styling, replay controls. No dependencies, no network, no build step |
 | `architecture.py` | the experiment programme → one JSON payload, read from committed `results/<E>/summary.json` files |
 | `arch_viewer.html` | the architecture view: five tabs, no dependencies, no network |
+| `regime_replay.py` | derives a replay for the flashy/seasonal (regime) certificate from a finished `run_basin` result, one frame per demand, without changing `run_basin` |
 | `__main__.py` | `python3 -m gsn_hydro.viz` — builds a file for one of four cases |
 
 **Consumes:** a `Certificate`, optionally a `dict[str, Verdict]` from

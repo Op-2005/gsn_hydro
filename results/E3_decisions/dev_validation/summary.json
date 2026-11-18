@@ -1,0 +1,168 @@
+{
+ "what": "E3: six arms over two axes, on the eligible-set decision",
+ "split": "dev",
+ "seeds": [
+  3000,
+  3059
+ ],
+ "n_basins": 60,
+ "settings": {
+  "block_length": 19,
+  "delta": 0.07,
+  "gamma": 0.1,
+  "n_resamples_run": 1000,
+  "dev_seeds": [
+   3000,
+   3299
+  ]
+ },
+ "settings_asserted": {
+  "block_length": 19,
+  "delta": 0.07,
+  "gamma": 0.1,
+  "dev_seeds": [
+   3000,
+   3299
+  ],
+  "hybrid_margin": 0.05,
+  "adequacy_nse_min": 0.5
+ },
+ "checks": [
+  "D_adequacy",
+  "D_fit_flashy",
+  "D_fit_hybrid",
+  "D_fit_seasonal",
+  "D_flashiness",
+  "D_seasonality",
+  "D_water_balance"
+ ],
+ "decision_relevant_checks": [
+  "D_adequacy",
+  "D_fit_flashy",
+  "D_fit_hybrid",
+  "D_fit_seasonal",
+  "D_flashiness",
+  "D_seasonality"
+ ],
+ "belief": {
+  "dev_seeds": [
+   3000,
+   3299
+  ],
+  "n_cells": 3568,
+  "min_cell_count": 1,
+  "min_cell": 8,
+  "prior_weight": 1.0
+ },
+ "full_information_distribution": {
+  "hybrid": 27,
+  "flashy": 6,
+  "seasonal": 6,
+  "not identifiable": 21
+ },
+ "eligible_set_sizes": {
+  "0": 3,
+  "1": 28,
+  "2": 29
+ },
+ "arms": {
+  "A1_point_fixed": {
+   "agreement": 0.7,
+   "mean_checks": 4.416666666666667,
+   "mean_relevant_checks": 4.183333333333334,
+   "commit_rate": 0.95,
+   "committed_error_rate": 0.3
+  },
+  "A2_boot_fixed": {
+   "agreement": 0.9166666666666666,
+   "mean_checks": 5.383333333333334,
+   "mean_relevant_checks": 4.866666666666666,
+   "commit_rate": 0.6666666666666666,
+   "committed_error_rate": 0.05
+  },
+  "A3_boot_random": {
+   "agreement": 0.9166666666666666,
+   "mean_checks": 5.366666666666666,
+   "mean_relevant_checks": 4.516666666666667,
+   "commit_rate": 0.6666666666666666,
+   "committed_error_rate": 0.05
+  },
+  "A4_boot_value": {
+   "agreement": 0.85,
+   "mean_checks": 3.6333333333333333,
+   "mean_relevant_checks": 2.6333333333333333,
+   "commit_rate": 0.6,
+   "committed_error_rate": 0.05
+  },
+  "A5_oracle": {
+   "agreement": 0.9166666666666666,
+   "mean_checks": 0.7,
+   "mean_relevant_checks": 0.6833333333333333,
+   "commit_rate": 0.6666666666666666,
+   "committed_error_rate": 0.05
+  },
+  "A6_rules": {
+   "agreement": 0.45,
+   "mean_checks": null,
+   "mean_relevant_checks": null,
+   "commit_rate": 0.6833333333333333,
+   "committed_error_rate": 0.45
+  }
+ },
+ "abstention_by_band": {
+  "A1_point_fixed": {
+   "in_band": 0.0625,
+   "outside": 0.045454545454545456,
+   "difference": 0.017045454545454544,
+   "n_in_band": 16,
+   "n_outside": 44
+  },
+  "A2_boot_fixed": {
+   "in_band": 0.4375,
+   "outside": 0.29545454545454547,
+   "difference": 0.14204545454545453,
+   "n_in_band": 16,
+   "n_outside": 44
+  },
+  "A6_rules": {
+   "in_band": 0.5,
+   "outside": 0.25,
+   "difference": 0.25,
+   "n_in_band": 16,
+   "n_outside": 44
+  }
+ },
+ "value_belief_bound": {
+  "dev_belief_checks": 3.6333333333333333,
+  "dev_belief_agreement": 0.85,
+  "oracle_belief_checks": 5.383333333333334,
+  "oracle_belief_agreement": 0.9666666666666667,
+  "negative_check_value_count": 0
+ },
+ "rules_vs_full": {
+  "seasonal|hybrid": 18,
+  "flashy|flashy": 5,
+  "seasonal|seasonal": 5,
+  "not identifiable|not identifiable": 13,
+  "hybrid|hybrid": 4,
+  "seasonal|flashy": 1,
+  "not identifiable|seasonal": 1,
+  "hybrid|not identifiable": 2,
+  "seasonal|not identifiable": 5,
+  "not identifiable|hybrid": 5,
+  "flashy|not identifiable": 1
+ },
+ "rules_map": {
+  "S1": "seasonal",
+  "S2": "flashy",
+  "S3": "hybrid",
+  "none": "not identifiable"
+ },
+ "notes": [
+  "A5 is a lower bound on checks, not a competitor.",
+  "A6's mean checks is undefined; it does not run the demands.",
+  "A6 is scored on agreement with the full-information decision only; label agreement with the generator's label is forbidden (D13) and is not computed.",
+  "D_water_balance cannot reach the decision (D20 note 2); it is kept in the set and mean checks is reported over both the full and the decision-relevant subsets.",
+  "E3 replays stored outcomes, so it cannot speak to real ordering effects (D20 note 4)."
+ ]
+}

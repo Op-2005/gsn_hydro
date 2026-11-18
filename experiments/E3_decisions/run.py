@@ -117,7 +117,7 @@ _spec.loader.exec_module(BB)
 # written out so that an assertion failure says what was expected.
 EXPECT_BLOCK_LENGTH = 19
 EXPECT_DELTA = 0.07
-EXPECT_GAMMA = 0.10               # README: "fix at 0.10"; settings.json has null
+EXPECT_GAMMA = 0.10               # settings.json, fixed on the dev curve (D24)
 EXPECT_DEV_SEEDS = [3000, 3299]
 EXPECT_HYBRID_MARGIN = 0.05
 EXPECT_ADEQUACY_NSE_MIN = 0.50

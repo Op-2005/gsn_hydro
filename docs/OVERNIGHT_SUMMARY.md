@@ -159,3 +159,67 @@ you earlier that a key blocked E4; that was wrong and is corrected in the record
    full design is 480 runs.
 2. **Whether E3's test run should proceed** as pre-registered, if it has not
    already completed by morning.
+
+---
+
+## What was built tonight, and what it produced
+
+### E3's runner and belief table
+
+Two scripts were built and committed. `build_belief.py` tabulates the belief
+function on development seeds 3000-3299 only — it asserts `max(seed) < 5000`
+and routes every basin through the generator's own split guard, so it cannot
+see a test basin even by mistake. `run.py` loads the frozen settings and the
+belief table and **asserts** them rather than re-deriving anything.
+
+The things most likely to go wrong silently are assertions rather than
+comments, and each was verified to fire: a `--dev` run refused a test seed; an
+explicit seed range outside 5200-5599 was refused; a delta at or below the
+hybrid margin exits with the D22 reasoning; a missing adequacy probability
+fails the run; and a belief table built under different settings is rejected.
+
+**Validated on development basins before the test run.** The decision axis
+(point estimate → bootstrap, with the check order held fixed) moved agreement
+from 0.700 to 0.917 and the committed-error rate from 0.300 to 0.050. The value
+arm used 3.63 checks against the fixed order's 5.38, at 0.850 agreement — a real
+trade-off, fewer checks for slightly lower agreement, not a free win. The
+rules-only baseline agreed with the full-information decision on 0.450 of
+basins with a committed-error rate of 0.450.
+
+**That last number matters most**, because it is the kill criterion that would
+have sunk the experiment: if frozen thresholds matched the decision layer, the
+decision layer would add nothing and E3 would be reporting an artefact. On
+development data they do not match, by a wide margin.
+
+### One bug the subagent found in its own work, worth recording
+
+Its first smoothing rule scaled pseudo-counts by each cell's shortfall, which
+added roughly seven pseudo-observations against one real basin. The belief
+therefore got **worse** as checks accumulated — the full conjunction recovered
+0.500 where three checks recovered 0.767. A non-monotone belief would have
+silently broken both the value arm and the oracle bound, since both assume more
+evidence cannot hurt. Fixed to a constant one-basin mass, and the belief is now
+monotone: 0.603 → 0.733 → 0.783 → 0.863 → 0.903 as checks accumulate. The
+rejected rule and its number are recorded in a comment so nobody reinstates it.
+
+### The experiment architecture visualization
+
+`python3 -m gsn_hydro.viz --case architecture` writes
+`results/viz/architecture.html` — a single self-contained file, no server and
+nothing fetched. It shows the five experiments, the question each answers, the
+status of each, and for the finished ones the headline read out of its committed
+`summary.json` rather than retyped. It also animates propagation through the
+demand layer across 11 frames.
+
+It reports **"agent label available: False"**, which is honest rather than a
+failure: nothing in the codebase yet writes the token the replay reads to label
+which agent acted (known issue 19), and that token is E4's integration point.
+A fabricated agent name would have looked better and meant nothing.
+
+The view stays outside the trusted base and a test enforces it by banning the
+kernel's call sites rather than the substrings, since a schema name appears
+legitimately in a caption. It works at laptop width and in both light and dark.
+
+Earlier views still build: `--case paper`, `--case regime --seed 3000`,
+`--case trace`, and `--case trace --faulty`, the last being the project's
+central finding on one picture — recomputation accepts, scope rejects.

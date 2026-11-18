@@ -149,3 +149,32 @@ def test_a_graph_payload_needs_no_verdicts_or_trace(run):
     """A certificate alone must render, so a case can be drawn before it runs."""
     g = graph_payload(run.cert)
     assert g["nodes"] and g["edges"] and g["top"] == run.cert.top
+
+
+def test_the_viewer_lists_exactly_the_kernels_checkers():
+    """The template's checker list is a hand-kept copy; keep it honest.
+
+    `viz/export.py` may not import from `kernel/` -- the viewer must not be
+    able to decide or recompute a verdict, which the boundary test above
+    enforces. So the eight checkers shown in the brief live in the template as
+    presentation, and that copy can drift from the registry. A picture of the
+    kernel that names a checker the kernel does not have, or omits one it does,
+    misrepresents the one claim this view exists to make: that the list is
+    short and fixed.
+    """
+    import re
+
+    from gsn_hydro.kernel.schemas import SCHEMAS
+
+    html = (VIZ / "viewer.html").read_text()
+    block = re.search(r"checkers:\s*\[(.*?)\n      \]", html, re.S)
+    assert block, "the template no longer carries a checker list"
+    shown = re.findall(r'name:"([a-z_]+)"', block.group(1))
+    assert shown == list(SCHEMAS), (
+        f"the viewer lists {shown}, the kernel registers {list(SCHEMAS)}")
+    declared = re.search(r"var K=\{\s*\n?\s*n:\s*(\d+)", html)
+    assert declared and int(declared.group(1)) == len(SCHEMAS), (
+        "the viewer's stated checker count disagrees with the registry")
+    for name in shown:
+        asks = re.search(r'name:"' + name + r'", asks:"([^"]+)"', block.group(1))
+        assert asks and len(asks.group(1)) > 20, f"{name} has no plain-language line"

@@ -19,6 +19,14 @@
       --shadow:0 1px 3px rgba(0,0,0,.4);
     }
   }
+  /* An explicit choice wins over the OS preference, so the toggle works
+     in both directions rather than only on a dark-mode machine. */
+  :root[data-theme="dark"]{
+      --bg:#15171a; --panel:#1d2024; --ink:#e9eaec; --muted:#9aa0a8; --line:#33373d;
+      --claim:#7aa6e8; --demand:#d9a85a; --bridge:#a893d8;
+      --accept:#4fc98a; --reject:#f08a8a; --unver:#d8c45a; --lit:#fff;
+      --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
        font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -63,7 +71,8 @@
   button[disabled]{opacity:.45;cursor:default}
   input[type=range]{flex:1;min-width:140px;accent-color:var(--claim)}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
-  .frame{color:var(--muted);font-size:12px;min-width:92px}
+  .frame{color:var(--muted);font-size:12px;min-width:92px;flex:1 1 auto;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);
           padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
   .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;
@@ -80,6 +89,32 @@
   dt{color:var(--muted)} dd{margin:0;word-break:break-word}
   .empty{color:var(--muted);font-size:12px}
   code{background:color-mix(in srgb,var(--ink) 7%,transparent);padding:1px 4px;border-radius:3px}
+  .themebtn{position:fixed;top:10px;right:12px;z-index:50;font:inherit;font-size:12px;
+    padding:5px 10px;border:1px solid var(--line);border-radius:6px;
+    background:var(--panel);color:var(--muted);cursor:pointer}
+  .themebtn:hover{color:var(--ink)}
+  .brief{margin:0;padding:14px 20px;border-bottom:1px solid var(--line);
+    background:var(--panel)}
+  .brief h2{margin:0 0 6px;font-size:14px}
+  .brief .task{font-size:15px;font-weight:600;margin:0 0 4px}
+  .brief .q{margin:0 0 8px;font-size:13px;color:var(--ink)}
+  .brief p{margin:0 0 7px;font-size:12.5px;color:var(--muted);max-width:92ch;
+    line-height:1.5}
+  .brief .warn{color:var(--reject);font-weight:600}
+  .brief ol{margin:6px 0 0 18px;padding:0;font-size:12.5px;color:var(--muted);
+    line-height:1.6;max-width:92ch}
+  .brief details{margin-top:8px}
+  .brief summary{cursor:pointer;font-size:12px;color:var(--muted);
+    font-weight:600;user-select:none}
+  .brief summary:hover{color:var(--ink)}
+  .kern{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+  .kern .k{border:1px solid var(--line);border-radius:6px;padding:5px 8px;
+    background:var(--bg);font-size:11px;min-width:150px;flex:1 1 150px}
+  .kern .k b{display:block;font-size:11.5px;color:var(--ink)}
+  .kern .k span{color:var(--muted);line-height:1.35;display:block;margin-top:2px}
+  .kern .k.used{border-color:var(--bridge);
+    background:color-mix(in srgb,var(--bridge) 8%,var(--bg))}
+  .kernrule{font-size:12px;color:var(--ink);margin:8px 0 0;font-weight:600}
 </style>
 </head>
 <body>
@@ -87,6 +122,8 @@
   <h1 id="title">Certificate Viewer</h1>
   <div class="sub" id="sub">load a payload to begin</div>
 </header>
+
+<section class="brief" id="brief" hidden></section>
 
 <div class="controls">
   <button id="play">▶ Play</button>
@@ -240,6 +277,89 @@
     svg.appendChild(g); nodeEls[n.id]=g;
   });
 
+  /* ---------------- the brief: what am I looking at ----------------
+     A certificate graph is unreadable cold. This block answers the three
+     questions a first-time reader actually has -- what is the task, what is
+     the question, and where do I start -- before anything is clicked, and
+     names the eight checkers so the de Bruijn claim ("this list is short and
+     fixed") is visible rather than asserted. All text comes from the payload;
+     nothing here is computed. */
+  (function(){
+    var B=data.brief||{};
+    /* The kernel's eight checkers, as presentation. This list lives in the
+       template rather than in the payload because the exporter is forbidden to
+       import from kernel/ -- the viewer must not be able to decide or
+       recompute a verdict, and tests/test_viz.py enforces that boundary. The
+       copy is kept honest by a test that compares it against the registry. */
+    var K={
+      n: 8,
+      rule: "A checker never believes a reported number. It recomputes, or it "+
+            "returns unverifiable.",
+      checkers: [
+        {name:"type", asks:"Are the fields present, numeric and in a sane range?"},
+        {name:"scope", asks:"Does the data actually cover the rows the claim is about?"},
+        {name:"recompute_metric", asks:"I recomputed the metric. Does it match what was reported?"},
+        {name:"threshold", asks:"Does the recomputed number clear the bound the context sets?"},
+        {name:"paired_test", asks:"I re-ran the significance test. Same direction and significance?"},
+        {name:"equivalence", asks:"Two things are claimed to be the SAME. Can that be shown?"},
+        {name:"agreement", asks:"Two runs that should agree -- do they?"},
+        {name:"side_effects", asks:"Did the run write anywhere it was not allowed to?"}
+      ]
+    };
+    var host=document.getElementById("brief");
+    if(!B.task && !K) return;
+    host.hidden=false;
+    function el(tag,cls,txt){
+      var e=document.createElement(tag);
+      if(cls) e.className=cls;
+      if(txt!=null) e.textContent=txt;
+      return e;
+    }
+    if(B.task) host.appendChild(el("p","task",B.task));
+    if(B.question) host.appendChild(el("p","q","\u2192 "+B.question));
+    if(B.not_the_regime_case){
+      var w=el("p"); w.appendChild(el("span","warn","Note. "));
+      w.appendChild(document.createTextNode(B.not_the_regime_case));
+      host.appendChild(w);
+    }
+    if(B.why_it_is_hard){
+      var d=el("p"); d.appendChild(el("span","warn","Why this is not trivial. "));
+      d.appendChild(document.createTextNode(B.why_it_is_hard));
+      host.appendChild(d);
+    }
+    if(B.what_you_are_looking_at) host.appendChild(el("p",null,B.what_you_are_looking_at));
+    if(B.data) host.appendChild(el("p",null,"Data: "+B.data));
+    if((B.reading_order||[]).length){
+      var det=el("details");
+      det.appendChild(el("summary","","Where to start \u2014 reading order"));
+      var ol=el("ol");
+      B.reading_order.forEach(function(s){ ol.appendChild(el("li",null,s)); });
+      det.appendChild(ol); host.appendChild(det);
+    }
+    if(K){
+      var det2=el("details"); det2.open=false;
+      det2.appendChild(el("summary","","The kernel \u2014 all "+K.n+
+        " checkers that decide anything on this page"));
+      if(K.rule) det2.appendChild(el("p","kernrule",K.rule));
+      /* which checkers this certificate actually exercises */
+      var used={};
+      (G.nodes||[]).forEach(function(n){ if(n.schema) used[n.schema]=1; });
+      var grid=el("div","kern");
+      (K.checkers||[]).forEach(function(c){
+        var k=el("div","k"+(used[c.name]?" used":""));
+        k.appendChild(el("b",null,c.name+(used[c.name]?"  \u25cf":"")));
+        k.appendChild(el("span",null,c.asks));
+        grid.appendChild(k);
+      });
+      det2.appendChild(grid);
+      var n_used=Object.keys(used).length;
+      det2.appendChild(el("p",null,"\u25cf marks the "+n_used+" of "+K.n+
+        " exercised by this certificate. The same "+K.n+
+        " are the only checkers used anywhere in the project."));
+      host.appendChild(det2);
+    }
+  })();
+
   /* ---------------- side panel ---------------- */
   var panel=document.getElementById("panel");
   function row(dl,k,v){
@@ -327,7 +447,17 @@
       return;
     }
     var f=R[i-1];
-    frameLab.textContent=i+" / "+R.length+" — "+f.kind;
+    /* Say what the step DID, not what kind of event it was. "write" tells a
+       reader nothing; "reads discharge.csv -> writes sample.csv" tells them
+       what is happening and, in the faulty run, makes the extra sampling step
+       visible as it goes by. */
+    var rd=(f.reads||[]).join(", "), wr=(f.writes||[]).join(", ");
+    var what = rd && wr ? ("reads "+rd+" \u2192 writes "+wr)
+             : wr ? ("writes "+wr)
+             : rd ? ("reads "+rd)
+             : (f.effect||f.kind);
+    frameLab.textContent=i+" / "+R.length+" \u00b7 "+what;
+    frameLab.title=(f.effect||"")+(f.note?("  \u2014 "+f.note):"");
     /* nodes touched so far: the acting demand, plus evidence it produced */
     var live={};
     for(var k=0;k<i;k++){
@@ -396,6 +526,34 @@
 
   render(0);
   if(G.top) select(G.top);
+})();
+
+/* Theme toggle. The page follows the OS by default; a figure shown on a
+   projector usually wants light regardless of what the laptop prefers, so the
+   choice is explicit and remembered. Wrapped because localStorage throws in a
+   private window, and a theme button must never break the page. */
+(function(){
+  var KEY="gsn_viz_theme";
+  function stored(){ try{ return localStorage.getItem(KEY); }catch(e){ return null; } }
+  function save(v){ try{ localStorage.setItem(KEY,v); }catch(e){} }
+  function dark(){
+    var t=document.documentElement.getAttribute("data-theme");
+    if(t) return t==="dark";
+    try{ return window.matchMedia("(prefers-color-scheme:dark)").matches; }
+    catch(e){ return false; }
+  }
+  var init=stored();
+  if(init) document.documentElement.setAttribute("data-theme",init);
+  var b=document.createElement("button");
+  b.className="themebtn";
+  function label(){ b.textContent = dark() ? "\u2600 Light" : "\u263d Dark"; }
+  label();
+  b.addEventListener("click",function(){
+    var next = dark() ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme",next);
+    save(next); label();
+  });
+  document.body.appendChild(b);
 })();
 </script>
 </body>

@@ -200,11 +200,20 @@ def _states_payload(states: Any) -> dict[str, Any]:
 
 # -------------------------------------------------------------------- entry
 def export(cert: Any, verdicts: Any = None, trace: Any = None,
-           states: Any = None, title: str = "certificate") -> dict[str, Any]:
-    """The whole payload. Only ``cert`` is required."""
+           states: Any = None, title: str = "certificate",
+           brief: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The whole payload. Only ``cert`` is required.
+
+    ``brief`` is plain-language orientation shown before anything is clicked:
+    the task, the question, and what the reader is looking at. A certificate
+    graph is unreadable to someone meeting it cold, and a picture that needs
+    narration to be understood is a picture that fails whenever its author is
+    not standing next to it.
+    """
     return {
         "version": PAYLOAD_VERSION,
         "title": title,
+        "brief": dict(brief or {}),
         "graph": graph_payload(cert),
         "verdicts": _verdicts_payload(verdicts),
         "states": _states_payload(states),

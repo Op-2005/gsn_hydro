@@ -1131,3 +1131,88 @@ of a case, not three idle ones.
 The summary keeps the paper-only curve under its original `curve` key for
 continuity with earlier runs, and adds `per_case`, `pooled` and
 `saturation_n_schemas`.
+
+## D26. E3 ran on its pre-registered test seeds. Three predictions held, one failed as pre-registered, and one deviation is recorded
+
+**Date:** 2026-11-18
+
+400 basins, test seeds 5200-5599, the range the pre-registration reserved and
+nothing had touched. Settings loaded from `settings.json` and asserted:
+`delta` 0.07, `gamma` 0.10, `block_length` 19. Belief table from development
+seeds 3000-3299 only.
+
+**A deviation from the pre-registration, stated as one.** The pre-registration
+says `n_resamples` 2000; the run used **1000**. The number in `settings.json` was
+measured for `measure_dev.py`, which bootstraps once, whereas the runner
+bootstraps per basin. 1000 is `uncertainty.DEFAULT_N_RESAMPLES` and the runner
+documents the Monte Carlo standard error near the decision threshold as about
+0.009, comfortably inside delta's resolution — so the choice is defensible and
+the result is not in question. But it is still a departure from what was
+committed, it was made by the runner's author rather than by the
+pre-registration, and recording it is cheaper than defending it later. The
+pre-registration is **not** edited to match; that would be rewriting the
+prediction after the fact.
+
+**Primary metric.**
+
+| arm | agreement | checks | commit rate | committed error |
+|---|---|---|---|---|
+| A1 point estimate, fixed order | 0.680 | 4.15 | 0.968 | 0.320 |
+| A2 bootstrap, fixed order | **0.787** | 5.50 | 0.745 | 0.155 |
+| A3 bootstrap, random order | 0.780 | 5.16 | 0.718 | 0.142 |
+| A4 bootstrap, value ordering | 0.777 | **3.67** | 0.650 | 0.110 |
+| A5 oracle (a bound) | 0.787 | 0.61 | 0.745 | 0.155 |
+| A6 rules-only | 0.367 | n/a | 0.770 | 0.535 |
+
+**Prediction 1 holds: the value policy reaches the same decision with fewer
+checks.** A4 uses 3.67 of 7 against the fixed order's 5.50 — a third fewer — at
+an agreement of 0.777 against 0.787, a difference of 0.010 that no reader should
+treat as a loss. Over decision-relevant checks only it is 2.67 against 4.98.
+
+**Prediction 2 holds: treating skill as uncertain trades commitments for
+declared abstentions and lowers error.** With the order held fixed, moving from
+point estimates to the bootstrap raises agreement by 0.107 and **halves the
+committed-error rate, 0.320 to 0.155**, while the commit rate falls from 0.968
+to 0.745. The point-estimate rule commits almost always and is wrong about a
+third of the time it does; the bootstrap declines to answer a quarter of the
+time and is wrong half as often. That is the trade Q3 asks about, measured.
+
+**Prediction 3 holds: ordering is not a reshuffle artefact.** A3's random order
+sits at 5.16 checks and 0.780 agreement, essentially level with A2. Only the
+value ordering moves checks materially, so A4's saving is attributable to
+ordering by expected effect rather than to any reordering.
+
+**Prediction 4, the pre-registered NEGATIVE, is confirmed.** Abstention inside
+the ambiguous band is **lower** than outside it, not higher: 0.167 against 0.283
+for A2, 0.000 against 0.043 for A1, and 0.229 against 0.230 for the rules-only
+baseline. The direction matches what development data already showed (D18), and
+the explanation stands: the band is a function of the generator's parameter box
+while identifiability is a function of fit spread on the validation window.
+`REWIRE_PLAN.md`'s secondary prediction **fails**, and it fails in the direction
+we committed to in advance rather than being reinterpreted afterwards.
+
+**The kill criterion is cleanly not met.** The rules-only baseline agrees with
+the full-information decision on **0.367** of basins and commits an error on
+**0.535** — worse than a coin flip among four outcomes, and nowhere near A2's
+0.787 and 0.155. Had it matched, E3 would have been reporting an artefact and
+the decision layer would have added nothing. It does not match. This is the
+comparison that sank the original Experiment 1, and here the architecture wins
+it on its own metric rather than on label agreement, which is computed nowhere.
+
+**Adequacy of committed decisions improves monotonically** with the strength of
+the rule: A1 0.886 mean probability with 0.814 above the threshold, A2 0.930 and
+0.886, A4 0.956 and 0.915. The arms that commit less commit better.
+
+**The full-information decision distribution** is non-degenerate, which is what
+D18's eligibility correction bought: hybrid 190, not identifiable 138, flashy
+42, seasonal 30. Eligible-set sizes: 19 basins with none, 175 with one, 206 with
+two. The 19 with no eligible structure are the `G_neither_identifiable` outcome
+reached on its own terms.
+
+**Two honest limits to carry into the write-up.** The oracle's 0.61 mean checks
+is a lower bound computed with every outcome known in advance and must never be
+read as "0.61 checks suffice" — the runner's own output says so, and the dossier
+should say more. And the belief table's minimum cell count is 1, so the value
+arm's ordering rests in places on a single development basin; the runner reports
+A4 under both the estimated belief and a development-derived oracle belief so
+that the estimate-quality share of its advantage is measured rather than argued.

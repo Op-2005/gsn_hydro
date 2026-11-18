@@ -267,50 +267,18 @@ two anchorless holes score 0/254 and 0/282 at k=2, the anchored hole 0.956/365).
   that are the user's. **No API key is needed and none ever was** (D17): five
   statements in `REWIRE_PLAN.md` put E4 on the user's plan with no API billing,
   and `AnthropicBackend` was retired. The scarce resource is plan usage.
-- **E3 is blocked on its decision target, not on settings or wiring.** `[F]`
-  `delta` = **0.07** and `block_length` = **19** are measured over all 300
-  development seeds and frozen in `experiments/E3_decisions/settings.json`
-  (both code defaults, 0.02 and 30, were wrong). An earlier pass gave delta
-  = 0.04 by measuring over all three structures instead of the eligible set;
-  that made the identifiability clause **structurally dead**, since the mutually
-  exclusive gates force every two-element eligible set to contain the hybrid,
-  whose own gate already guarantees a 0.05 gap. Corrected in D22, and
-  `measure_dev.py` now refuses a delta at or below `hybrid_margin`. The decision layer also composes end to
-  end: a belief tabulated from dev basins plus a `Check` list plus
-  `run_policy(policy="value")` run on real basins with no new library code.
-  **The blocker is that the decision must be taken over the ELIGIBLE set**, not
-  over all three structures. Raw validation NSE is degenerate because the hybrid
-  nests the seasonal (issue 11 / D13): point-estimate winner is `hybrid` on 36 of
-  40 dev basins, and the bootstrap rule then abstains on 21 of 40 with every
-  other decision `hybrid`. `regime.run_basin`'s eligibility rule already fixes
-  this — with it, dev 3000-3099 gives hybrid 60, flashy 19, seasonal 17, neither
-  4. D18; see `experiments/E3_decisions/README.md`.
-  Also open: `gamma`'s trade-off curve, the per-check outcome priors, whether
-  checks are demands or schemas, and pooled-vs-per-basin L (`2*tau` exceeds the
-  pooled 18 on **148 of 300** basins).
-- ~~**CAMELS streamflow.**~~ **Resolved this session** `[F]`. The full
-  distribution landed: 674 streamflow basins across all 18 HUC regions, 677
-  daymet and 144 maurer forcing basins, attributes at 671. All **183 of 183**
-  study basins have a complete, gap-free record over the paper's test period
-  (1,461 days, 0 missing). A real-basin arm for E2 and E3 is now possible where
-  it previously was not. Two notes carried forward: the delivery flattened the
-  `camels_us/` wrapper, so `experiments/legacy/common.py` and
-  `tests/test_legacy.py` were repointed at `data/`, and **maurer covers only
-  124 of the 183** — the published study used maurer, so an extension needing it
-  must declare the subset it has or `scope` will report the gap.
-- ~~**The paper's analysis intermediates.**~~ **Resolved this session** `[F]`.
-  `data/analysis_intermediates/` holds the distance-matched comparisons, the
-  connected-150 list and the flow-band thresholds. All four numeric claims in
-  its README were re-derived independently and hold: paired median
-  `delta_ctrl_minus_true` = −0.0018; connected-150 and the distinct `child_id`
-  set agree with symmetric difference 0; 624 distctrl edges with in-degree
-  preserved per basin; band counts sum to `n_valid_days` with 0 violations.
-  **One misconception corrected:** the "450" is 150 basins × 3 seeds, *not* 450
-  distinct basin pairs. A demand written expecting 450 pairs will not reconcile.
-  **A scope warning to carry:** only 11 of 624 inferred edges are genuine
-  upstream relations, so these files cannot support any claim that needs real
-  connectivity. Wiring E1's Gb/Gc/Gd against them is now unblocked and **not yet
-  done**.
+- ~~**E3 is blocked.**~~ **E3 RAN** `[F]` on its pre-registered test seeds
+  5200-5599, 400 basins, after the pre-registration was committed. Three
+  predictions held and the fourth failed in the direction pre-registered as a
+  negative. Headline: the bootstrap rule halves the committed-error rate against
+  point estimates (0.320 -> 0.155) with the check order held fixed, and value
+  ordering reaches the same decision with a third fewer checks (3.67 of 7
+  against 5.50) at equal agreement. The rules-only baseline agrees on 0.367 and
+  errs on 0.535, so the kill criterion that would have made this an artefact is
+  cleanly not met. One deviation is recorded rather than hidden: the run used
+  1000 resamples where the pre-registration said 2000. D26; artifacts in
+  `results/E3_decisions/`.
+
 - **`kernel_example/`** `[F]` — the notes guide's two hand-written traces. The
   trace layer reconstructs them from the guide's prose instead, and the 3/10 and
   4/10 agreement is evidence the reading is faithful, not proof.

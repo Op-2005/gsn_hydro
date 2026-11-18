@@ -8,10 +8,13 @@ trace so you can watch which demand acted, what it read and what it wrote.
 |---|---|
 | `export.py` | certificate + verdicts + trace → one JSON payload; `write_viewer()` embeds that payload in the template |
 | `viewer.html` | the whole viewer: layout, styling, replay controls. No dependencies, no network, no build step |
-| `__main__.py` | `python3 -m gsn_hydro.viz` — builds a file for one of three cases |
+| `architecture.py` | the experiment programme → one JSON payload, read from committed `results/<E>/summary.json` files |
+| `arch_viewer.html` | the architecture view: five tabs, no dependencies, no network |
+| `__main__.py` | `python3 -m gsn_hydro.viz` — builds a file for one of four cases |
 
 **Consumes:** a `Certificate`, optionally a `dict[str, Verdict]` from
-`Kernel.check_all`, optionally a list of `trace.events.Event`.
+`Kernel.check_all`, optionally a list of `trace.events.Event`. The architecture
+case consumes committed summaries instead, and no live objects at all.
 **Produces:** a self-contained `.html` under `results/viz/`.
 
 ## Running it
@@ -21,6 +24,7 @@ export PYTHONPATH=$PWD
 python3 -m gsn_hydro.viz --case trace --faulty   # the central finding
 python3 -m gsn_hydro.viz --case paper            # all three verdicts
 python3 -m gsn_hydro.viz --case regime --seed 3000
+python3 -m gsn_hydro.viz --case architecture     # the whole programme
 ```
 
 Then open the printed path. The file is standalone: it can be moved, emailed or
@@ -79,6 +83,43 @@ events. Compare the two files side by side:
   **accepts** (0.6875 against a true 0.6904, inside tolerance); scope
   **rejects**. One picture, two differently coloured nodes, which is the
   project's central finding.
+
+## The architecture case
+
+`--case architecture` draws the programme rather than one certificate: the five
+experiments with the question each answers, which ones have run, what feeds
+what, where the trusted base is drawn, and the demand/agent/sandbox firing
+order. Five tabs, and the hash in the URL selects one
+(`architecture.html#propagation`).
+
+Every number it prints is read out of a committed `results/<E>/summary.json`.
+Nothing is transcribed and nothing is derived, which
+`tests/test_viz_architecture.py::test_every_headline_number_is_read_from_a_committed_summary`
+checks by doctoring a summary in a temp tree and asserting the headline moves
+with it. The experiment statuses and the question texts *are* literals, because
+they transcribe `experiments/README.md` and `docs/RESEARCH_DIRECTION.md`; tests
+assert each named folder and summary file exists, so drift fails loudly rather
+than captioning a wrong path.
+
+Two honesty properties have their own tests, because they are the ones a view
+breaks by accident:
+
+- **An experiment that has not run is not shown as having an answer.** E3 has a
+  written runner and a development-seed validation but no test-seed run, so it
+  is flagged `dev_only`, its status stays *settings frozen*, and its first
+  headline row says in words that none of it answers Q3. The seed discipline is
+  the project's loudest rule and this is where a picture would quietly break it.
+- **No agent label is invented.** `actor_available` is `False` and the view says
+  why: nothing writes the `demand=<id>` token, so `actor` is always `None`
+  (known issue 19).
+
+The **Propagation** tab animates E1's committed verdicts entering at the
+justifications and combining upward to the top goal. It is the closest honest
+thing to watching actions propagate down the GSN in real time: the order is the
+dependency order and every state is a real recorded verdict, but nothing is
+live — no agent runs while you watch and the kernel is not invoked by the page.
+The tab says so itself rather than leaving the impression. Watching a real agent
+act step by step needs E4's harness, which is unwritten.
 
 ## What it does not do
 

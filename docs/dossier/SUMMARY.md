@@ -83,18 +83,43 @@ representative enough that recomputation alone would have passed them.
 
 ## Part 3 — treating skill as uncertain changes decisions
 
-**Partly supported; the experiment that would settle it has not run.** The
-machinery is built and unit-tested: a moving-block bootstrap whose 90% intervals
-cover the true NSE at 0.900 against 0.438 for a control that ignores
-autocorrelation, an abstention rule that abstains at 1.000 inside an ambiguous
-band and 0.000 outside it, and a value-of-information ordering that matches the
-hindsight oracle on every decisive case.
+**Supported on both halves, and the secondary prediction failed as
+pre-registered.** E3 ran on 400 test basins, seeds 5200-5599, after its
+pre-registration was committed.
 
-But the saving is **against an arbitrary order**, and two negative results are
-recorded rather than hidden: the value policy ties when the decisive check
-already happens to sort first, and under evenly graded information every policy
-runs every check. E3 is what would measure whether this matters on real
-decisions, and it has not been run.
+| | agreement | checks of 7 | committed error |
+|---|---|---|---|
+| point estimates, fixed order | 0.680 | 4.15 | 0.320 |
+| **bootstrap, fixed order** | **0.787** | 5.50 | **0.155** |
+| bootstrap, random order | 0.780 | 5.16 | 0.142 |
+| **bootstrap, value ordering** | 0.777 | **3.67** | 0.110 |
+| rules-only baseline | 0.367 | n/a | 0.535 |
+
+**Treating skill as uncertain halves the error rate.** Holding the check order
+fixed and changing only the decision rule, the committed-error rate falls from
+0.320 to 0.155 while the commit rate falls from 0.968 to 0.745. The
+point-estimate rule answers almost always and is wrong about a third of the time
+it does; the bootstrap declines a quarter of the time and is wrong half as
+often. Adequacy of the decisions actually committed rises in step: 0.886, 0.930,
+0.956 across the three arms.
+
+**Ordering by expected effect reaches the same decision with a third fewer
+checks**: 3.67 against 5.50, at 0.777 against 0.787 agreement — a gap no reader
+should treat as a loss. A random order does not do this (5.16 checks, 0.780),
+so the saving is attributable to ordering by value rather than to any reshuffle.
+
+**The secondary prediction failed, in the direction we pre-registered.**
+Abstention inside the ambiguous band is *lower* than outside it, 0.167 against
+0.283. The band is a function of the generator's parameter box; identifiability
+is a function of fit spread on held-out years. They are not the same thing, and
+we said so before the run rather than after it.
+
+**The comparison that matters most:** the rules-only baseline — three frozen
+thresholds, the thing that sank the original Experiment 1 by scoring 0.920 there
+— agrees with the full-information decision on 0.367 of basins and errs on
+0.535. The decision layer is not reproducible by thresholds, and this is scored
+on agreement with the full-information decision, never on label agreement with
+the generator, which is computed nowhere in the run.
 
 ## How much is routine
 

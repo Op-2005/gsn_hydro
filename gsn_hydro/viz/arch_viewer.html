@@ -44,7 +44,8 @@
   section{margin-bottom:28px}
   .card{border:1px solid var(--line);border-radius:9px;padding:14px;background:var(--panel);
         box-shadow:var(--shadow)}
-  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));
+        align-items:start}
   .exp{border-left:3px solid var(--line)}
   .exp.run{border-left-color:var(--accept)}
   .exp.settings-frozen{border-left-color:var(--unver)}
@@ -199,10 +200,12 @@
     pane.appendChild(E("p","lead",
       "Five experiments, one per question in docs/RESEARCH_DIRECTION.md. "+
       "Three have run and their headline numbers below are read out of the "+
-      "committed summary.json files, not retyped. E3's settings are frozen on "+
-      "development seeds but its run script is not written; E4 is unwritten and "+
-      "waiting on an authorization. E5 is not a run at all — it is computed "+
-      "from the certificates the others produce, so it grows as they land."));
+      "committed summary.json files, not retyped. E3 has frozen settings and a "+
+      "written runner, but only a development-seed validation — its "+
+      "pre-registered run on test seeds has not happened, so its numbers are "+
+      "marked and do not answer its question. E4 is unwritten and waiting on an "+
+      "authorization. E5 is not a run at all — it is computed from the "+
+      "certificates the others produce, so it grows as they land."));
 
     /* the dependency picture */
     var sec=E("section");
@@ -234,6 +237,15 @@
     c.appendChild(E("p","qt",e.question_text));
     c.appendChild(E("p","what",e.what));
     if((e.headline||[]).length){
+      if(e.dev_only){
+        var w=E("div","blocked");
+        w.appendChild(E("strong",null,"Development seeds only. "));
+        w.appendChild(document.createTextNode(
+          "The numbers below are a validation run, not this experiment's "+
+          "measurement. Its pre-registered run is on test seeds and has not "+
+          "happened, so none of this answers "+e.question+"."));
+        c.appendChild(w);
+      }
       var dl=E("dl");
       e.headline.forEach(function(h){ dlrow(dl,h.k,h.v); });
       c.appendChild(dl);
@@ -290,13 +302,16 @@
       stext(g,x+9,y+33,"n-sub",clip(e.name,28));
       stext(g,x+9,y+45,"n-sub","no runs of its own");
       svg.appendChild(g);
-      /* edges in, drawn behind the boxes by inserting first */
+      /* Edges in, drawn behind the boxes by inserting first. A solid edge
+         means that source has actually produced a certificate for E5 to
+         measure; a development-seed validation has not, so it stays faint. */
       src.forEach(function(s){
         var x1=cx[s.id], y1=PADY+BH, x2=W/2, y2=y;
         var my=(y1+y2)/2;
+        var feeding=(s.status==="run")&&!s.dev_only;
         var p=S("path",{class:"ed feeds",
           d:"M"+x1+","+y1+"C"+x1+","+my+" "+x2+","+my+" "+x2+","+y2,
-          "stroke-opacity":s.has_results?1:.35});
+          "stroke-opacity":feeding?1:.35});
         svg.insertBefore(p,svg.firstChild);
       });
     });

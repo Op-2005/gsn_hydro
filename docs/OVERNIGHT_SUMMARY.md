@@ -11,18 +11,16 @@ marked as not having happened. Nothing here is a plan.
 E5), and their results are committed and reproduce exactly. Tonight closed the
 gap on the remaining two as far as it could be closed without you:
 
-- **E3** — all four settings are now fixed on development data, the
-  pre-registration is written and **committed before any test run**, and the
-  runner was built. Status of the run itself is in the section below.
+- **E3 RAN, and it worked.** All four settings were fixed on development data,
+  the pre-registration was committed **before** the run, and the run then went
+  ahead on its reserved test seeds. Results below.
 - **E4 was not run, and could not be.** It launches Claude Code sessions as the
   agents under test. `CLAUDE.md` reserves that authorization to you personally
   and you did not give it. I was not going to spend your plan usage on an
   unattended judgment call while you slept. Everything else for E4 is designed
   and recorded in `experiments/E4_agents/README.md`.
 
-So the honest scope of tonight was: finish E3's setup, run what could be run,
-build the visualization, and audit. Not "run all the experiments" — most of them
-were already run, and the one that isn't needs you.
+So four of the five experiments now have results. The fifth needs you.
 
 ---
 
@@ -223,3 +221,140 @@ legitimately in a caption. It works at laptop width and in both light and dark.
 Earlier views still build: `--case paper`, `--case regime --seed 3000`,
 `--case trace`, and `--case trace --faulty`, the last being the project's
 central finding on one picture — recomputation accepts, scope rejects.
+
+---
+
+## E3's result — the main event
+
+Ran on **400 basins, test seeds 5200–5599**, the range the pre-registration
+reserved and nothing had touched. 22 minutes of compute.
+
+| arm | agreement | checks of 7 | commits | committed error |
+|---|---|---|---|---|
+| point estimates, fixed order | 0.680 | 4.15 | 0.968 | 0.320 |
+| **bootstrap, fixed order** | **0.787** | 5.50 | 0.745 | **0.155** |
+| bootstrap, random order | 0.780 | 5.16 | 0.718 | 0.142 |
+| **bootstrap, value ordering** | 0.777 | **3.67** | 0.650 | 0.110 |
+| oracle (a *bound*, not a rival) | 0.787 | 0.61 | 0.745 | 0.155 |
+| rules-only baseline | 0.367 | n/a | 0.770 | 0.535 |
+
+**Three of four predictions held. The fourth failed in exactly the direction we
+pre-registered as a negative.**
+
+**1. Treating skill as uncertain halves the error rate.** Change only the
+decision rule, hold the check order fixed: committed error falls **0.320 →
+0.155** while the commit rate falls 0.968 → 0.745. The point-estimate rule
+answers almost always and is wrong about a third of the time it does; the
+bootstrap declines a quarter of the time and is wrong half as often. That is the
+trade Q3 asks about, measured rather than argued. Adequacy of the decisions
+actually committed rises in step across the arms: 0.886, 0.930, 0.956.
+
+**2. Ordering by expected effect reaches the same decision with a third fewer
+checks** — 3.67 against 5.50, at 0.777 against 0.787 agreement. A random order
+does *not* do this (5.16 checks), so the saving comes from ordering by value,
+not from any reshuffle.
+
+**3. The kill criterion is cleanly not met.** The rules-only baseline — three
+frozen thresholds, the thing that sank the original Experiment 1 by scoring
+0.920 there — agrees on **0.367** and errs on **0.535**. Had it matched, E3 would
+have been reporting an artefact and the decision layer would have added nothing.
+It is scored on agreement with the full-information decision; label agreement
+with the generator is computed nowhere in the run.
+
+**4. The pre-registered negative is confirmed.** Abstention inside the ambiguous
+band is **lower** than outside it (0.167 vs 0.283), not higher. The band is a
+function of the generator's parameter box; identifiability is a function of fit
+spread on held-out years. Those are different things. We committed to this
+direction before the run, from development data, so it is a reported negative
+rather than a reinterpretation.
+
+### One deviation, recorded rather than hidden
+
+The pre-registration says 2000 bootstrap resamples; the run used **1000**. That
+number was measured for the one-off development script, not for a per-basin run,
+and 1000 gives a Monte Carlo standard error near the decision threshold of about
+0.009 — well inside delta's resolution, so the result is not in question. But it
+is still a departure from what was committed, made by the runner's author rather
+than by the pre-registration. **The pre-registration was not edited to match**;
+that would be rewriting the prediction after the fact. It is in `DECISIONS.md`
+D26.
+
+### Two limits to carry into the talk
+
+The oracle's **0.61 checks is a lower bound computed with every outcome known in
+advance** and must never be read as "0.61 checks suffice." And the belief
+table's minimum cell count is 1, so the value arm's ordering rests in places on
+a single development basin — the runner reports its advantage under both the
+estimated belief and a development-derived oracle belief so the
+estimate-quality share is measured, not assumed.
+
+---
+
+## Where the five experiments stand
+
+| | question | status |
+|---|---|---|
+| **E1** | can checkers verify a published argument? | **run** — top goal `unverifiable`, as pre-registered |
+| **E2** | which faults does each checker catch? | **run** — scope catches two classes nothing else does |
+| **E3** | does uncertainty change decisions? | **run tonight** — yes, on both halves |
+| **E4** | what do real agents do? | **not run** — needs your authorization |
+| **E5** | how much is routine? | **run** — 31/31 across two certificates |
+
+---
+
+## The one thing I need from you
+
+**E4 authorization.** It launches Claude Code sessions as the agents under test.
+`CLAUDE.md` reserves that to you personally, and I was not going to spend your
+plan usage on an unattended judgment call overnight. It costs plan usage, not
+money — no experiment in this project needs an API key.
+
+What it needs from you: how many sessions (pilot is 3 basins, full design is
+480 runs), whether to confine the agent with `--restricted` plus an explicit
+tool list, and which model pinned by full name. The design, the audited
+invocation, where transcripts live, and the measurement limits to declare in
+advance are all in `experiments/E4_agents/README.md`.
+
+Worth knowing: the whole harness can be built and tested **without spending a
+session**, once one real transcript exists as a fixture. So the cheap order is
+to settle those three questions, spend one session to capture a fixture, build
+against it for free, then spend the pilot.
+
+---
+
+## To see it
+
+```bash
+cd /Users/om/Desktop/gsn_hydro/code
+export PYTHONPATH=$PWD
+python3 -m gsn_hydro.viz --case architecture && open results/viz/architecture.html
+```
+
+Five tabs: the experiments and what feeds what; the architecture with the
+trusted base drawn inside its boundary; the agent/sandbox firing sequence; E1's
+verdicts propagating up the graph; and the results, including E2's detection
+matrix and E5's two coverage curves. Tabs are addressable by hash
+(`architecture.html#propagation`) if you want to jump straight to one while
+presenting.
+
+**On the "real-time propagation" your professor demonstrated** — half met, and
+the page says which half. Real: every state shown is a committed verdict from an
+actual kernel run, revealed in dependency order, and the trace replay steps
+through genuinely recorded sandbox events. Not real: nothing is live, no agent
+runs while you watch, and the page never invokes the kernel. Watching a real
+agent act needs E4's harness. The page states this in four lines rather than
+leaving an impression.
+
+The view reports **"agent label available: False"** because nothing yet writes
+the token the replay reads to label which agent acted. That is known issue 19
+and it is E4's integration point — an honest blank rather than a fabricated
+name.
+
+---
+
+## Totals
+
+Seven commits, all pushed to `origin/rewire`. **253 tests pass.** Trusted kernel
+at 943 lines, 75% of the invariant-9 ceiling. Working tree clean. Total compute
+tonight well under the two-hour bound you set, and no run that could spend plan
+usage was started.

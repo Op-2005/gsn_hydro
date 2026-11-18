@@ -103,14 +103,28 @@ def test_an_experiment_with_no_summary_reports_no_results(tmp_path):
 
 
 def test_the_unrun_experiments_are_marked_unrun_and_say_why(payload):
+    """An unrun experiment says so, and says what blocks it.
+
+    E4 is unrun and stays unrun until someone authorises plan usage, so it is
+    asserted directly. E3's status is DERIVED from the disk, so this test takes
+    it as it finds it: before its test-seed run it must be settings-frozen with
+    a reason, and after that run it must be `run` with a headline. Pinning the
+    pre-run value here is what broke this test the first time E3 succeeded.
+    """
     by = {e["id"]: e for e in payload["experiments"]}
-    assert by["E3"]["status"] == "settings-frozen"
+
     assert by["E4"]["status"] == "not-written"
-    for eid in ("E3", "E4"):
-        assert by[eid]["status"] != "run", eid
-        assert by[eid]["blocked_on"], f"{eid} must say what blocks it"
     assert by["E4"]["has_results"] is False
     assert by["E4"]["headline"] == []
+    assert by["E4"]["blocked_on"], "E4 must say what blocks it"
+
+    e3 = by["E3"]
+    if e3["status"] == "run":
+        assert e3["headline"], "a run E3 must carry a headline"
+        assert e3["dev_only"] is False
+    else:
+        assert e3["status"] == "settings-frozen", e3["status"]
+        assert e3["blocked_on"], "an unrun E3 must say what blocks it"
 
 
 def test_a_development_seed_validation_is_never_shown_as_the_result(payload):

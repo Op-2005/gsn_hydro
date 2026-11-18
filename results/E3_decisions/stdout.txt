@@ -1,0 +1,75 @@
+E3 - sequential decisions under uncertainty
+==============================================================================
+test seeds 5200-5599  |  400 basins  |  L=19  delta=0.07  gamma=0.1  B=1000
+checks (the regime case's demands, 7): D_adequacy, D_fit_flashy, D_fit_hybrid, D_fit_seasonal, D_flashiness, D_seasonality, D_water_balance
+belief: dev 3000-3299, 3568 cells, min cell 1, smoothed below 8
+
+THE FULL-INFORMATION DECISION (the single reference for every arm)
+------------------------------------------------------------------------------
+  hybrid                190  (0.475)
+  not identifiable      138  (0.345)
+  flashy                 42  (0.105)
+  seasonal               30  (0.075)
+  eligible-set size: 0->19, 1->175, 2->206
+
+PRIMARY: agreement with the full-information decision, and mean checks
+------------------------------------------------------------------------------
+arm                  agree   checks  relevant   commit  cmt-err
+A1_point_fixed       0.680     4.15      4.00    0.968    0.320
+A2_boot_fixed        0.787     5.50      4.98    0.745    0.155
+A3_boot_random       0.780     5.16      4.34    0.718    0.142
+A4_boot_value        0.777     3.67      2.67    0.650    0.110
+A5_oracle            0.787     0.61      0.58    0.745    0.155
+A6_rules             0.367      n/a       n/a    0.770    0.535
+  A5 is a BOUND, not a competitor: it knows every outcome in advance.
+  A6's mean checks is undefined -- it does not run the demands.
+
+THE TWO AXES, ISOLATED
+------------------------------------------------------------------------------
+  decision axis (A1 point -> A2 bootstrap, order held fixed):
+    agreement        0.680 -> 0.787  (+0.107)
+    committed error  0.320 -> 0.155  (-0.165)
+    commit rate      0.968 -> 0.745
+  ordering axis (decision rule held at the bootstrap):
+    A2_boot_fixed      checks 5.50  agreement 0.787
+    A3_boot_random     checks 5.16  agreement 0.780
+    A4_boot_value      checks 3.67  agreement 0.777
+    A5_oracle          checks 0.61  agreement 0.787
+
+SECONDARY: abstention inside versus outside the ambiguous band
+------------------------------------------------------------------------------
+  arm                   in band    outside   difference
+  A1_point_fixed          0.000      0.043       -0.043
+  A2_boot_fixed           0.167      0.283       -0.116
+  A6_rules                0.229      0.230       -0.001
+  n in band 96, outside 304
+  E3 predicts a substantially HIGHER abstention rate in the band.
+  D18 recorded this prediction as already under strain on dev data:
+  the eligibility rule's `neither` outcome was nearly uncorrelated
+  with the band. A null here is a negative result to report.
+
+SECONDARY: adequacy of committed decisions
+------------------------------------------------------------------------------
+  A1_point_fixed     committed  387  mean P(adequate) 0.886  share with P>=1-gamma 0.814
+  A2_boot_fixed      committed  298  mean P(adequate) 0.930  share with P>=1-gamma 0.886
+  A4_boot_value      committed  260  mean P(adequate) 0.956  share with P>=1-gamma 0.915
+
+THE VALUE ARM'S BELIEF-QUALITY BOUND (D20 note 3)
+------------------------------------------------------------------------------
+  A4 under the dev-estimated belief:  checks 3.67, agreement 0.777
+  A4 under a test-derived oracle belief: checks 3.11, agreement 0.843
+  negative check_value evaluations: 0
+  (negative values cannot occur in exact arithmetic, so a nonzero
+   count measures how inconsistent the belief ESTIMATE is.)
+
+A6 VERSUS THE KERNEL'S GATES (a measurement, not a score)
+------------------------------------------------------------------------------
+  rows: rules-only decision; columns: full-information decision
+                              flashy        hybrid  not identifi      seasonal
+  flashy                          27             8             5             0
+  hybrid                           3            38            12             0
+  not identifiable                12            26            53             1
+  seasonal                         0           118            68            29
+  Label agreement with the GENERATOR's label is not computed
+  anywhere in this run: it is forbidden by D13.
+

@@ -125,13 +125,16 @@ the generator, which is computed nowhere in the run.
 
 E5: the trusted kernel **decides every justification in both certificates**,
 31 of 31. Where coverage completes is the finding: the paper argument reaches
-100% at five of the eight schemas, the regime case not until the eighth. A
-schema idle in one argument is load-bearing in the other, so the saturation
-point belongs to the argument's shape and the schema ordering rather than to the
-method. Measured on one certificate this looked like three idle schemas, which
-would have been an argument for a smaller kernel; two certificates show it is
-not. `equivalence` and `agreement` are used by neither case and still lack an
-argument that makes them earn their place.
+100% five schemas into the committed order, the regime case not until the
+eighth. A schema idle in one argument is load-bearing in the other, so the
+saturation point belongs to the argument's shape and the schema ordering rather
+than to the method. Measured on one certificate this looked like three idle
+schemas, which would have been an argument for a smaller kernel; two
+certificates show it is not. Those are positions in the order rather than
+schemas used (D29): the paper argument's justifications name three schemas and
+the regime case's name five, six across both, and `equivalence` and `agreement`
+are used by neither case and still lack an argument that makes them earn their
+place.
 
 What no checker decides, in this case, is not any justification. It is the
 wording of the top goal, the context bindings and the assumptions. Those are the

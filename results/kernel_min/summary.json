@@ -1,0 +1,5471 @@
+{
+ "what": "minimal trusted kernel for the paper and regime certificates",
+ "inputs": {
+  "paper": "gsn_hydro/cases/topology_paper.py, committed evidence, built as E5 builds it",
+  "regime": "gsn_hydro/cases/regime.py on development seed 3000",
+  "verdicts": "kernel implementation A (registry default)",
+  "test_seeds_used": []
+ },
+ "definitions": {
+  "goal": "OR over strategies; choice_k None = one strategy (AND of all supports); choice_k k = at least k supports",
+  "leaf_passes": "checker in T and actual verdict SUPPORTED",
+  "f_G": "1 iff the top goal holds",
+  "core": "checkers s with f_G(all eight minus s) = 0",
+  "lambda": "cost of a private checker for a leaf no registry checker decides; see cases.*.lambda_leaves for how many exist"
+ },
+ "cost_model": {
+  "method": "E5's line count (splitlines) over schemas.py, metrics.py, agreement.py, registry.py, split into code units; c(T) = shared units + the units reachable by calls from T's checkers",
+  "shared_units": {
+   "schemas.py header": 42,
+   "schemas.py SCHEMAS table": 10,
+   "metrics.py": 177,
+   "registry.py": 84
+  },
+  "shared_total": 313,
+  "unit_lines": {
+   "_accept": 4,
+   "_reject": 4,
+   "_unver": 4,
+   "_evidence": 5,
+   "_context": 4,
+   "_tolerance": 11,
+   "_span_days": 13,
+   "_restrict": 26,
+   "check_type": 51,
+   "_covers": 23,
+   "check_scope": 92,
+   "_recompute": 59,
+   "check_recompute_metric": 32,
+   "check_threshold": 31,
+   "_paired": 34,
+   "check_paired_test": 51,
+   "check_equivalence": 32,
+   "check_agreement": 31,
+   "check_side_effects": 26,
+   "agreement.py": 97
+  },
+  "checker_reaches": {
+   "type": [
+    "_accept",
+    "_evidence",
+    "_reject",
+    "_unver",
+    "check_type"
+   ],
+   "scope": [
+    "_accept",
+    "_context",
+    "_covers",
+    "_evidence",
+    "_reject",
+    "_span_days",
+    "_unver",
+    "check_scope"
+   ],
+   "recompute_metric": [
+    "_accept",
+    "_context",
+    "_evidence",
+    "_recompute",
+    "_reject",
+    "_restrict",
+    "_tolerance",
+    "_unver",
+    "check_recompute_metric"
+   ],
+   "threshold": [
+    "_accept",
+    "_context",
+    "_evidence",
+    "_recompute",
+    "_reject",
+    "_restrict",
+    "_unver",
+    "check_threshold"
+   ],
+   "paired_test": [
+    "_accept",
+    "_context",
+    "_evidence",
+    "_paired",
+    "_reject",
+    "_unver",
+    "check_paired_test"
+   ],
+   "equivalence": [
+    "_accept",
+    "_context",
+    "_evidence",
+    "_paired",
+    "_reject",
+    "_unver",
+    "check_equivalence"
+   ],
+   "agreement": [
+    "_accept",
+    "_context",
+    "_evidence",
+    "_reject",
+    "_unver",
+    "agreement.py",
+    "check_agreement"
+   ],
+   "side_effects": [
+    "_accept",
+    "_context",
+    "_evidence",
+    "_reject",
+    "_unver",
+    "check_side_effects"
+   ]
+  },
+  "cost_of_each_checker_alone": {
+   "type": 381,
+   "scope": 462,
+   "recompute_metric": 462,
+   "threshold": 450,
+   "paired_test": 419,
+   "equivalence": 400,
+   "agreement": 462,
+   "side_effects": 360
+  },
+  "cost_all_eight": 943
+ },
+ "cases": {
+  "paper": {
+   "top_goal": "G0",
+   "n_justifications": 8,
+   "checkers_used": [
+    "scope",
+    "recompute_metric",
+    "paired_test"
+   ],
+   "checkers_unused": [
+    "type",
+    "threshold",
+    "equivalence",
+    "agreement",
+    "side_effects"
+   ],
+   "lambda_leaves": {
+    "judgment_leaves": [],
+    "undeveloped_goals": []
+   },
+   "leaf_verdicts": {
+    "J_ga_scope": "supported",
+    "J_ga_selfQ": "supported",
+    "J_ga_upQ": "supported",
+    "J_gb_scope": "unverifiable",
+    "J_gc_paired_all183": "unverifiable",
+    "J_gc_scope": "unverifiable",
+    "J_gd_lowflow": "unverifiable",
+    "J_seeds": "supported"
+   },
+   "top_children_hold_with_all_eight": {
+    "Ga": true,
+    "Gb": false,
+    "Gc": false,
+    "Gd": false,
+    "G_seeds": true
+   },
+   "goals_with_more_than_one_strategy": {},
+   "has_real_choice": false,
+   "f_G_all_eight": 0,
+   "f_G_checkers_used": 0,
+   "n_subsets": 256,
+   "n_sufficient": 0,
+   "min_cost": null,
+   "minimum_cost_sets": [],
+   "n_minimal_sufficient_sets": 0,
+   "minimal_sufficient_sets": [],
+   "core": [
+    "type",
+    "scope",
+    "recompute_metric",
+    "threshold",
+    "paired_test",
+    "equivalence",
+    "agreement",
+    "side_effects"
+   ],
+   "core_is_vacuous": true,
+   "cost_checkers_used": 675,
+   "workflow_cross_check": {
+    "subsets_where_Workflow_disagrees": []
+   },
+   "restricted_kernel_check": {
+    "subsets_probed": 10,
+    "mismatches": []
+   },
+   "enumeration": [
+    {
+     "T": [],
+     "f_G": 0,
+     "cost": 0
+    },
+    {
+     "T": [
+      "type"
+     ],
+     "f_G": 0,
+     "cost": 381
+    },
+    {
+     "T": [
+      "scope"
+     ],
+     "f_G": 0,
+     "cost": 462
+    },
+    {
+     "T": [
+      "recompute_metric"
+     ],
+     "f_G": 0,
+     "cost": 462
+    },
+    {
+     "T": [
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 450
+    },
+    {
+     "T": [
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 419
+    },
+    {
+     "T": [
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 400
+    },
+    {
+     "T": [
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 462
+    },
+    {
+     "T": [
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 360
+    },
+    {
+     "T": [
+      "type",
+      "scope"
+     ],
+     "f_G": 0,
+     "cost": 513
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric"
+     ],
+     "f_G": 0,
+     "cost": 513
+    },
+    {
+     "T": [
+      "type",
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 501
+    },
+    {
+     "T": [
+      "type",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 470
+    },
+    {
+     "T": [
+      "type",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 451
+    },
+    {
+     "T": [
+      "type",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 513
+    },
+    {
+     "T": [
+      "type",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 411
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric"
+     ],
+     "f_G": 0,
+     "cost": 590
+    },
+    {
+     "T": [
+      "scope",
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 578
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 547
+    },
+    {
+     "T": [
+      "scope",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 528
+    },
+    {
+     "T": [
+      "scope",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 590
+    },
+    {
+     "T": [
+      "scope",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 488
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 493
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 547
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 528
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 590
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 488
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 535
+    },
+    {
+     "T": [
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 516
+    },
+    {
+     "T": [
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 578
+    },
+    {
+     "T": [
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 476
+    },
+    {
+     "T": [
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 451
+    },
+    {
+     "T": [
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 547
+    },
+    {
+     "T": [
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 445
+    },
+    {
+     "T": [
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 528
+    },
+    {
+     "T": [
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 426
+    },
+    {
+     "T": [
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 488
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric"
+     ],
+     "f_G": 0,
+     "cost": 641
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 629
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 598
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 579
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 641
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 539
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 544
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 598
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 579
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 641
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 539
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 586
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 567
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 629
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 527
+    },
+    {
+     "T": [
+      "type",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 502
+    },
+    {
+     "T": [
+      "type",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 598
+    },
+    {
+     "T": [
+      "type",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 496
+    },
+    {
+     "T": [
+      "type",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 579
+    },
+    {
+     "T": [
+      "type",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 477
+    },
+    {
+     "T": [
+      "type",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 539
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 621
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 675
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 656
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 718
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 616
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 663
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 644
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 706
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 604
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 579
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 675
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 573
+    },
+    {
+     "T": [
+      "scope",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 656
+    },
+    {
+     "T": [
+      "scope",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 554
+    },
+    {
+     "T": [
+      "scope",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 616
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 578
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 559
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 621
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 519
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 579
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 675
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 573
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 656
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 554
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 616
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 567
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 663
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 561
+    },
+    {
+     "T": [
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 644
+    },
+    {
+     "T": [
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 542
+    },
+    {
+     "T": [
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 604
+    },
+    {
+     "T": [
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 579
+    },
+    {
+     "T": [
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 477
+    },
+    {
+     "T": [
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 573
+    },
+    {
+     "T": [
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 554
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 672
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 726
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 707
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 769
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 667
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 714
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 695
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 757
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 655
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 630
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 726
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 624
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 707
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 605
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 667
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 629
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 610
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 672
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 570
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 630
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 726
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 624
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 707
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 605
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 667
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 618
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 714
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 612
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 695
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 593
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 655
+    },
+    {
+     "T": [
+      "type",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 630
+    },
+    {
+     "T": [
+      "type",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 528
+    },
+    {
+     "T": [
+      "type",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 624
+    },
+    {
+     "T": [
+      "type",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 605
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 706
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 687
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 749
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 647
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 707
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 803
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 701
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 784
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 682
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 744
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 695
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 791
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 689
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 772
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 670
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 732
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 707
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 605
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 701
+    },
+    {
+     "T": [
+      "scope",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 682
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 610
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 706
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 604
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 687
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 585
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 647
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 707
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 605
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 701
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 682
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 695
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 593
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 689
+    },
+    {
+     "T": [
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 670
+    },
+    {
+     "T": [
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 605
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 757
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 738
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 800
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 698
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 758
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 854
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 752
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 835
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 733
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 795
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 746
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 842
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 740
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 823
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 721
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 783
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 758
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 656
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 752
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 733
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 661
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 757
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 655
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 738
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 636
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 698
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 758
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 656
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 752
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 733
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 746
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 644
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 740
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 721
+    },
+    {
+     "T": [
+      "type",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 656
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 738
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 834
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 732
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 815
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 713
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 775
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 835
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 733
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 829
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 810
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 823
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 721
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 817
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 798
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 733
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 738
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 636
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 732
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 713
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 733
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 721
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 789
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 885
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 783
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 866
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 764
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 826
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 886
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 784
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 880
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 861
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 874
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 772
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 868
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 849
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 784
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 789
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 687
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 783
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 764
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 784
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 772
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 866
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 764
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 860
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 841
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 861
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 849
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 764
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 917
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 815
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 911
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 892
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 912
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 900
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 815
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 892
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 943
+    }
+   ]
+  },
+  "regime": {
+   "top_goal": "G_adequate",
+   "n_justifications": 23,
+   "checkers_used": [
+    "type",
+    "scope",
+    "recompute_metric",
+    "threshold",
+    "side_effects"
+   ],
+   "checkers_unused": [
+    "paired_test",
+    "equivalence",
+    "agreement"
+   ],
+   "lambda_leaves": {
+    "judgment_leaves": [],
+    "undeveloped_goals": []
+   },
+   "leaf_verdicts": {
+    "J_adequacy_recompute": "supported",
+    "J_adequacy_scope": "supported",
+    "J_adequacy_threshold": "supported",
+    "J_flash_scope": "supported",
+    "J_flash_type": "supported",
+    "J_flashy_recompute": "supported",
+    "J_flashy_threshold": "refuted",
+    "J_flashy_worth": "refuted",
+    "J_hybrid_beats_flashy": "supported",
+    "J_hybrid_beats_seasonal": "supported",
+    "J_hybrid_recompute": "supported",
+    "J_hybrid_threshold": "supported",
+    "J_neither": "refuted",
+    "J_seas_scope": "supported",
+    "J_seas_type": "supported",
+    "J_seasonal_recompute": "supported",
+    "J_seasonal_threshold": "supported",
+    "J_seasonal_worth": "supported",
+    "J_signature_scope": "supported",
+    "J_signature_tol": "supported",
+    "J_wb_scope": "supported",
+    "J_wb_type": "supported",
+    "J_wb_writes": "supported"
+   },
+   "top_children_hold_with_all_eight": {
+    "G_holdout_skill": true,
+    "G_holdout_signatures": true,
+    "G_structure": true,
+    "G_measurements": false
+   },
+   "goals_with_more_than_one_strategy": {
+    "G_structure": {
+     "choice_k": 1,
+     "n_strategies": 4,
+     "strategies": [
+      "G_seasonal_strategy",
+      "G_flashy_strategy",
+      "G_hybrid_strategy",
+      "G_neither_identifiable"
+     ]
+    }
+   },
+   "has_real_choice": true,
+   "f_G_all_eight": 0,
+   "f_G_checkers_used": 0,
+   "n_subsets": 256,
+   "n_sufficient": 0,
+   "min_cost": null,
+   "minimum_cost_sets": [],
+   "n_minimal_sufficient_sets": 0,
+   "minimal_sufficient_sets": [],
+   "core": [
+    "type",
+    "scope",
+    "recompute_metric",
+    "threshold",
+    "paired_test",
+    "equivalence",
+    "agreement",
+    "side_effects"
+   ],
+   "core_is_vacuous": true,
+   "cost_checkers_used": 698,
+   "workflow_cross_check": {
+    "subsets_where_Workflow_disagrees": []
+   },
+   "restricted_kernel_check": {
+    "subsets_probed": 10,
+    "mismatches": []
+   },
+   "enumeration": [
+    {
+     "T": [],
+     "f_G": 0,
+     "cost": 0
+    },
+    {
+     "T": [
+      "type"
+     ],
+     "f_G": 0,
+     "cost": 381
+    },
+    {
+     "T": [
+      "scope"
+     ],
+     "f_G": 0,
+     "cost": 462
+    },
+    {
+     "T": [
+      "recompute_metric"
+     ],
+     "f_G": 0,
+     "cost": 462
+    },
+    {
+     "T": [
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 450
+    },
+    {
+     "T": [
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 419
+    },
+    {
+     "T": [
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 400
+    },
+    {
+     "T": [
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 462
+    },
+    {
+     "T": [
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 360
+    },
+    {
+     "T": [
+      "type",
+      "scope"
+     ],
+     "f_G": 0,
+     "cost": 513
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric"
+     ],
+     "f_G": 0,
+     "cost": 513
+    },
+    {
+     "T": [
+      "type",
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 501
+    },
+    {
+     "T": [
+      "type",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 470
+    },
+    {
+     "T": [
+      "type",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 451
+    },
+    {
+     "T": [
+      "type",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 513
+    },
+    {
+     "T": [
+      "type",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 411
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric"
+     ],
+     "f_G": 0,
+     "cost": 590
+    },
+    {
+     "T": [
+      "scope",
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 578
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 547
+    },
+    {
+     "T": [
+      "scope",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 528
+    },
+    {
+     "T": [
+      "scope",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 590
+    },
+    {
+     "T": [
+      "scope",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 488
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 493
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 547
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 528
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 590
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 488
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 535
+    },
+    {
+     "T": [
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 516
+    },
+    {
+     "T": [
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 578
+    },
+    {
+     "T": [
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 476
+    },
+    {
+     "T": [
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 451
+    },
+    {
+     "T": [
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 547
+    },
+    {
+     "T": [
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 445
+    },
+    {
+     "T": [
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 528
+    },
+    {
+     "T": [
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 426
+    },
+    {
+     "T": [
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 488
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric"
+     ],
+     "f_G": 0,
+     "cost": 641
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 629
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 598
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 579
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 641
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 539
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 544
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 598
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 579
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 641
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 539
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 586
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 567
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 629
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 527
+    },
+    {
+     "T": [
+      "type",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 502
+    },
+    {
+     "T": [
+      "type",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 598
+    },
+    {
+     "T": [
+      "type",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 496
+    },
+    {
+     "T": [
+      "type",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 579
+    },
+    {
+     "T": [
+      "type",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 477
+    },
+    {
+     "T": [
+      "type",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 539
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 621
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 675
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 656
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 718
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 616
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 663
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 644
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 706
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 604
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 579
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 675
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 573
+    },
+    {
+     "T": [
+      "scope",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 656
+    },
+    {
+     "T": [
+      "scope",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 554
+    },
+    {
+     "T": [
+      "scope",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 616
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 578
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 559
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 621
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 519
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 579
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 675
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 573
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 656
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 554
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 616
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 567
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 663
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 561
+    },
+    {
+     "T": [
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 644
+    },
+    {
+     "T": [
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 542
+    },
+    {
+     "T": [
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 604
+    },
+    {
+     "T": [
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 579
+    },
+    {
+     "T": [
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 477
+    },
+    {
+     "T": [
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 573
+    },
+    {
+     "T": [
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 554
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold"
+     ],
+     "f_G": 0,
+     "cost": 672
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 726
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 707
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 769
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 667
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 714
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 695
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 757
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 655
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 630
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 726
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 624
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 707
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 605
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 667
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 629
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 610
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 672
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 570
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 630
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 726
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 624
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 707
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 605
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 667
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 618
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 714
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 612
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 695
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 593
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 655
+    },
+    {
+     "T": [
+      "type",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 630
+    },
+    {
+     "T": [
+      "type",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 528
+    },
+    {
+     "T": [
+      "type",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 624
+    },
+    {
+     "T": [
+      "type",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 605
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 706
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 687
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 749
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 647
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 707
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 803
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 701
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 784
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 682
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 744
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 695
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 791
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 689
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 772
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 670
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 732
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 707
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 605
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 701
+    },
+    {
+     "T": [
+      "scope",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 682
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 610
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 706
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 604
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 687
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 585
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 647
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 707
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 605
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 701
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 682
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 695
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 593
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 689
+    },
+    {
+     "T": [
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 670
+    },
+    {
+     "T": [
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 605
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test"
+     ],
+     "f_G": 0,
+     "cost": 757
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 738
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 800
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 698
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 758
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 854
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 752
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 835
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 733
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 795
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 746
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 842
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 740
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 823
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 721
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 783
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 758
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 656
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 752
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 733
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 661
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 757
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 655
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 738
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 636
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 698
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 758
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 656
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 752
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 733
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 746
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 644
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 740
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 721
+    },
+    {
+     "T": [
+      "type",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 656
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 738
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 834
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 732
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 815
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 713
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 775
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 835
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 733
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 829
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 810
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 823
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 721
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 817
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 798
+    },
+    {
+     "T": [
+      "scope",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 733
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 738
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 636
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 732
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 713
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 733
+    },
+    {
+     "T": [
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 721
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence"
+     ],
+     "f_G": 0,
+     "cost": 789
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 885
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 783
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 866
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 764
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 826
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 886
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 784
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 880
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 861
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 874
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 772
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 868
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 849
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 784
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 789
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 687
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 783
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 764
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 784
+    },
+    {
+     "T": [
+      "type",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 772
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 866
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 764
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 860
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 841
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 861
+    },
+    {
+     "T": [
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 849
+    },
+    {
+     "T": [
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 764
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement"
+     ],
+     "f_G": 0,
+     "cost": 917
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 815
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 911
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 892
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 912
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 900
+    },
+    {
+     "T": [
+      "type",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 815
+    },
+    {
+     "T": [
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 892
+    },
+    {
+     "T": [
+      "type",
+      "scope",
+      "recompute_metric",
+      "threshold",
+      "paired_test",
+      "equivalence",
+      "agreement",
+      "side_effects"
+     ],
+     "f_G": 0,
+     "cost": 943
+    }
+   ]
+  }
+ },
+ "regime_gates": {
+  "G_seasonal_assumption_holds": "RB_index <= rb_seasonal_max = 0.2",
+  "G_flashy_assumption_holds": "RB_index >= rb_flashy_min = 0.4",
+  "both_can_hold": false,
+  "both_are_AND_children_of": "G_measurements (choice_k None), itself an AND child of the top goal"
+ },
+ "cross_check_E5": {
+  "source": "results/E5_routine/summary.json",
+  "rows": [
+   {
+    "claim": "equivalence unused in both certificates",
+    "E5": "adds 0 decided: True",
+    "here": "named by a leaf: paper False, regime False",
+    "agrees": true
+   },
+   {
+    "claim": "agreement unused in both certificates",
+    "E5": "adds 0 decided: True",
+    "here": "named by a leaf: paper False, regime False",
+    "agrees": true
+   },
+   {
+    "claim": "side_effects only in the regime certificate",
+    "E5": "paper saturates before side_effects; regime only at side_effects",
+    "here": "paper False, regime True",
+    "agrees": true
+   },
+   {
+    "claim": "paper decided by five checkers",
+    "E5": "saturation_n_schemas.paper = 5",
+    "here": "3 distinct checkers named by paper leaves: ['scope', 'recompute_metric', 'paired_test']",
+    "agrees": false
+   },
+   {
+    "claim": "paper justification count",
+    "E5": 8,
+    "here": 8,
+    "agrees": true
+   },
+   {
+    "claim": "regime justification count",
+    "E5": 23,
+    "here": 23,
+    "agrees": true
+   },
+   {
+    "claim": "trusted lines of the full kernel",
+    "E5": 943,
+    "here": 943,
+    "agrees": true
+   }
+  ],
+  "disagreements": [
+   "paper decided by five checkers: E5 'saturation_n_schemas.paper = 5', here \"3 distinct checkers named by paper leaves: ['scope', 'recompute_metric', 'paired_test']\". E5's 5 is the length of the SCHEMA_ORDER prefix at which coverage saturates; that prefix also holds ['type', 'threshold'], which no paper leaf names."
+  ]
+ }
+}

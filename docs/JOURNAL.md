@@ -11,6 +11,97 @@ repeating an hour already spent.
 
 ---
 
+## 2026-11-29 — The minimal trusted kernel: a negative result, and a certificate that can never be supported
+
+**Commits:** none (uncommitted) · **Session type:** analysis + docs
+
+**Intent.** The user asked, by pasted spec, to "compute the minimal trusted
+kernel for the two GSN certificates", enumerating all 2^8 checker subsets,
+reporting every minimum-cost sufficient set, the core, and whether either
+certificate "has any goal with more than one strategy" — explicitly "a
+deterministic computation on certificate structure, not an experiment", with no
+training, no legacy re-runs, no test seeds, and nothing modified under
+`results/` or `data/`. Then: record the two findings in `DECISIONS.md` and
+correct the misreading they exposed in four documents. Then a brief `/close`.
+
+**Done.**
+- `experiments/kernel_min/run.py` and `results/kernel_min/summary.json`, plus a
+  four-heading README (D27 shape) and a `NOTES.md`, and a row in both the
+  `experiments/` and `results/` registries.
+- **The headline is negative and was reported as such:** `f_G(T) = 0` for all
+  256 subsets of *both* certificates, including all eight checkers, so neither
+  has a minimum-cost sufficient set and the core is vacuously all eight. The
+  paper case is E1's known unverifiable verdict on Gb/Gc/Gd. The regime case is
+  new: D16 re-parented both worth-fitting gates under `G_measurements`, a
+  conjunction, and they are mutually exclusive (flashiness ≤ 0.20 for seasonal,
+  ≥ 0.40 for flashy), so the top goal is refuted on every basin under every
+  subset. Confirmed on all 300 development basins, 3000–3299.
+- Only `G_structure` has more than one strategy, in either certificate
+  (`choice_k = 1` over four outcomes); the paper certificate is a pure
+  conjunction throughout, so the user's step-3 clause applied to it.
+- D29 records both findings. Four documents corrected for the second one.
+- Known issue 7 added to the state file so the refutation reads as expected
+  rather than as a new fault; issues renumbered 7–13.
+
+**Worked.**
+- Reading `core/workflow.py` before writing anything: `Workflow.accepted()` is
+  already exactly `f_G`, and `Kernel(enabled=T)` already restricts the checker
+  set, so the computation reused the project's own semantics instead of
+  reimplementing the AND/OR rule and risking a different answer. Both are
+  cross-checked against each other on all 256 subsets in the artifact.
+- Tracing *why* the top goal failed instead of reporting the zero. Printing the
+  top goal's children found `G_measurements`, which found the gate conjunction.
+  The bare f_G = 0 would have looked like a bug in the computation.
+- Verifying a claim before writing it into a decision record, twice. The user
+  asked for wording asserting all 300 development basins; only 12 had been
+  checked, so the 300-basin run came first (2.5 min, dev seeds only) and the
+  sentence went in after it held.
+
+**Didn't work.**
+- *A first draft of `run.py` invented a relaxed objective* (`f'_G`: "T
+  reproduces the full kernel's verdicts") and reported its minimum alongside
+  the real one, on the reasoning that an all-zero answer was uninformative.
+  That was answering a question the user did not ask. Rewritten to compute the
+  literal definitions and report the zero as the finding. The user's mid-turn
+  "make sure you deeply understand what was requested and carry it out exactly"
+  landed while this was being rewritten.
+- *`python3 -I` cannot import the project* — isolated mode ignores `PYTHONPATH`.
+  Harmless here (first-party code, not untrusted input), but it cost a cycle.
+- *An unverified claim reached a draft of D29* — "the cheapest set that
+  reproduces the full kernel's verdicts is smaller still" — a leftover from the
+  discarded relaxed objective, never computed. Cut before the user saw it.
+- *Two self-inflicted formatting errors in edited docs*, both caught by
+  re-reading the diff rather than by a check: a `6a.` list marker that broke the
+  known-issues numbering, and a 110-column line in the E5 README against that
+  file's ~79-column prose.
+
+**Decisions.**
+- D29, both parts. Part 1 defers the regime certificate's structure to the user:
+  each candidate fix changes what the certificate claims, so it is a modelling
+  decision, not a repair. `regime.py` is untouched by design.
+- Per-checker line attribution was computed here because E5 only ever counted
+  the four kernel files as one 943-line aggregate. The split reconciles with
+  that total, which the artifact asserts.
+- `kernel_min` gets no `PREREG.md`: it consumes no seeds, makes no prediction,
+  and answers no `RESEARCH_DIRECTION.md` question. It is registered as a
+  computation, not an experiment, in both registries.
+
+**Drift check.** The session served the request. Two places went past the letter
+of the instructions, both flagged at the time: the four-document correction also
+fixed the same misreading in sentences the user had not named (leaving it would
+have left the error in files being corrected for it), and the state file gained
+known issue 7 in addition to the `DECISIONS.md` entry. One deliberate
+non-action: `experiments/README.md`'s pipeline-stage matrix was left alone,
+since `kernel_min` exercises no pipeline stage. Nothing is committed. Left
+unverified: nothing — every number in D29 and the two registries traces to
+`results/kernel_min/summary.json` or to this session's runs.
+
+**Next.** The user's two open structural decisions, now both recorded and both
+blocking: what `scope` requires (D28, milestone 1) and whether to re-shape the
+regime certificate's gate conjunction (D29, known issue 7). Then E1's Gb/Gc/Gd
+one sub-goal at a time, regenerating E5 after. E4 remains blocked on
+authorization.
+
 ## 2026-11-18 — The demo session: experiment registries, three scope defects, and certificate views that can be read cold
 
 **Commits:** `0c2a251` `b811912` `2aa473d` `bcbdadb` `8dc551e` `2c330a4` `4db1940`, plus this close-out; `rewire` fast-forwarded into `main` and pushed · **Session type:** docs + viz + review

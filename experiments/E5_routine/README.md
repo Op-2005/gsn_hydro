@@ -18,7 +18,8 @@ Measured over two certificates, pooled:
 
 Pooling was a deliberate strengthening (D25). On the paper case alone the curve
 saturates early enough to invite the reading that the last three schemas are
-idle. The regime case needs all eight, so the pooled curve shows they are not.
+idle. The regime case needs the whole order, so the pooled curve shows they are
+not.
 
 `run.py` writes `summary.json` and `stdout.txt`. The per-case curves, the pooled
 curve, and the saturation point per case are all in there.
@@ -30,6 +31,17 @@ reaches full coverage partway through the order; the regime case needs the whole
 set, and the final schema in the order is what decides its last justification.
 Pooled, all 31 justifications are decided only with all eight schemas present.
 The exact counts are in `saturation_n_schemas` and `pooled`.
+
+**`saturation_n_schemas` counts positions in `SCHEMA_ORDER`, not checkers
+used** (D29). It says how far down the committed order the switch must travel
+before coverage completes, and the order interleaves schemas a certificate
+never names. The paper case saturates at five positions but its justifications
+name three schemas — `scope`, `recompute_metric`, `paired_test` — because `type`
+and `threshold` sit at positions 1 and 4 and no paper justification uses either.
+The regime case saturates at eight but names five, because `side_effects` is
+last in the order while `paired_test`, `equivalence` and `agreement` are named
+by no regime justification. Six distinct schemas are named across both
+certificates. Counts in `results/kernel_min/summary.json`.
 
 **`scope` is the largest single jump on the pooled curve**, and the largest on
 the paper case. It is not the largest everywhere: on the regime case `threshold`
@@ -52,8 +64,11 @@ to the result rather than in a footnote.
 that a small, auditable kernel can decide the routine part of an argument,
 leaving humans the part that needs judgment. E5 measures the size of the routine
 part on the arguments we have: it is all of it, for two real certificates, with
-eight schemas. The claim is therefore not "most of the work is routine" in the
-abstract — it is a measured fraction over a stated corpus of two.
+the eight schemas switched on. The claim is therefore not "most of the work is
+routine" in the abstract — it is a measured fraction over a stated corpus of
+two. Note that completing the curve took the whole order, not eight working
+schemas: six of the eight are named by a justification in one of the two
+certificates, and `equivalence` and `agreement` by neither (D29).
 
 **Schemas are not interchangeable and the order is informative.** The curve is a
 staircase with uneven steps, not a line. A schema that decides nothing on one
@@ -61,10 +76,12 @@ certificate is load-bearing on another, which is the argument against trimming
 the kernel to whatever the current example needs.
 
 **The honest limit is the corpus, and it is small.** Two certificates is enough
-to disprove "three schemas are idle" and nowhere near enough to claim the eight
-schemas are sufficient in general. Every new certificate from E3 or E4 extends
-this curve at no additional cost, which is why E5 is specified as derived from
-the others rather than as a run.
+to disprove "the last three schemas in the order are idle" — `side_effects` is
+load-bearing on the regime case — and nowhere near enough to claim the eight
+schemas are sufficient in general. It does not show all eight are used: three
+are named by no justification in the certificate that saturates last (D29).
+Every new certificate from E3 or E4 extends this curve at no additional cost,
+which is why E5 is specified as derived from the others rather than as a run.
 
 ## What it cannot show
 

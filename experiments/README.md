@@ -18,7 +18,8 @@ copied into prose.
 | `E2_faults/` | Q2 — which evaluation faults does each checker catch? | **run** | Two fault classes are caught by the `scope` schema and by nothing else, at no false positives. Recomputation is necessary and not sufficient. |
 | `E3_decisions/` | Q3 — does uncertainty-aware sequential checking decide with fewer checks and abstain? | **run** | Yes to fewer checks and lower committed error; the rules-only baseline does not reproduce either. One pre-registered negative held: abstention does not track the ambiguous band. |
 | `E4_agents/` | Q4 — what do real agents do, and how much lies outside every claim's slice? | **not run** | Blocked on the user's plan-usage authorization, not on engineering. The only experiment where a language model acts. |
-| `E5_routine/` | Q5 — what fraction of justifications does the kernel decide, and how does it grow? | **run** | All 31 justifications across two certificates are decided, and only with all eight schemas present. Saturation differs by certificate. |
+| `E5_routine/` | Q5 — what fraction of justifications does the kernel decide, and how does it grow? | **run** | All 31 justifications across two certificates are decided, and only with the whole schema order switched on. Saturation differs by certificate, and its count is a position in that order rather than a count of schemas used (D29). |
+| `kernel_min/` | none — a deterministic computation over certificate structure, not a question from `RESEARCH_DIRECTION.md` | **run** | Neither certificate has a minimal sufficient kernel, because neither has a sufficient one: the top goal fails under all 256 checker subsets. Surfaced D29. |
 | `legacy/` | the audited prototype's experiments, frozen so `results/legacy/` stays reproducible | frozen | do not re-run without asking |
 
 ## Which experiment exercises which stage

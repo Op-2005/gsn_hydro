@@ -1362,3 +1362,110 @@ must be regenerated after E1 settles and never while E1 is mid-edit. Re-running
 E5 against a half-wired E1 during this session briefly overwrote its committed
 summary with a 37-justification curve; the artifact was restored from the commit
 rather than kept.
+
+## D29 — the regime top goal is never supported, by construction, and E5's saturation counts are positions in an order, not checkers used
+
+**Date:** 2026-11-29
+
+Both findings come from `experiments/kernel_min/run.py`, a deterministic
+computation over certificate structure: for each of the 256 subsets `T` of the
+eight checkers, is the top goal supported when only leaves whose checker is in
+`T` may pass? Numbers are in `results/kernel_min/summary.json`. Nothing was
+trained, no legacy script ran, and no test seed was used — the regime
+certificate is built on development seed 3000, the basin E5 uses.
+
+### 1. The regime certificate's top goal cannot be supported, on any basin
+
+`f_G(T) = 0` for all 256 subsets of the regime certificate, including `T` = all
+eight checkers. The same holds for the paper certificate, where the cause is
+already recorded: Gb, Gc and Gd are unverifiable because the published paper
+never stored the per-basin tables (E1's result). For the regime case the cause
+is structural and was not recorded anywhere before now.
+
+`G_measurements` has `choice_k = None`, so it is a conjunction, and D16
+re-parented both worth-fitting gates under it:
+
+- `G_seasonal_assumption_holds` needs `RB_index <= rb_seasonal_max` = 0.20;
+- `G_flashy_assumption_holds` needs `RB_index >= rb_flashy_min` = 0.40.
+
+A basin has one recomputed flashiness value. It cannot be both at most 0.20 and
+at least 0.40, so at least one gate is refuted on every basin, which refutes
+`G_measurements`, which refutes the top goal `G_adequate` — never supported, by
+construction; refuted on all 300 development basins checked (3000–3299), under
+every subset of checkers. On those 300: both gates supported on none, top goal
+supported on none.
+
+D22 already recorded that these two gates are mutually exclusive, and used that
+fact correctly to show `{seasonal, flashy}` is an unreachable *eligible set*.
+What was not noticed is that after D16 moved the gates from the strategy goals
+to `G_measurements`, the same exclusivity became a conjunction over both gates
+rather than a disjunction over strategies. D16's entry weighed the scope
+window, the context-binding conflict and invariant 4; it did not consider the
+AND above the gates. The defect is therefore in the certificate's shape, not in
+the kernel: the kernel is correctly refuting a claim the certificate actually
+makes, which is `G_measurements` asserting that a seasonal structure *and* a
+flashy structure are both worth fitting on the same basin.
+
+The `G_structure` disjunction is unaffected and works as designed: it is the one
+goal in either certificate with more than one strategy (`choice_k = 1` over four
+outcomes), and it is supported on the basins checked. The failure is in the
+conjunction above it.
+
+**E3's results stand.** E3 scores the decision layer — committed error,
+check ordering, abstention — against the full-information decision. It does not
+read goal states, call `Workflow.accepted()`, or depend on the regime top goal's
+state. The same is true of E5, which counts which justifications the kernel
+*decides* (accept, reject or unverifiable), a count unchanged by a refuted
+goal. No committed artifact was produced under a reading this invalidates.
+
+**Deferred to the user.** Changing the certificate's structure is a modelling
+decision, not a repair: the candidate fixes each change what the certificate
+claims. Hanging the gates off a `choice_k = 1` goal would assert that at least
+one structure is worth fitting; moving them back under the strategy goals
+reopens the scope-window defect D16 was written to close; dropping them from
+`G_measurements` and leaving them reachable only through the strategies'
+assumptions would keep invariant 4 but remove the claim from the conjunction.
+`regime.py` is unchanged, and this entry is the record that the top goal's
+refutation is expected rather than a new fault.
+
+### 2. E5's saturation counts are positions in `SCHEMA_ORDER`, not checkers used
+
+`saturation_n_schemas` is the number of schemas that must be switched on, in the
+committed `SCHEMA_ORDER`, before coverage reaches 100%. It is a position in that
+order. It is not the number of checkers a certificate's justifications name, and
+the two differ because the order interleaves checkers each certificate does not
+use:
+
+| certificate | saturates at | checkers its leaves actually name |
+|---|---|---|
+| paper | 5 | **3** — `scope`, `recompute_metric`, `paired_test` |
+| regime | 8 | **5** — `type`, `scope`, `recompute_metric`, `threshold`, `side_effects` |
+
+The paper case saturates at five because `type` and `threshold` occupy
+positions 1 and 4 of the order and no paper leaf names either. The regime case
+saturates at eight because `side_effects` is last in the order, while
+`paired_test`, `equivalence` and `agreement` — positions 5, 6 and 7 — are named
+by no regime leaf.
+
+So "the paper is decided by five checkers" is wrong, and nothing in E5's own
+`summary.json` says it; the reading was introduced in the prose written around
+the curve. Corrected in `experiments/E5_routine/README.md`,
+`docs/dossier/agentic.md`, `docs/dossier/SUMMARY.md` and
+`docs/CURRENT_STATE.md`.
+
+What D25 established is untouched: `side_effects` is idle on the paper argument
+and load-bearing on the regime one, so the kernel cannot be trimmed to whatever
+the current example needs, and the saturation point belongs to the argument's
+shape and the ordering rather than to the method. Two corrections follow from
+stating the counts properly, both strengthening D25's caveat rather than
+weakening it:
+
+- **`equivalence` and `agreement` are named by no leaf in either certificate.**
+  D25 says this; `CURRENT_STATE.md`'s E5 row said instead that "no checker is
+  idle", which overstates the pooled result. Three of eight checkers still have
+  no case making them earn their place: `equivalence` and `agreement` in both
+  certificates, and `paired_test` in the regime one.
+- **Coverage reaching 100% does not mean every checker contributed.** Pooled
+  coverage completes at eight positions because of where `side_effects` sits in
+  the order, not because eight checkers were needed. Six distinct checkers are
+  named across both certificates; the other two decide nothing in either.

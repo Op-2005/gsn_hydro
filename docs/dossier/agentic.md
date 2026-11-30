@@ -132,6 +132,14 @@ load-bearing in the other. Two curves say that; one curve could only hedge it.
 remain without an argument that makes them earn their place — a narrower and
 more honest gap than the three we could previously only guess at.
 
+The two counts in that table are positions in the schema order, not the number
+of schemas each certificate uses (D29). The order interleaves schemas a given
+certificate never names: the paper argument's justifications name three
+(`scope`, `recompute_metric`, `paired_test`), and it saturates at five because
+`type` and `threshold` sit earlier in the order unused; the regime case names
+five and saturates at eight because `side_effects` comes last. Across both
+certificates six of the eight schemas are named by some justification.
+
 What no checker decides here is not a justification at all. It is the wording of
 the top goal, the context bindings and the assumptions. Those are the trusted
 base and they belong to a person, which is the project's answer to "when should

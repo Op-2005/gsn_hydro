@@ -15,6 +15,7 @@ re-running after seeing the result is forbidden by the seed discipline in
 | `E2_faults/` | `experiments/E2_faults/run.py` | test 5000–5199, spent |
 | `E3_decisions/` | `experiments/E3_decisions/run.py` | test 5200–5599, spent; dev validation kept separately |
 | `E5_routine/` | `experiments/E5_routine/run.py` | none; recomputes over committed certificates |
+| `kernel_min/` | `experiments/kernel_min/run.py` | none; development basin 3000 and committed evidence |
 | `legacy/` | `experiments/legacy/` | legacy dev 0–49, test 1000–1099, spent |
 | `viz/` | `python3 -m gsn_hydro.viz` | none; generated views, safe to delete and rebuild |
 

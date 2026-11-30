@@ -1,11 +1,13 @@
 # Current state — gsn_hydro
 
-**Stamp:** 2026-11-18, `main` = `rewire`, after the demo-session close-out.
-**Verified:** `PYTHONPATH=$PWD python3 -m pytest -q tests` → 272 passed, 3 xfailed,
-after a cache sweep. The three xfails are the `scope` defects registered in
-`KNOWN_DEFECTS` (`tests/test_arena.py`, D28), with a guard that fails if one is
-silently fixed. The certificate views were also checked by executing their
-JavaScript and stepping every replay frame.
+**Stamp:** 2026-11-29, `main` = `c6c20d1`, with this session's work uncommitted
+(the `kernel_min` computation and the D29 corrections).
+**Verified:** `PYTHONPATH=$PWD python3 -m pytest -q tests` → 273 passed, 3 xfailed,
+after a cache sweep, this session. The three xfails are the `scope` defects
+registered in `KNOWN_DEFECTS` (`tests/test_arena.py`, D28), with a guard that
+fails if one is silently fixed. The certificate views were checked by executing
+their JavaScript and stepping every replay frame in an earlier session, not
+this one.
 
 Figures are not restated here. Each finding points at the artifact that holds
 its numbers; a figure copied into prose goes stale (the previous version of this
@@ -40,8 +42,14 @@ E4's authorization. `[F]`
 | **E2** evaluation faults (Q2) | run, test seeds 5000–5199 `[F]` | Two of seven fault classes are caught by `scope` and by nothing else, with no false positives. Recomputation is necessary and not sufficient. |
 | **E3** sequential decisions (Q3) | run, test seeds 5200–5599 `[F]` | Treating skill as uncertain roughly halves committed error; ordering checks by value cuts about a third of the checks at equal agreement; a random order does not; the rules-only baseline reproduces neither. The pre-registered negative held: abstention does not track the ambiguous band. One deviation recorded: 1000 resamples where the prereg said 2000 (D26). |
 | **E4** real agents (Q4) | **blocked** on the user's authorization `[F]` | — |
-| **E5** how much is routine (Q5) | run, no seeds `[F]` | Pooled over the paper and regime certificates, every justification is decided only with all eight checkers; the two certificates saturate at different counts, so no checker is idle. |
+| **E5** how much is routine (Q5) | run, no seeds `[F]` | Pooled over the paper and regime certificates, every justification is decided only with the whole schema order switched on; the two certificates saturate at different positions, so the order cannot be trimmed to whatever the current example needs. The saturation counts are positions in `SCHEMA_ORDER`, not checkers used — the paper's leaves name 3, the regime's 5, six across both; `equivalence` and `agreement` are named by neither (D29). |
 | E6 sheaf case (Q6) | optional, not run | — |
+
+Not an experiment, but a registered computation: `kernel_min` (no question of
+its own, `results/kernel_min/summary.json`) asks for the cheapest set of trusted
+checkers that verifies each certificate, over all 256 subsets. Neither
+certificate has one, because neither is verifiable under any subset. It surfaced
+known issue 7 and the D29 corrections. `[F]`
 
 The test seed range 5000–5599 is now fully spent. `[F]`
 
@@ -139,21 +147,32 @@ was rewired and why that baseline is the standing comparison. D2–D5.
 6. **Three checkers have no regime-case instance.** `[F]` The regime case uses 5
    of 8; `paired_test`, `equivalence` and `agreement` earn their place only in
    the paper case and E5's pooling.
-7. **E5 derives from E1's certificate.** `[F]` Any change to E1's justifications
+7. **The regime certificate's top goal is refuted on every basin, by
+   construction.** `[F]` D16 re-parented both worth-fitting gates under
+   `G_measurements`, which is a conjunction, and they are mutually exclusive:
+   seasonal needs flashiness ≤ 0.20, flashy ≥ 0.40. So `G_measurements` and
+   `G_adequate` are refuted for every basin under every subset of checkers,
+   and `f_G` is 0 over all 256 subsets of both certificates (the paper case for
+   the separate reason that Gb/Gc/Gd are unverifiable). E3 and E5 do not read
+   goal states, so their committed results stand. **Fixing it is a modelling
+   decision reserved to the user**, since each candidate changes what the
+   certificate claims; `regime.py` is unchanged. D29,
+   `results/kernel_min/summary.json`.
+8. **E5 derives from E1's certificate.** `[F]` Any change to E1's justifications
    changes E5's curve. Regenerate E5 only after E1 settles, never mid-edit.
-8. **A certificate cannot mark a justification as not load-bearing.** `[F]`
+9. **A certificate cannot mark a justification as not load-bearing.** `[F]`
    E1's `J_gc_paired_all183` is disclaimed only in a free-text note that nothing
    reads, so it bears full weight on Gc. Until a mechanism exists, hang such a
    comparison off a separate informational goal. Found by D21.
-9. **No run records which agent acted.** `[F]` The demo replays name the acting
-   **task** via a `demand=<id>` note (derived for regime, tagged on copies for
-   baseflow). No agent identity exists until E4 writes one.
-10. **Legacy checks trust reported numbers** (`legacy/orchestrator.py:83`), and
+10. **No run records which agent acted.** `[F]` The demo replays name the acting
+    **task** via a `demand=<id>` note (derived for regime, tagged on copies for
+    baseflow). No agent identity exists until E4 writes one.
+11. **Legacy checks trust reported numbers** (`legacy/orchestrator.py:83`), and
     `calibrate.py` needs a manual copy into `frozen_thresholds.json`. `[F]` Both
     frozen as record; nothing is wrong today.
-11. **The kernel's `RB_index` and legacy's `richards_baker` differ by 7e-5.**
+12. **The kernel's `RB_index` and legacy's `richards_baker` differ by 7e-5.**
     `[F]` The kernel matches Baker et al. 2004; legacy is frozen. Not a bug.
-12. **Missing reference material.** `[F]` `kernel_example/` (the notes guide's
+13. **Missing reference material.** `[F]` `kernel_example/` (the notes guide's
     hand traces) and `docs/figures/` are absent; the trace layer reconstructs the
     traces from prose and no decision depends on the figures.
 

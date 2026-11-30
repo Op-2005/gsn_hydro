@@ -1,7 +1,7 @@
 # Current state — gsn_hydro
 
-**Stamp:** 2026-11-29, `main` = `c6c20d1`, with this session's work uncommitted
-(the `kernel_min` computation and the D29 corrections).
+**Stamp:** 2026-11-29, `main` = `58fda8c`, after the `kernel_min` computation
+and the D29 corrections.
 **Verified:** `PYTHONPATH=$PWD python3 -m pytest -q tests` → 273 passed, 3 xfailed,
 after a cache sweep, this session. The three xfails are the `scope` defects
 registered in `KNOWN_DEFECTS` (`tests/test_arena.py`, D28), with a guard that

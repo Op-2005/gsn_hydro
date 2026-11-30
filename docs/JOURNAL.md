@@ -13,7 +13,7 @@ repeating an hour already spent.
 
 ## 2026-11-29 — The minimal trusted kernel: a negative result, and a certificate that can never be supported
 
-**Commits:** none (uncommitted) · **Session type:** analysis + docs
+**Commits:** `58fda8c` · **Session type:** analysis + docs
 
 **Intent.** The user asked, by pasted spec, to "compute the minimal trusted
 kernel for the two GSN certificates", enumerating all 2^8 checker subsets,
